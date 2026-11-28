@@ -1,0 +1,58 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: BSD-2-Clause-Patent
+set -eo pipefail
+
+if (( $# != 2 )); then
+    echo "Usage: $0 EDK2_CHECKOUT ARTIFACT_DIRECTORY" >&2
+    exit 2
+fi
+
+root=$(cd -- "$(dirname -- "$0")/.." && pwd -P)
+edk2=$(cd -- "$1" && pwd -P)
+mkdir -p -- "$2"
+output=$(cd -- "$2" && pwd -P)
+revision=fbe0805b2091393406952e84724188f8c1941837
+if [[ $(git -C "$edk2" rev-parse HEAD) != "$revision" ]]; then
+    echo "Expected EDK II edk2-stable202502 ($revision)" >&2
+    exit 1
+fi
+: "${GCC5_AARCH64_PREFIX:=aarch64-linux-gnu-}"
+: "${JOBS:=12}"
+export GCC5_AARCH64_PREFIX
+export SOURCE_DATE_EPOCH=1764547200
+export PACKAGES_PATH="$root/edk2"
+
+if [[ $(uname -s) == MSYS* ]]; then
+    # Cross tools are Windows executables when using the Arm GNU package.
+    export HG680KD_NATIVE_GCC_PREFIX="$GCC5_AARCH64_PREFIX"
+    mkdir -p "$edk2/Build/Hg680kd/msys-tools"
+    GCC5_AARCH64_PREFIX="$edk2/Build/Hg680kd/msys-tools/aarch64-none-elf-"
+    for tool in gcc gcc-ar objcopy; do
+        install -m 755 "$root/scripts/edk2_msys_tool.sh" "${GCC5_AARCH64_PREFIX}$tool"
+    done
+fi
+
+cd -- "$edk2"
+{
+    printf 'Source: %s\nBuild host: %s\n' "$edk2" "$(hostname)"
+    git log -1 --format='EDK II: %H %s'
+    git submodule status
+    "${GCC5_AARCH64_PREFIX}gcc" --version
+    gcc --version
+    python3 --version
+    make --version
+} > "$output/build-environment.txt"
+
+setup_edk2() {
+    source ./edksetup.sh
+}
+
+{
+    make -C BaseTools -j "$JOBS"
+    setup_edk2
+    build -p Hg680kdPkg/Hg680kd.dsc -a AARCH64 -t GCC5 -b DEBUG -n "$JOBS"
+} 2>&1 | tee "$output/build.log"
+fd=Build/Hg680kd/DEBUG_GCC5/FV/HG680KD.fd
+cp -- "$fd" "$output/HG680KD.fd"
+cp -- Build/Hg680kd/DEBUG_GCC5/FV/BOOT.Fv.map "$output/BOOT.Fv.map"
+python3 "$root/scripts/pack_edk2_mv320.py" "$fd" "$output"

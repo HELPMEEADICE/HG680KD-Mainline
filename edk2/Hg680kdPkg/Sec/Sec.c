@@ -1,0 +1,129 @@
+// SPDX-License-Identifier: BSD-2-Clause-Patent
+
+#include <PiPei.h>
+#include <Library/ArmLib.h>
+#include <Library/ArmMmuLib.h>
+#include <Library/BaseLib.h>
+#include <Library/CacheMaintenanceLib.h>
+#include <Library/HobLib.h>
+#include <Library/PcdLib.h>
+#include <Library/PrePiHobListPointerLib.h>
+#include <Library/PrePiLib.h>
+#include <Library/PrintLib.h>
+#include <Library/SerialPortLib.h>
+
+STATIC
+VOID
+WriteLine (
+  IN CONST CHAR8  *Message
+  )
+{
+  SerialPortWrite ((UINT8 *)Message, AsciiStrLen (Message));
+}
+
+VOID
+EFIAPI
+Hg680kdSecException (
+  IN UINT64  Vector,
+  IN UINT64  Esr,
+  IN UINT64  Elr,
+  IN UINT64  Far
+  )
+{
+  CHAR8  Line[144];
+
+  AsciiSPrint (Line, sizeof (Line),
+    "HG680KD SEC exception: vector=%Lx ESR=%Lx ELR=%Lx FAR=%Lx\r\n",
+    Vector, Esr, Elr, Far);
+  WriteLine (Line);
+  CpuDeadLoop ();
+}
+
+STATIC
+VOID
+RequireSuccess (
+  IN EFI_STATUS   Status,
+  IN CONST CHAR8  *Stage
+  )
+{
+  CHAR8  Line[100];
+
+  if (EFI_ERROR (Status)) {
+    AsciiSPrint (Line, sizeof (Line), "HG680KD SEC %a failed: %r\r\n", Stage, Status);
+    WriteLine (Line);
+    CpuDeadLoop ();
+  }
+}
+
+VOID
+EFIAPI
+Hg680kdSecMain (
+  IN UINT64  CurrentEl,
+  IN UINT64  IncomingSp,
+  IN UINT64  Daif,
+  IN UINT64  Sctlr
+  )
+{
+  CONST UINT64 RamBase = FixedPcdGet64 (PcdSystemMemoryBase);
+  CONST UINT64 RamSize = FixedPcdGet64 (PcdSystemMemorySize);
+  CONST UINT64 FdBase = FixedPcdGet64 (PcdFdBaseAddress);
+  CONST UINT64 FdSize = FixedPcdGet32 (PcdFdSize);
+  CONST UINT64 StackSize = FixedPcdGet32 (PcdCPUCorePrimaryStackSize);
+  CONST UINT64 StackBase = RamBase + RamSize - StackSize;
+  ARM_MEMORY_REGION_DESCRIPTOR Map[] = {
+    { RamBase, RamBase, RamSize, ARM_MEMORY_REGION_ATTRIBUTE_WRITE_BACK },
+    { FixedPcdGet64 (PcdSerialRegisterBase), FixedPcdGet64 (PcdSerialRegisterBase),
+      SIZE_4KB, ARM_MEMORY_REGION_ATTRIBUTE_DEVICE },
+    { FixedPcdGet64 (PcdGicDistributorBase), FixedPcdGet64 (PcdGicDistributorBase),
+      SIZE_64KB, ARM_MEMORY_REGION_ATTRIBUTE_DEVICE },
+    { FixedPcdGet64 (PcdGicRedistributorsBase), FixedPcdGet64 (PcdGicRedistributorsBase),
+      SIZE_512KB, ARM_MEMORY_REGION_ATTRIBUTE_DEVICE },
+    { 0, 0, 0, 0 }
+  };
+  EFI_HOB_HANDOFF_INFO_TABLE  *HobList;
+  CHAR8                      Line[192];
+
+  SerialPortInitialize ();
+  AsciiSPrint (Line, sizeof (Line),
+    "HG680KD EDK II SEC: EL%Lu SP_in=%016Lx DAIF=%04Lx SCTLR=%016Lx CNTFRQ=%Lu\r\n",
+    CurrentEl >> 2, IncomingSp, Daif, Sctlr, (UINT64)ArmReadCntFrq ());
+  WriteLine (Line);
+  if ((Sctlr & (BIT0 | BIT2)) != 0) {
+    WriteLine ("HG680KD SEC expected MMU and data cache off at BL33 entry\r\n");
+    CpuDeadLoop ();
+  }
+
+  if (CurrentEl == AARCH64_EL2) {
+    ArmWriteHcr (ArmReadHcr () | ARM_HCR_TGE);
+    ArmInstructionSynchronizationBarrier ();
+  }
+
+  ArmInvalidateInstructionCache ();
+  ArmEnableInstructionCache ();
+  InvalidateDataCacheRange ((VOID *)(UINTN)FdBase, FdSize);
+
+  // Preserve the XIP firmware and put the HOB list just beyond it.
+  HobList = HobConstructor (
+              (VOID *)(UINTN)RamBase, RamSize,
+              (VOID *)(UINTN)(FdBase + FdSize), (VOID *)(UINTN)StackBase
+              );
+  PrePeiSetHobList (HobList);
+  ProcessLibraryConstructorList ();
+
+  BuildResourceDescriptorHob (
+    EFI_RESOURCE_SYSTEM_MEMORY,
+    EFI_RESOURCE_ATTRIBUTE_PRESENT | EFI_RESOURCE_ATTRIBUTE_INITIALIZED |
+    EFI_RESOURCE_ATTRIBUTE_TESTED | EFI_RESOURCE_ATTRIBUTE_WRITE_BACK_CACHEABLE,
+    RamBase, RamSize
+    );
+  BuildMemoryAllocationHob (FdBase, FdSize, EfiReservedMemoryType);
+  BuildStackHob (StackBase, StackSize);
+  BuildCpuHob (ArmGetPhysicalAddressBits (), 16);
+  BuildFvHob (FixedPcdGet64 (PcdFvBaseAddress), FixedPcdGet32 (PcdFvSize));
+
+  RequireSuccess (ArmConfigureMmu (Map, NULL, NULL), "MMU");
+  WriteLine ("HG680KD PrePi: MMU on, loading DXE firmware volume\r\n");
+  RequireSuccess (DecompressFirstFv (), "decompress DXE FV");
+  RequireSuccess (LoadDxeCoreFromFv (NULL, SIZE_128KB), "load DXE core");
+  CpuDeadLoop ();
+}

@@ -1,0 +1,583 @@
+[host] hg680kd-edk2-shell.uImage SHA256 fa090f892a3dfd92cc7169265fca3ee93f1a4e0429f9867f9b33a662b99dae5a
+[host] hg680kd-bl31-el2-ram.bin SHA256 5dd85cb1c7420d145d029546de9ba1fbca5fa40060eb2e8de7633feb58fe940e
+
+fastboot#setenv ipaddr 192.168.6.249
+fastboot#setenv serverip 192.168.6.172
+fastboot#setenv tftpdstp 1069
+fastboot#setenv autostart no
+fastboot#mmc read 0 8020000 10000 1000
+
+MMC read: dev # 0, block # 65536, count 4096 ... 4096 blocks read: OK
+
+171205120 Bytes/s
+fastboot#crc32 8020000 40000
+CRC32 for 08020000 ... 0805ffff ==> fa236592
+fastboot#tftpboot 1ffffc0 hg680kd-edk2-shell.uImage
+ETH0: PHY(phyaddr=1, mii) link UP: DUPLEX=FULL : SPEED=100M
+MAC:   [redacted]
+Using gmac0 device
+TFTP from server 192.168.6.172; our IP address is 192.168.6.249
+Filename 'hg680kd-edk2-shell.uImage'.
+Load address: 0x1ffffc0
+Loading: *#	[ Connected ]
+################################	[ 2.888 MB]
+############
+	 3.8 MiB/s
+done
+Bytes transferred = 4194368 (400040 hex)
+fastboot#crc32 1ffffc0 400040
+CRC32 for 01ffffc0 ... 023fffff ==> b7270077
+fastboot#
+[host] CRC32 matches local image: b7270077
+tftpboot 8020000 hg680kd-bl31-el2-ram.bin
+ETH0: PHY(phyaddr=1, mii) link UP: DUPLEX=FULL : SPEED=100M
+MAC:   [redacted]
+Using gmac0 device
+TFTP from server 192.168.6.172; our IP address is 192.168.6.249
+Filename 'hg680kd-bl31-el2-ram.bin'.
+Load address: 0x8020000
+Loading: *#	[ Connected ]
+##
+	 3 MiB/s
+done
+Bytes transferred = 262144 (40000 hex)
+fastboot#crc32 8020000 40000
+CRC32 for 08020000 ... 0805ffff ==> 33869343
+fastboot#
+[host] CRC32 matches local image: 33869343
+bootm 1ffffc0
+## Booting kernel from Legacy Image at 01ffffc0 ...
+   Image Name:   EDK II HG680KD RAM Shell
+   Image Type:   AArch64 Linux Kernel Image (uncompressed)
+   Data Size:    4194304 Bytes = 4 MiB
+   Load Address: 02000000
+   Entry Point:  02000000
+   XIP Kernel Image
+
+Starting kernel ...
+
+Start ATF with aarch64 kernel...
+bl33_ep->spsr = 0x3C5
+Start Warm Reseting
+[    4.680065][cpu0]NOTICE:  BL31: lts-v2.8.6(release):98d5f24
+[    4.684156][cpu0]NOTICE:  BL31: Built : 21:47:11, Jul 22 2024
+HG680KD EDK II SEC: EL2 SP_in=0000000000000000 DAIF=03C0 SCTLR=0000000030C50830 CNTFRQ=24000000
+HG680KD PrePi: MMU on, loading DXE firmware volume
+Loading DxeCore at 0x00049F9000 EntryPoint=0x0004A02504
+CoreInitializeMemoryServices:
+  BaseAddress - 0x2401000 Length - 0x25D8000 MinimalMemorySizeNeeded - 0x10000
+InstallProtocolInterface: 5B1B31A1-9562-11D2-8E3F-00A0C969723B 4A1AA50
+ProtectUefiImageCommon - 0x4A1AA50
+  - 0x00000000049F9000 - 0x0000000000027000
+DxeMain: MemoryBaseAddress=0x2401000 MemoryLength=0x25D8000
+HOBLIST address in DXE = 0x4FFF018
+Memory Allocation 0x00000000 0x2000000 - 0x23FFFFF
+Memory Allocation 0x00000004 0x49D9000 - 0x49F8FFF
+Memory Allocation 0x00000004 0x4FEF000 - 0x4FEFFFF
+Memory Allocation 0x00000004 0x4FEE000 - 0x4FEEFFF
+Memory Allocation 0x00000004 0x4FED000 - 0x4FEDFFF
+Memory Allocation 0x00000004 0x4FEC000 - 0x4FECFFF
+Memory Allocation 0x00000004 0x4FEB000 - 0x4FEBFFF
+Memory Allocation 0x00000004 0x4FEA000 - 0x4FEAFFF
+Memory Allocation 0x00000004 0x4FE9000 - 0x4FE9FFF
+Memory Allocation 0x00000004 0x4FD9000 - 0x4FE8FFF
+Memory Allocation 0x00000004 0x4CFC000 - 0x4FD8FFF
+Memory Allocation 0x00000004 0x4A20000 - 0x4CFBFFF
+Memory Allocation 0x00000003 0x49F9000 - 0x4A1FFFF
+Memory Allocation 0x00000003 0x49F9000 - 0x4A1FFFF
+Memory Allocation 0x00000004 0x49D9000 - 0x49F8FFF
+Memory Allocation 0x00000007 0x4FF0000 - 0x4FFFFFF
+FV Hob            0x2000000 - 0x23FFFFF
+FV Hob            0x4A20000 - 0x4CFAFFF
+FV2 Hob           0x4A20000 - 0x4CFAFFF
+                  00EDA07F-426A-4383-98BC-B0DE749C7C14 - 0E355F77-2C55-465B-98BC-57A4C54D1ECD
+InstallProtocolInterface: D8117CFE-94A6-11D4-9A3A-0090273FC14D 4A1AFB8
+InstallProtocolInterface: 8F644FA9-E850-4DB1-9CE2-0B44698E8DA4 4FFB830
+InstallProtocolInterface: 09576E91-6D3F-11D2-8E39-00A0C969723B 4FFB918
+InstallProtocolInterface: 8F644FA9-E850-4DB1-9CE2-0B44698E8DA4 4FFB230
+InstallProtocolInterface: 09576E91-6D3F-11D2-8E39-00A0C969723B 4FFB598
+InstallProtocolInterface: 220E73B6-6BDB-4413-8405-B974B108619A 4FF2B30
+InstallProtocolInterface: 220E73B6-6BDB-4413-8405-B974B108619A 4FF20B0
+InstallProtocolInterface: FC1BCDB0-7D31-49AA-936A-A4600D9DD083 4A1AD60
+Loading driver 80CF7257-87AB-47F9-A3FE-D50B76D89541
+InstallProtocolInterface: 5B1B31A1-9562-11D2-8E3F-00A0C969723B 4803B40
+Loading driver at 0x0000474D000 EntryPoint=0x00004751D48 PcdDxe.efi
+InstallProtocolInterface: BC62157E-3E33-4FEC-9920-2D3B36D750DF 4803098
+ProtectUefiImageCommon - 0x4803B40
+  - 0x000000000474D000 - 0x0000000000009000
+InstallProtocolInterface: 11B34006-D85B-4D0A-A290-D5A571310EF7 4754170
+InstallProtocolInterface: 13A3F0F6-264A-3EF0-F2E0-DEC512342F34 47540D0
+InstallProtocolInterface: 5BE40F57-FA68-4610-BBBF-E9C5FCDAD365 47540A8
+InstallProtocolInterface: FD0F4478-0EFD-461D-BA2D-E58C45FD5F5E 4754088
+Loading driver B8D9777E-D72A-451F-9BDB-BAFB52A68415
+InstallProtocolInterface: 5B1B31A1-9562-11D2-8E3F-00A0C969723B 4802C40
+Loading driver at 0x00004734000 EntryPoint=0x000047382E4 ArmCpuDxe.efi
+InstallProtocolInterface: BC62157E-3E33-4FEC-9920-2D3B36D750DF 4802998
+ProtectUefiImageCommon - 0x4802C40
+  - 0x0000000004734000 - 0x000000000000C000
+InstallProtocolInterface: 26BACCB1-6F42-11D4-BCE7-0080C73C8881 473C0A0
+InstallProtocolInterface: F4560CF6-40EC-4B4A-A192-BF1D57D0B189 473C068
+MemoryProtectionCpuArchProtocolNotify:
+ProtectUefiImageCommon - 0x4A1AA50
+  - 0x00000000049F9000 - 0x0000000000027000
+SetUefiImageMemoryAttributes - 0x00000000049F9000 - 0x0000000000001000 (0x0000000000004000)
+SetUefiImageMemoryAttributes - 0x00000000049FA000 - 0x0000000000020000 (0x0000000000020000)
+SetUefiImageMemoryAttributes - 0x0000000004A1A000 - 0x0000000000006000 (0x0000000000004000)
+ProtectUefiImageCommon - 0x4803B40
+  - 0x000000000474D000 - 0x0000000000009000
+SetUefiImageMemoryAttributes - 0x000000000474D000 - 0x0000000000001000 (0x0000000000004000)
+ReplaceTableEntry: splitting block entry with MMU disabled
+SetUefiImageMemoryAttributes - 0x000000000474E000 - 0x0000000000006000 (0x0000000000020000)
+SetUefiImageMemoryAttributes - 0x0000000004754000 - 0x0000000000002000 (0x0000000000004000)
+ProtectUefiImageCommon - 0x4802C40
+  - 0x0000000004734000 - 0x000000000000C000
+SetUefiImageMemoryAttributes - 0x0000000004734000 - 0x0000000000001000 (0x0000000000004000)
+SetUefiImageMemoryAttributes - 0x0000000004735000 - 0x0000000000007000 (0x0000000000020000)
+SetUefiImageMemoryAttributes - 0x000000000473C000 - 0x0000000000004000 (0x0000000000004000)
+Loading driver B601F8C4-43B7-4784-95B1-F4226CB40CEE
+InstallProtocolInterface: 5B1B31A1-9562-11D2-8E3F-00A0C969723B 475B440
+Loading driver at 0x000046A0000 EntryPoint=0x000046B05A8 RuntimeDxe.efi
+InstallProtocolInterface: BC62157E-3E33-4FEC-9920-2D3B36D750DF 475B718
+ProtectUefiImageCommon - 0x475B440
+  - 0x00000000046A0000 - 0x0000000000040000
+SetUefiImageMemoryAttributes - 0x00000000046A0000 - 0x0000000000010000 (0x0000000000004008)
+SetUefiImageMemoryAttributes - 0x00000000046B0000 - 0x0000000000010000 (0x0000000000020008)
+SetUefiImageMemoryAttributes - 0x00000000046C0000 - 0x0000000000020000 (0x0000000000004008)
+InstallProtocolInterface: B7DFB4E1-052F-449F-87BE-9818FC91B733 46C0000
+Loading driver F80697E9-7FD6-4665-8646-88E33EF71DFC
+InstallProtocolInterface: 5B1B31A1-9562-11D2-8E3F-00A0C969723B 475AC40
+Loading driver at 0x0000472B000 EntryPoint=0x0000472FD10 SecurityStubDxe.efi
+InstallProtocolInterface: BC62157E-3E33-4FEC-9920-2D3B36D750DF 475A818
+ProtectUefiImageCommon - 0x475AC40
+  - 0x000000000472B000 - 0x0000000000009000
+SetUefiImageMemoryAttributes - 0x000000000472B000 - 0x0000000000001000 (0x0000000000004008)
+SetUefiImageMemoryAttributes - 0x000000000472C000 - 0x0000000000006000 (0x0000000000020008)
+SetUefiImageMemoryAttributes - 0x0000000004732000 - 0x0000000000002000 (0x0000000000004008)
+InstallProtocolInterface: 94AB2F58-1438-4EF1-9152-18941A3A0E68 4732100
+InstallProtocolInterface: A46423E3-4617-49F1-B9FF-D1BFA9115839 47320F8
+InstallProtocolInterface: 15853D7C-3DDF-43E0-A1CB-EBF85B8F872C 47320E0
+Loading driver CBD2E4D5-7068-4FF5-B462-9822B4AD8D60
+InstallProtocolInterface: 5B1B31A1-9562-11D2-8E3F-00A0C969723B 4759BC0
+Loading driver at 0x000045B0000 EntryPoint=0x000045C5E4C VariableRuntimeDxe.efi
+InstallProtocolInterface: BC62157E-3E33-4FEC-9920-2D3B36D750DF 4759818
+ProtectUefiImageCommon - 0x4759BC0
+  - 0x00000000045B0000 - 0x0000000000040000
+SetUefiImageMemoryAttributes - 0x00000000045B0000 - 0x0000000000010000 (0x0000000000004008)
+SetUefiImageMemoryAttributes - 0x00000000045C0000 - 0x0000000000010000 (0x0000000000020008)
+SetUefiImageMemoryAttributes - 0x00000000045D0000 - 0x0000000000020000 (0x0000000000004008)
+InstallProtocolInterface: CD3D0A05-9E24-437C-A891-1EE053DB7638 45D0940
+InstallProtocolInterface: AF23B340-97B4-4685-8D4F-A3F28169B21D 45D0918
+InstallProtocolInterface: 1E5668E2-8481-11D4-BCF1-0080C73C8881 0
+InstallProtocolInterface: 6441F818-6362-4E44-B570-7DBA31DD2453 0
+InstallProtocolInterface: 81D1675C-86F6-48DF-BD95-9A6E4F0925C3 45D0888
+Loading driver 4B28E4C7-FF36-4E10-93CF-A82159E777C5
+InstallProtocolInterface: 5B1B31A1-9562-11D2-8E3F-00A0C969723B 4757C40
+Loading driver at 0x000044C0000 EntryPoint=0x000044D0530 ResetSystemRuntimeDxe.efi
+InstallProtocolInterface: BC62157E-3E33-4FEC-9920-2D3B36D750DF 4757A18
+ProtectUefiImageCommon - 0x4757C40
+  - 0x00000000044C0000 - 0x0000000000040000
+SetUefiImageMemoryAttributes - 0x00000000044C0000 - 0x0000000000010000 (0x0000000000004008)
+SetUefiImageMemoryAttributes - 0x00000000044D0000 - 0x0000000000010000 (0x0000000000020008)
+SetUefiImageMemoryAttributes - 0x00000000044E0000 - 0x0000000000020000 (0x0000000000004008)
+InstallProtocolInterface: 27CFAC88-46CC-11D4-9A38-0090273FC14D 0
+InstallProtocolInterface: 9DA34AE0-EAF9-4BBF-8EC3-FD60226C44BE 44E0078
+InstallProtocolInterface: 695D7835-8D47-4C11-AB22-FA8ACCE7AE7A 44E0040
+InstallProtocolInterface: 2DF6BA0B-7092-440D-BD04-FB091EC3F3C1 44E0008
+Loading driver 4C6E0267-C77D-410D-8100-1495911A989D
+InstallProtocolInterface: 5B1B31A1-9562-11D2-8E3F-00A0C969723B 4756B40
+Loading driver at 0x00004742000 EntryPoint=0x00004744070 MetronomeDxe.efi
+InstallProtocolInterface: BC62157E-3E33-4FEC-9920-2D3B36D750DF 4756E98
+ProtectUefiImageCommon - 0x4756B40
+  - 0x0000000004742000 - 0x0000000000005000
+SetUefiImageMemoryAttributes - 0x0000000004742000 - 0x0000000000001000 (0x0000000000004008)
+SetUefiImageMemoryAttributes - 0x0000000004743000 - 0x0000000000002000 (0x0000000000020008)
+SetUefiImageMemoryAttributes - 0x0000000004745000 - 0x0000000000002000 (0x0000000000004008)
+InstallProtocolInterface: 26BACCB2-6F42-11D4-BCE7-0080C73C8881 4745000
+Loading driver 9B680FCE-AD6B-4F3A-B60B-F59899003443
+InstallProtocolInterface: 5B1B31A1-9562-11D2-8E3F-00A0C969723B 47561C0
+Loading driver at 0x00004622000 EntryPoint=0x0000462AE4C DevicePathDxe.efi
+InstallProtocolInterface: BC62157E-3E33-4FEC-9920-2D3B36D750DF 4756598
+ProtectUefiImageCommon - 0x47561C0
+  - 0x0000000004622000 - 0x000000000000E000
+SetUefiImageMemoryAttributes - 0x0000000004622000 - 0x0000000000001000 (0x0000000000004008)
+SetUefiImageMemoryAttributes - 0x0000000004623000 - 0x000000000000B000 (0x0000000000020008)
+SetUefiImageMemoryAttributes - 0x000000000462E000 - 0x0000000000002000 (0x0000000000004008)
+InstallProtocolInterface: 0379BE4E-D706-437D-B037-EDB82FB772A4 462DBD0
+InstallProtocolInterface: 8B843E20-8132-4852-90CC-551A4E4A7F1C 462DBC0
+InstallProtocolInterface: 05C99A21-C70F-4AD2-8A5F-35DF3343F51E 462DBB0
+Loading driver 9A5163E7-5C29-453F-825C-837A46A81E15
+InstallProtocolInterface: 5B1B31A1-9562-11D2-8E3F-00A0C969723B 474C7C0
+Loading driver at 0x00004747000 EntryPoint=0x00004749610 SerialDxe.efi
+InstallProtocolInterface: BC62157E-3E33-4FEC-9920-2D3B36D750DF 474C598
+ProtectUefiImageCommon - 0x474C7C0
+  - 0x0000000004747000 - 0x0000000000005000
+SetUefiImageMemoryAttributes - 0x0000000004747000 - 0x0000000000001000 (0x0000000000004008)
+SetUefiImageMemoryAttributes - 0x0000000004748000 - 0x0000000000002000 (0x0000000000020008)
+SetUefiImageMemoryAttributes - 0x000000000474A000 - 0x0000000000002000 (0x0000000000004008)
+InstallProtocolInterface: BB25CF6F-F1D4-11D2-9A0C-0090273FC1FD 474A020
+InstallProtocolInterface: 09576E91-6D3F-11D2-8E39-00A0C969723B 474A068
+Loading driver 348C4D62-BFBD-4882-9ECE-C80BB1C4783B
+InstallProtocolInterface: 5B1B31A1-9562-11D2-8E3F-00A0C969723B 4741B40
+Loading driver at 0x00004541000 EntryPoint=0x00004545780 HiiDatabase.efi
+InstallProtocolInterface: BC62157E-3E33-4FEC-9920-2D3B36D750DF 4741098
+ProtectUefiImageCommon - 0x4741B40
+  - 0x0000000004541000 - 0x000000000001F000
+SetUefiImageMemoryAttributes - 0x0000000004541000 - 0x0000000000001000 (0x0000000000004008)
+SetUefiImageMemoryAttributes - 0x0000000004542000 - 0x000000000001C000 (0x0000000000020008)
+SetUefiImageMemoryAttributes - 0x000000000455E000 - 0x0000000000002000 (0x0000000000004008)
+InstallProtocolInterface: E9CA4775-8657-47FC-97E7-7ED65A084324 455E0F0
+InstallProtocolInterface: 0FD96974-23AA-4CDC-B9CB-98D17750322A 455E168
+InstallProtocolInterface: EF9FC172-A1B2-4693-B327-6D32FC416042 455E190
+InstallProtocolInterface: 587E72D7-CC50-4F79-8209-CA291FC1A10F 455E1E8
+InstallProtocolInterface: 0A8BADD5-03B8-4D19-B128-7B8F0EDAA596 455E218
+InstallProtocolInterface: 31A6406A-6BDF-4E46-B2A2-EBAA89C40920 455E110
+InstallProtocolInterface: 1A1241E6-8F19-41A9-BC0E-E8EF39E06546 455E138
+Loading driver DE371F7C-DEC4-4D21-ADF1-593ABCC15882
+InstallProtocolInterface: 5B1B31A1-9562-11D2-8E3F-00A0C969723B 4740BC0
+Loading driver at 0x000046FA000 EntryPoint=0x000046FCC70 ArmGicDxe.efi
+InstallProtocolInterface: BC62157E-3E33-4FEC-9920-2D3B36D750DF 4740A98
+ProtectUefiImageCommon - 0x4740BC0
+  - 0x00000000046FA000 - 0x0000000000006000
+SetUefiImageMemoryAttributes - 0x00000000046FA000 - 0x0000000000001000 (0x0000000000004008)
+SetUefiImageMemoryAttributes - 0x00000000046FB000 - 0x0000000000003000 (0x0000000000020008)
+SetUefiImageMemoryAttributes - 0x00000000046FE000 - 0x0000000000002000 (0x0000000000004008)
+InstallProtocolInterface: 2890B3EA-053D-1643-AD0C-D64808DA3FF1 46FE048
+InstallProtocolInterface: 32898322-2DA1-474A-BAAA-F3F7CF569470 46FE010
+Loading driver 42857F0A-13F2-4B21-8A23-53D3F714B840
+InstallProtocolInterface: 5B1B31A1-9562-11D2-8E3F-00A0C969723B 472AAC0
+Loading driver at 0x00004430000 EntryPoint=0x00004440338 CapsuleRuntimeDxe.efi
+InstallProtocolInterface: BC62157E-3E33-4FEC-9920-2D3B36D750DF 4740218
+ProtectUefiImageCommon - 0x472AAC0
+  - 0x0000000004430000 - 0x0000000000030000
+SetUefiImageMemoryAttributes - 0x0000000004430000 - 0x0000000000010000 (0x0000000000004008)
+SetUefiImageMemoryAttributes - 0x0000000004440000 - 0x0000000000010000 (0x0000000000020008)
+SetUefiImageMemoryAttributes - 0x0000000004450000 - 0x0000000000010000 (0x0000000000004008)
+InstallProtocolInterface: 5053697E-2CBC-4819-90D9-0580DEEE5754 0
+Loading driver AD608272-D07F-4964-801E-7BD3B7888652
+InstallProtocolInterface: 5B1B31A1-9562-11D2-8E3F-00A0C969723B 4729C40
+Loading driver at 0x000043F0000 EntryPoint=0x000044001C8 MonotonicCounterRuntimeDxe.efi
+InstallProtocolInterface: BC62157E-3E33-4FEC-9920-2D3B36D750DF 4729A18
+ProtectUefiImageCommon - 0x4729C40
+  - 0x00000000043F0000 - 0x0000000000030000
+SetUefiImageMemoryAttributes - 0x00000000043F0000 - 0x0000000000010000 (0x0000000000004008)
+SetUefiImageMemoryAttributes - 0x0000000004400000 - 0x0000000000010000 (0x0000000000020008)
+SetUefiImageMemoryAttributes - 0x0000000004410000 - 0x0000000000010000 (0x0000000000004008)
+InstallProtocolInterface: 1DA97072-BDDC-4B30-99F1-72A0B56FFF2A 0
+Loading driver B336F62D-4135-4A55-AE4E-4971BBF0885D
+InstallProtocolInterface: 5B1B31A1-9562-11D2-8E3F-00A0C969723B 4727040
+Loading driver at 0x000043B0000 EntryPoint=0x000043C07AC RealTimeClock.efi
+InstallProtocolInterface: BC62157E-3E33-4FEC-9920-2D3B36D750DF 4727D98
+ProtectUefiImageCommon - 0x4727040
+  - 0x00000000043B0000 - 0x0000000000030000
+SetUefiImageMemoryAttributes - 0x00000000043B0000 - 0x0000000000010000 (0x0000000000004008)
+SetUefiImageMemoryAttributes - 0x00000000043C0000 - 0x0000000000010000 (0x0000000000020008)
+SetUefiImageMemoryAttributes - 0x00000000043D0000 - 0x0000000000010000 (0x0000000000004008)
+InstallProtocolInterface: 27CFAC87-46CC-11D4-9A38-0090273FC14D 0
+Loading driver 6D33944A-EC75-4855-A54D-809C75241F6C
+InstallProtocolInterface: 5B1B31A1-9562-11D2-8E3F-00A0C969723B 47273C0
+Loading driver at 0x0000452C000 EntryPoint=0x0000452DFF8 BdsDxe.efi
+InstallProtocolInterface: BC62157E-3E33-4FEC-9920-2D3B36D750DF 4727798
+ProtectUefiImageCommon - 0x47273C0
+  - 0x000000000452C000 - 0x0000000000015000
+SetUefiImageMemoryAttributes - 0x000000000452C000 - 0x0000000000001000 (0x0000000000004008)
+SetUefiImageMemoryAttributes - 0x000000000452D000 - 0x0000000000012000 (0x0000000000020008)
+SetUefiImageMemoryAttributes - 0x000000000453F000 - 0x0000000000002000 (0x0000000000004008)
+InstallProtocolInterface: 665E3FF6-46CC-11D4-9A38-0090273FC14D 453F698
+Loading driver 49EA041E-6752-42CA-B0B1-7344FE2546B7
+InstallProtocolInterface: 5B1B31A1-9562-11D2-8E3F-00A0C969723B 47260C0
+Loading driver at 0x000046F5000 EntryPoint=0x000046F7210 ArmTimerDxe.efi
+InstallProtocolInterface: BC62157E-3E33-4FEC-9920-2D3B36D750DF 4726A98
+ProtectUefiImageCommon - 0x47260C0
+  - 0x00000000046F5000 - 0x0000000000005000
+SetUefiImageMemoryAttributes - 0x00000000046F5000 - 0x0000000000001000 (0x0000000000004008)
+SetUefiImageMemoryAttributes - 0x00000000046F6000 - 0x0000000000002000 (0x0000000000020008)
+SetUefiImageMemoryAttributes - 0x00000000046F8000 - 0x0000000000002000 (0x0000000000004008)
+InstallProtocolInterface: 26BACCB3-6F42-11D4-BCE7-0080C73C8881 46F8000
+Loading driver F099D67F-71AE-4C36-B2A3-DCEB0EB2B7D8
+InstallProtocolInterface: 5B1B31A1-9562-11D2-8E3F-00A0C969723B 46F4040
+Loading driver at 0x0000461D000 EntryPoint=0x0000461F0B4 WatchdogTimer.efi
+InstallProtocolInterface: BC62157E-3E33-4FEC-9920-2D3B36D750DF 46F4F18
+ProtectUefiImageCommon - 0x46F4040
+  - 0x000000000461D000 - 0x0000000000005000
+SetUefiImageMemoryAttributes - 0x000000000461D000 - 0x0000000000001000 (0x0000000000004008)
+SetUefiImageMemoryAttributes - 0x000000000461E000 - 0x0000000000002000 (0x0000000000020008)
+SetUefiImageMemoryAttributes - 0x0000000004620000 - 0x0000000000002000 (0x0000000000004008)
+InstallProtocolInterface: 665E3FF5-46CC-11D4-9A38-0090273FC14D 4620000
+Loading driver 51CCF399-4FDF-4E55-A45B-E123F84D456A
+InstallProtocolInterface: 5B1B31A1-9562-11D2-8E3F-00A0C969723B 46F4340
+Loading driver at 0x0000460E000 EntryPoint=0x00004611DB8 ConPlatformDxe.efi
+InstallProtocolInterface: BC62157E-3E33-4FEC-9920-2D3B36D750DF 46F4618
+ProtectUefiImageCommon - 0x46F4340
+  - 0x000000000460E000 - 0x0000000000007000
+SetUefiImageMemoryAttributes - 0x000000000460E000 - 0x0000000000001000 (0x0000000000004008)
+SetUefiImageMemoryAttributes - 0x000000000460F000 - 0x0000000000004000 (0x0000000000020008)
+SetUefiImageMemoryAttributes - 0x0000000004613000 - 0x0000000000002000 (0x0000000000004008)
+InstallProtocolInterface: 18A031AB-B443-4D1A-A5C0-0C09261E9F71 46131C0
+InstallProtocolInterface: 107A772C-D5E1-11D4-9A46-0090273FC14D 46131A8
+InstallProtocolInterface: 6A7A5CFF-E8D9-4F70-BADA-75AB3025CE14 4613190
+InstallProtocolInterface: 18A031AB-B443-4D1A-A5C0-0C09261E9F71 4613160
+InstallProtocolInterface: 107A772C-D5E1-11D4-9A46-0090273FC14D 46131A8
+InstallProtocolInterface: 6A7A5CFF-E8D9-4F70-BADA-75AB3025CE14 4613190
+Loading driver 408EDCEC-CF6D-477C-A5A8-B4844E3DE281
+InstallProtocolInterface: 5B1B31A1-9562-11D2-8E3F-00A0C969723B 47251C0
+Loading driver at 0x00004522000 EntryPoint=0x000045287E0 ConSplitterDxe.efi
+InstallProtocolInterface: BC62157E-3E33-4FEC-9920-2D3B36D750DF 4725418
+ProtectUefiImageCommon - 0x47251C0
+  - 0x0000000004522000 - 0x000000000000A000
+SetUefiImageMemoryAttributes - 0x0000000004522000 - 0x0000000000001000 (0x0000000000004008)
+SetUefiImageMemoryAttributes - 0x0000000004523000 - 0x0000000000007000 (0x0000000000020008)
+SetUefiImageMemoryAttributes - 0x000000000452A000 - 0x0000000000002000 (0x0000000000004008)
+InstallProtocolInterface: 18A031AB-B443-4D1A-A5C0-0C09261E9F71 452A720
+InstallProtocolInterface: 107A772C-D5E1-11D4-9A46-0090273FC14D 452A708
+InstallProtocolInterface: 6A7A5CFF-E8D9-4F70-BADA-75AB3025CE14 452A6F0
+InstallProtocolInterface: 18A031AB-B443-4D1A-A5C0-0C09261E9F71 452A6C0
+InstallProtocolInterface: 107A772C-D5E1-11D4-9A46-0090273FC14D 452A6A8
+InstallProtocolInterface: 6A7A5CFF-E8D9-4F70-BADA-75AB3025CE14 452A690
+InstallProtocolInterface: 18A031AB-B443-4D1A-A5C0-0C09261E9F71 452A660
+InstallProtocolInterface: 107A772C-D5E1-11D4-9A46-0090273FC14D 452A648
+InstallProtocolInterface: 6A7A5CFF-E8D9-4F70-BADA-75AB3025CE14 452A630
+InstallProtocolInterface: 18A031AB-B443-4D1A-A5C0-0C09261E9F71 452A600
+InstallProtocolInterface: 107A772C-D5E1-11D4-9A46-0090273FC14D 452A5E8
+InstallProtocolInterface: 6A7A5CFF-E8D9-4F70-BADA-75AB3025CE14 452A5D0
+InstallProtocolInterface: 18A031AB-B443-4D1A-A5C0-0C09261E9F71 452A5A0
+InstallProtocolInterface: 107A772C-D5E1-11D4-9A46-0090273FC14D 452A588
+InstallProtocolInterface: 6A7A5CFF-E8D9-4F70-BADA-75AB3025CE14 452A570
+InstallProtocolInterface: 387477C1-69C7-11D2-8E39-00A0C969723B 452A3F8
+InstallProtocolInterface: DD9E7534-7762-4698-8C14-F58517A625AA 452A428
+InstallProtocolInterface: 31878C87-0B75-11D5-9A4F-0090273FC14D 452A498
+InstallProtocolInterface: 8D59D32B-C655-4AE9-9B15-F25904992A43 452A4F0
+InstallProtocolInterface: 387477C2-69C7-11D2-8E39-00A0C969723B 452A2A8
+InstallProtocolInterface: 387477C2-69C7-11D2-8E39-00A0C969723B 452A188
+Loading driver 9E863906-A40F-4875-977F-5B93FF237FC6
+InstallProtocolInterface: 5B1B31A1-9562-11D2-8E3F-00A0C969723B 47210C0
+Loading driver at 0x00004518000 EntryPoint=0x0000451ECE0 TerminalDxe.efi
+InstallProtocolInterface: BC62157E-3E33-4FEC-9920-2D3B36D750DF 4721318
+ProtectUefiImageCommon - 0x47210C0
+  - 0x0000000004518000 - 0x000000000000A000
+SetUefiImageMemoryAttributes - 0x0000000004518000 - 0x0000000000001000 (0x0000000000004008)
+SetUefiImageMemoryAttributes - 0x0000000004519000 - 0x0000000000007000 (0x0000000000020008)
+SetUefiImageMemoryAttributes - 0x0000000004520000 - 0x0000000000002000 (0x0000000000004008)
+InstallProtocolInterface: 18A031AB-B443-4D1A-A5C0-0C09261E9F71 4520428
+InstallProtocolInterface: 107A772C-D5E1-11D4-9A46-0090273FC14D 4520410
+InstallProtocolInterface: 6A7A5CFF-E8D9-4F70-BADA-75AB3025CE14 45203F8
+Loading driver CD3BAFB6-50FB-4FE8-8E4E-AB74D2C1A600
+InstallProtocolInterface: 5B1B31A1-9562-11D2-8E3F-00A0C969723B 4720040
+Loading driver at 0x00004609000 EntryPoint=0x0000460B2EC EnglishDxe.efi
+InstallProtocolInterface: BC62157E-3E33-4FEC-9920-2D3B36D750DF 4721618
+ProtectUefiImageCommon - 0x4720040
+  - 0x0000000004609000 - 0x0000000000005000
+SetUefiImageMemoryAttributes - 0x0000000004609000 - 0x0000000000001000 (0x0000000000004008)
+SetUefiImageMemoryAttributes - 0x000000000460A000 - 0x0000000000002000 (0x0000000000020008)
+SetUefiImageMemoryAttributes - 0x000000000460C000 - 0x0000000000002000 (0x0000000000004008)
+InstallProtocolInterface: 1D85CD7F-F43D-11D2-9A0C-0090273FC14D 460C048
+InstallProtocolInterface: A4C751FC-23AE-4C3E-92E9-4964CF63F349 460C000
+[Bds] Entry...
+[BdsDxe] Locate Variable Policy protocol - Success
+Terminal - Mode 0, Column = 80, Row = 25
+Terminal - Mode 1, Column = 80, Row = 50
+Terminal - Mode 2, Column = 100, Row = 31
+InstallProtocolInterface: 387477C1-69C7-11D2-8E39-00A0C969723B 46F3040
+InstallProtocolInterface: DD9E7534-7762-4698-8C14-F58517A625AA 46F3128
+InstallProtocolInterface: 387477C2-69C7-11D2-8E39-00A0C969723B 46F3058
+InstallProtocolInterface: 09576E91-6D3F-11D2-8E39-00A0C969723B 46F3D98
+InstallProtocolInterface: D3B36F2B-D551-11D4-9A46-0090273FC14D 0
+InstallProtocolInterface: D3B36F2C-D551-11D4-9A46-0090273FC14D 0
+InstallProtocolInterface: D3B36F2D-D551-11D4-9A46-0090273FC14D 0
+[Bds]OsIndication: 0000000000000000
+[Bds]=============Begin Load Options Dumping ...=============
+  Driver Options:
+  SysPrep Options:
+  Boot Options:
+    Boot0000: Shell 		 0x0109
+  PlatformRecovery Options:
+[Bds]=============End Load Options Dumping=============
+[Bds]BdsWait ...Zzzzzzzzzzzz...
+[Bds]Exit the waiting!
+[Bds]Stop Hotkey Service!
+Process PlatformRecovery10000 (Default PlatformRecovery) ...
+[Bds] Expand \EFI\BOOT\BOOTAA64.EFI -> <null string>
+[Bds] Unable to boot!
+[Bds] Booting Boot Manager Menu.
+[Bds]Stop Hotkey Service!
+[Bds]Booting Shell
+[Bds] Expand Fv(00EDA07F-426A-4383-98BC-B0DE749C7C14)/FvFile(7C04A583-9E3E-4F1C-AD65-E05268D0B4D1) -> Fv(00EDA07F-426A-4383-98BC-B0DE749C7C14)/FvFile(7C04A583-9E3E-4F1C-AD65-E05268D0B4D1)
+InstallProtocolInterface: 5B1B31A1-9562-11D2-8E3F-00A0C969723B 4619040
+Loading driver at 0x00004153000 EntryPoint=0x0000415AFD0 Shell.efi
+InstallProtocolInterface: BC62157E-3E33-4FEC-9920-2D3B36D750DF 461CA18
+ProtectUefiImageCommon - 0x4619040
+  - 0x0000000004153000 - 0x00000000000C9000
+SetUefiImageMemoryAttributes - 0x0000000004153000 - 0x0000000000001000 (0x0000000000004008)
+SetUefiImageMemoryAttributes - 0x0000000004154000 - 0x0000000000071000 (0x0000000000020008)
+SetUefiImageMemoryAttributes - 0x00000000041C5000 - 0x0000000000057000 (0x0000000000004008)
+InstallProtocolInterface: 387477C2-69C7-11D2-8E39-00A0C969723B 4607A20
+InstallProtocolInterface: 752F3136-4E16-4FDC-A22A-E5F46812F4CA 4602F98
+InstallProtocolInterface: 6302D008-7F9B-4F30-87AC-60C9FEF5DA4E 420B8C8
+UEFI Interactive Shell v2.2
+EDK II
+UEFI v2.70 (EDK II HG680KD, 0x00010000)
+Mapping table
+map: No mapping found.
+
+Shell> ver
+UEFI Interactive Shell v2.2
+EDK II
+UEFI v2.70 (EDK II HG680KD, 0x00010000)
+Shell> memmap -sfo
+ShellCommand,"memmap"
+MemoryMap,"Reserved","2000000","23FFFFF","400","8"
+MemoryMap,"Available","2400000","4152FFF","1D53","8"
+MemoryMap,"LoaderCode","4153000","421BFFF","C9","8"
+MemoryMap,"Available","421C000","4276FFF","5B","8"
+MemoryMap,"BootServiceData","4277000","4295FFF","1F","8"
+MemoryMap,"Available","4296000","42B4FFF","1F","8"
+MemoryMap,"BootServiceData","42B5000","42C8FFF","14","8"
+MemoryMap,"Available","42C9000","42CDFFF","5","8"
+MemoryMap,"BootServiceData","42CE000","43AFFFF","E2","8"
+MemoryMap,"RuntimeCode","43B0000","446FFFF","C0","8000000000000008"
+MemoryMap,"RuntimeData","4470000","44BFFFF","50","8000000000000008"
+MemoryMap,"RuntimeCode","44C0000","450FFFF","50","8000000000000008"
+MemoryMap,"Available","4510000","4510FFF","1","8"
+MemoryMap,"BootServiceData","4511000","4517FFF","7","8"
+MemoryMap,"BootServiceCode","4518000","455FFFF","48","8"
+MemoryMap,"RuntimeData","4560000","45AFFFF","50","8000000000000008"
+MemoryMap,"RuntimeCode","45B0000","45FFFFF","50","8000000000000008"
+MemoryMap,"BootServiceData","4600000","4608FFF","9","8"
+MemoryMap,"BootServiceCode","4609000","4614FFF","C","8"
+MemoryMap,"BootServiceData","4615000","461CFFF","8","8"
+MemoryMap,"BootServiceCode","461D000","462FFFF","13","8"
+MemoryMap,"RuntimeData","4630000","469FFFF","70","8000000000000008"
+MemoryMap,"RuntimeCode","46A0000","46EFFFF","50","8000000000000008"
+MemoryMap,"BootServiceData","46F0000","46F4FFF","5","8"
+MemoryMap,"BootServiceCode","46F5000","46FFFFF","B","8"
+MemoryMap,"RuntimeData","4700000","471FFFF","20","8000000000000008"
+MemoryMap,"BootServiceData","4720000","472AFFF","B","8"
+MemoryMap,"BootServiceCode","472B000","473FFFF","15","8"
+MemoryMap,"BootServiceData","4740000","4741FFF","2","8"
+MemoryMap,"BootServiceCode","4742000","474BFFF","A","8"
+MemoryMap,"BootServiceData","474C000","474CFFF","1","8"
+MemoryMap,"BootServiceCode","474D000","4755FFF","9","8"
+MemoryMap,"BootServiceData","4756000","49BFFFF","26A","8"
+MemoryMap,"RuntimeData","49C0000","49CFFFF","10","8000000000000008"
+MemoryMap,"BootServiceData","49D0000","49F8FFF","29","8"
+MemoryMap,"BootServiceCode","49F9000","4A1FFFF","27","8"
+MemoryMap,"BootServiceData","4A20000","4FFFFFF","5E0","8"
+MemoryMapSummary,"46137344","4194304","790528","10170368","1769472","1310720","823296","0","31272960","0","0","0","0","0","0","0", "0"
+Shell>
+[host] Verified 37 non-overlapping descriptors and the full 48 MiB RAM window.
+ exit
+SetUefiImageMemoryAttributes - 0x0000000004153000 - 0x00000000000C9000 (0x0000000000000008)
+Image Return Status = Success
+HG680KD Shell returned to BDS: Success. Resetting.
+Syst�
+Bootrom start
+Boot Media: EMMC
+Decrypt auxiliary code ...OK
+
+lsadc voltage min: 0000006B, max: 00000071, aver: 0000006C, index: 0000000B
+
+Enter boot auxiliary code
+
+Auxiliary code - v1.00
+DDR code - V2.2.4 20241026
+Build: Oct 26 2024 - 15:52:06
+
+Reg Version:  v2.2.3d
+Reg Time:     2024/11/27 15:19:10
+Reg Name:     hi3798mv320dma_Hi3798MV320_LPDDR4-2666-2rank_2GB_32bitx1_2layers.reg
+
+cpu_hpm_otp:
+00000125
+cpu_hpm:
+00000125
+cpu_otp_comp:
+0000002D
+cpu svb done!
+
+gpu_hpm_otp:
+0000011D
+gpu_hpm:
+00000113
+core_hpm_otp:
+0000017B
+core_hpm:
+0000016D
+gpu_otp_comp:
+0000002D
+gpu_otp_comp:
+0000002D
+core_otp_comp:
+0000002D
+training volt:
+0000036A
+DDR traning...done!
+
+core_otp_comp:
+0000002D
+core svb done:
+
+Boot auxiliary code success
+Bootrom success
+
+
+
+
+
+U-Boot 2022.07-g80522c56-dirty (Jun 05 2025 - 21:16:17 +0800), Build: jenkins-STB-git_FVOS_HISI_9_CTCGUANGDONG_p-hisi-iptv_fh_product_20240318-60
+
+
+CPU:		   HI3798MV320 ()
+Boot Media:	eMMC
+DDR Size:	  2 GiB (Boot:  2 GiB)
+
+
+WARNING: Caches not enabled
+[INFO][record_exce_type]:set reboot_reason is 0x43
+[INFO]last bootup_keypoint is [30]
+MMC:   MMC/SD Card:
+    MID:         0xf4
+    Read Block:  512 Bytes
+    Write Block: 512 Bytes
+    Chip Size:   7818182656 Bytes (High Capacity)
+    Name:        "B1003"
+    Chip Type:   MMC
+    Version:     5.1
+    Speed:       192000000Hz
+    Bus Width:   8bit
+    Mode:        HS400ES
+    Boot Mode:   normal(), 61 ms
+Loading Environment from MMC... OK
+LOGO Flag:9291908f
+hdmi select_channel:DISP_CLOCK_SOURCE_HD0
+hdmi select_channel:DISP_CLOCK_SOURCE_HD0
+Net:   gmac0
+
+SDK Version: HiHuanglong_V100R009C01SPC023_v2024111912
+
+jpgd_dfx_print_timestamp 69 cnt: 1, hard in 1280 720 out 1280 720  sample 1 fmt 17 17 total 8 alloc yuv 0 dec 4 csc 0
+hdmi select_channel:DISP_CLOCK_SOURCE_HD0
+get_devinfo_item_ptr: date_type 2 is null !!
+check remote recovery button begin
+ __recovery__into no IR KEY
+lsadc value 109
+already set hardwareid and boardid, skip!
+env not set emergency_log, skip!
+Reserve Memory
+    Start Addr:          0x7FFFE000
+    Bound Addr:          0x20000000
+    Free  Addr:          0x7F684000
+    Alloc Block:  Addr         Size
+                  0x17FFD000   0x2000
+                  0x17FFB000   0x1000
+                  0x17FF8000   0x2000
+                  0x7FEAB000   0x152000
+                  0x7F6C1000   0x7E9000
+                  0x7F6BF000   0x1000
+                  0x7F6B5000   0x9000
+                  0x7F684000   0x30000
+
+BBOX:
+[INFO][create_reboot_reason_cmdline][reboot_reason=AP_S_AWDT][exception_subtype=SUB_APWDT_AP]
+[INFO][record_exce_type]:set reboot_reason is 0xff
+Autobooting in 3 seconds, Press Ctrl+C to stop autoboot
+fastboot#
+[host] Shell exit returned to U-Boot.
