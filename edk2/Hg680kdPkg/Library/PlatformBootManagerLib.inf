@@ -23,7 +23,11 @@
   PcdLib
   UefiBootManagerLib
   UefiBootServicesTableLib
+  UefiLib
   UefiRuntimeServicesTableLib
+
+[Guids]
+  gEfiEndOfDxeEventGroupGuid ## CONSUMES
 
 [Protocols]
   gEdkiiNonDiscoverableDeviceProtocolGuid ## CONSUMES

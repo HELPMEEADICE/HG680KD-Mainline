@@ -1,0 +1,23 @@
+Initial image
+Connected to Windows Boot Debugger 26089 ARM 64-bit (AArch64) target at (Sun Nov 29 03:47:13.071 2026 (UTC + 8:00)), ptr64 TRUE
+Connected to Windows Boot Debugger 26100 ARM 64-bit (AArch64) target at (Sun Nov 29 03:47:55.287 2026 (UTC + 8:00)), ptr64 TRUE
+Connected to Windows Boot Debugger 26100 ARM 64-bit (AArch64) target at (Sun Nov 29 03:48:04.644 2026 (UTC + 8:00)), ptr64 TRUE
+Connected to Windows 10 26100 ARM 64-bit (AArch64) target at (Sun Nov 29 03:48:07.027 2026 (UTC + 8:00)), ptr64 TRUE
+Windows 10 Kernel Version 26100 MP (1 procs) Free ARM 64-bit (AArch64)
+Edition build lab: 26100.1.arm64fre.ge_release.240331-1435
+
+Initial image KD reconnect
+Connected to Windows 10 26100 ARM 64-bit (AArch64) target at (Sun Nov 29 03:53:18.429 2026 (UTC + 8:00)), ptr64 TRUE
+Windows 10 Kernel Version 26100 MP (4 procs) Free ARM 64-bit (AArch64)
+Edition build lab: 26100.1.arm64fre.ge_release.240331-1435
+Break instruction exception - code 80000003 (first chance)
+The transport connection between host kernel debugger and target Windows seems lost.
+
+Revised image
+Connected to Windows Boot Debugger 26089 ARM 64-bit (AArch64) target at (Sun Nov 29 03:57:53.098 2026 (UTC + 8:00)), ptr64 TRUE
+Connected to Windows Boot Debugger 26100 ARM 64-bit (AArch64) target at (Sun Nov 29 03:58:35.309 2026 (UTC + 8:00)), ptr64 TRUE
+Connected to Windows Boot Debugger 26100 ARM 64-bit (AArch64) target at (Sun Nov 29 03:58:44.688 2026 (UTC + 8:00)), ptr64 TRUE
+Connected to Windows 10 26100 ARM 64-bit (AArch64) target at (Sun Nov 29 03:58:47.105 2026 (UTC + 8:00)), ptr64 TRUE
+Windows 10 Kernel Version 26100 MP (1 procs) Free ARM 64-bit (AArch64)
+Edition build lab: 26100.1.arm64fre.ge_release.240331-1435
+DbgKdWaitStateChange failed: c0000022

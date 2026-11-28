@@ -1,0 +1,9 @@
+Build host: ArchLinux-E5-Server
+EDK II: fbe0805b2091393406952e84724188f8c1941837 MdeModulePkg/HiiDatabaseDxe: Remove buffer error for string default.
+Python 3.14.10
+GNU Make 4.4.1
+BOOT [15%Full] 4194304 (0x400000) total, 654392 (0x9fc38) used, 3539912 (0x3603c8) free
+DXE [99%Full] 4046848 (0x3dc000) total, 4043288 (0x3db218) used, 3560 (0xde8) free
+Build total time: 00:00:25
+f9a2eaab4f246866208ebb85ed0ae1a423aa0f4592bc5e6f304128b768a9d9bf  hg680kd-edk2-woa.uImage
+3112703fef7f3f559c46c0902dbd55bb60ab797bb179906af603e17a008e7b3f  HG680KD.fd

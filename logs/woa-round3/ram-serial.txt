@@ -1,0 +1,28 @@
+Initial image
+[host] Firmware SHA256 f9a2eaab4f246866208ebb85ed0ae1a423aa0f4592bc5e6f304128b768a9d9bf
+[host] BL31 SHA256 9d1db6900f4545114533204ce0ff0d35b69bf219061b064811064042cda4532c
+fastboot#crc32 10000000 10
+[host] CRC32 matches local image: ecbb4b55
+fastboot#crc32 8020000 200000
+[host] CRC32 matches local image: 50624a3b
+fastboot#crc32 1ffffc0 400040
+[host] CRC32 matches local image: 2dc332f2
+HG680KD EDK II SEC: EL2 SP_in=0000000000000000 DAIF=03C0 SCTLR=0000000030C50830 CNTFRQ=24000000
+HG680KD GOP 1920x1080 RGB8 SDR: pixel=148500 kHz TMDS=148500 kHz G0=07000000
+[Security] 3rd party image[0] can be loaded after EndOfDxe: VenHw(0D51905B-B77E-452A-A2C0-ECA0CC8D514A,00008AF90000000000)/USB(0x1,0x0)/HD(1,MBR,0x5845BFEB,0x800,0x7385800)/\EFI\BOOT\BOOTAA64.EFI.
+Loading driver at 0x00010000000 EntryPoint=0x00010032370 bootmgfw.efi
+
+Revised image
+[host] Firmware SHA256 f9a2eaab4f246866208ebb85ed0ae1a423aa0f4592bc5e6f304128b768a9d9bf
+[host] BL31 SHA256 9d1db6900f4545114533204ce0ff0d35b69bf219061b064811064042cda4532c
+fastboot#crc32 10000000 10
+[host] CRC32 matches local image: ecbb4b55
+fastboot#crc32 8020000 200000
+[host] CRC32 matches local image: 50624a3b
+fastboot#crc32 1ffffc0 400040
+[host] CRC32 matches local image: 2dc332f2
+HG680KD EDK II SEC: EL2 SP_in=0000000000000000 DAIF=03C0 SCTLR=0000000030C50830 CNTFRQ=24000000
+HG680KD GOP 1920x1080 RGB8 SDR: pixel=148500 kHz TMDS=148500 kHz G0=07000000
+[Security] 3rd party image[0] can be loaded after EndOfDxe: VenHw(0D51905B-B77E-452A-A2C0-ECA0CC8D514A,00008AF90000000000)/USB(0x1,0x0)/HD(1,MBR,0x5845BFEB,0x800,0x7385800)/\EFI\BOOT\BOOTAA64.EFI.
+Loading driver at 0x00010000000 EntryPoint=0x00010032370 bootmgfw.efi
+[host] Releasing COM4 for the Windows debugger.

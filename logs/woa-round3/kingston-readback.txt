@@ -1,0 +1,23 @@
+Initial image
+FriendlyName : Kingston DataTraveler 3.0
+SerialNumber : 0E8369016DE7
+Signature    : 1480966123
+FriendlyName : Kingston DataTraveler 3.0
+SerialNumber : 0E8369016DE7
+Signature    : 1480966123
+FullName : J:\sources\boot.wim
+Length   : 355667689
+Hash : 992A7F4EB1E2A0E723690B281156564F2147BA7265CD7456882B656A90245752
+EJECTED
+
+Revised image
+FriendlyName : Kingston DataTraveler 3.0
+SerialNumber : 0E8369016DE7
+Signature    : 1480966123
+FriendlyName : Kingston DataTraveler 3.0
+SerialNumber : 0E8369016DE7
+Signature    : 1480966123
+FullName : J:\sources\boot.wim
+Length   : 356893866
+Hash : B6F1D298D8DD9D709BA212B51D5AE2FAF67657FE82B2DB10253FF0108CAFCA38
+EJECTED

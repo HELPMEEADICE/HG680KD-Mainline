@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: BSD-2-Clause-Patent
 
 #include <Uefi.h>
+#include <Guid/EventGroup.h>
 #include <Guid/SerialPortLibVendor.h>
 #include <Library/DebugLib.h>
 #include <Library/DevicePathLib.h>
@@ -9,6 +10,7 @@
 #include <Library/PcdLib.h>
 #include <Library/PlatformBootManagerLib.h>
 #include <Library/UefiBootServicesTableLib.h>
+#include <Library/UefiLib.h>
 #include <Library/UefiRuntimeServicesTableLib.h>
 #include <Protocol/DevicePath.h>
 #include <Protocol/GraphicsOutput.h>
@@ -111,6 +113,9 @@ PlatformBootManagerBeforeConsole (
 
     FreePool (Handles);
   }
+
+  // Finish DXE before BDS launches boot options from removable media.
+  EfiEventGroupSignal (&gEfiEndOfDxeEventGroupGuid);
 }
 
 VOID
