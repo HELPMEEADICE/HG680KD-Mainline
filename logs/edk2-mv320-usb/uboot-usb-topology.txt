@@ -1,0 +1,14 @@
+starting USB...
+USB0:   Register 1000140 NbrPorts 1
+USB XHCI 1.10
+scanning bus 0 for devices... 2 USB Device(s) found
+USB1:   Register 3000140 NbrPorts 3
+USB XHCI 1.10
+scanning bus 1 for devices... 2 USB Device(s) found
+USB device tree:
+|  U-Boot XHCI Host Controller
+|+-2  Human Interface (1.5 Mb/s, 100mA)
+CASUE USB KB
+|  U-Boot XHCI Host Controller
+|+-4  Mass Storage (480 Mb/s, 224mA)
+stopping USB..

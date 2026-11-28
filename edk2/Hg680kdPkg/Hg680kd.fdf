@@ -54,6 +54,15 @@ INF EmbeddedPkg/RealTimeClockRuntimeDxe/RealTimeClockRuntimeDxe.inf
 INF EmbeddedPkg/MetronomeDxe/MetronomeDxe.inf
 INF Hg680kdPkg/WatchdogDxe/WatchdogDxe.inf
 INF Hg680kdPkg/PlatformIoDxe/PlatformIoDxe.inf
+INF Hg680kdPkg/UsbHostDxe/UsbHost.inf
+INF MdeModulePkg/Bus/Pci/NonDiscoverablePciDeviceDxe/NonDiscoverablePciDeviceDxe.inf
+INF MdeModulePkg/Bus/Pci/XhciDxe/XhciDxe.inf
+INF MdeModulePkg/Bus/Usb/UsbBusDxe/UsbBusDxe.inf
+INF MdeModulePkg/Bus/Usb/UsbKbDxe/UsbKbDxe.inf
+INF Hg680kdUsbMassStorageDxe/UsbMassStorageDxe.inf
+INF MdeModulePkg/Universal/Disk/DiskIoDxe/DiskIoDxe.inf
+INF MdeModulePkg/Universal/Disk/PartitionDxe/PartitionDxe.inf
+INF FatPkg/EnhancedFatDxe/Fat.inf
 INF Hg680kdPkg/GraphicsOutputDxe/GraphicsOutputDxe.inf
 INF Hg680kdPkg/DxeCheck/DxeCheck.inf
 INF MdeModulePkg/Universal/DevicePathDxe/DevicePathDxe.inf

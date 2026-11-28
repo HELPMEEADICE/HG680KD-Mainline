@@ -1,0 +1,131 @@
+--- a/UsbMassImpl.c
++++ b/UsbMassImpl.c
+@@ -216,88 +216,8 @@
+   IN VOID                   *Buffer
+   )
+ {
+-  USB_MASS_DEVICE     *UsbMass;
+-  EFI_BLOCK_IO_MEDIA  *Media;
+-  EFI_STATUS          Status;
+-  EFI_TPL             OldTpl;
+-  UINTN               TotalBlock;
+-
+-  //
+-  // Raise TPL to TPL_CALLBACK to serialize all its operations
+-  // to protect shared data structures.
+-  //
+-  OldTpl  = gBS->RaiseTPL (TPL_CALLBACK);
+-  UsbMass = USB_MASS_DEVICE_FROM_BLOCK_IO (This);
+-  Media   = &UsbMass->BlockIoMedia;
+-
+-  //
+-  // If it is a removable media, such as CD-Rom or Usb-Floppy,
+-  // need to detect the media before each read/write. Some of
+-  // USB Flash is marked as removable media.
+-  //
+-  if (Media->RemovableMedia) {
+-    Status = UsbBootDetectMedia (UsbMass);
+-    if (EFI_ERROR (Status)) {
+-      goto ON_EXIT;
+-    }
+-  }
+-
+-  if (!(Media->MediaPresent)) {
+-    Status = EFI_NO_MEDIA;
+-    goto ON_EXIT;
+-  }
+-
+-  if (MediaId != Media->MediaId) {
+-    Status = EFI_MEDIA_CHANGED;
+-    goto ON_EXIT;
+-  }
+-
+-  if (BufferSize == 0) {
+-    Status = EFI_SUCCESS;
+-    goto ON_EXIT;
+-  }
+-
+-  if (Buffer == NULL) {
+-    Status = EFI_INVALID_PARAMETER;
+-    goto ON_EXIT;
+-  }
+-
+-  //
+-  // BufferSize must be a multiple of the intrinsic block size of the device.
+-  //
+-  if ((BufferSize % Media->BlockSize) != 0) {
+-    Status = EFI_BAD_BUFFER_SIZE;
+-    goto ON_EXIT;
+-  }
+-
+-  TotalBlock = BufferSize / Media->BlockSize;
+-
+-  //
+-  // Make sure the range to write is valid.
+-  //
+-  if (Lba + TotalBlock - 1 > Media->LastBlock) {
+-    Status = EFI_INVALID_PARAMETER;
+-    goto ON_EXIT;
+-  }
+-
+-  //
+-  // Try to write the data even the device is marked as ReadOnly,
+-  // and clear the status should the write succeed.
+-  //
+-  if (UsbMass->Cdb16Byte) {
+-    Status = UsbBootReadWriteBlocks16 (UsbMass, TRUE, Lba, TotalBlock, Buffer);
+-  } else {
+-    Status = UsbBootReadWriteBlocks (UsbMass, TRUE, (UINT32)Lba, TotalBlock, Buffer);
+-  }
+-
+-  if (EFI_ERROR (Status)) {
+-    DEBUG ((DEBUG_ERROR, "UsbMassWriteBlocks: UsbBootWriteBlocks (%r) -> Reset\n", Status));
+-    UsbMassReset (This, TRUE);
+-  }
+-
+-ON_EXIT:
+-  gBS->RestoreTPL (OldTpl);
+-  return Status;
++  // HG680KD RAM firmware exposes USB storage for reading only.
++  return EFI_WRITE_PROTECTED;
+ }
+ 
+ /**
+@@ -348,7 +268,7 @@
+   //
+   Media->MediaPresent     = FALSE;
+   Media->LogicalPartition = FALSE;
+-  Media->ReadOnly         = FALSE;
++  Media->ReadOnly         = TRUE;
+   Media->WriteCaching     = FALSE;
+   Media->IoAlign          = 0;
+   Media->MediaId          = 1;
+--- a/UsbMassBoot.c
++++ b/UsbMassBoot.c
+@@ -111,10 +111,9 @@
+       Status = EFI_DEVICE_ERROR;
+       if (SenseData.Asc == USB_BOOT_ASC_MEDIA_CHANGE) {
+         //
+-        // If MediaChange, reset ReadOnly and new MediaId
++        // Keep the platform's read-only policy across media changes.
+         //
+         Status          = EFI_MEDIA_CHANGED;
+-        Media->ReadOnly = FALSE;
+         Media->MediaId++;
+       } else if (SenseData.Asc == USB_BOOT_ASC_NOT_READY) {
+         Status = EFI_NOT_READY;
+@@ -594,12 +593,10 @@
+              );
+ 
+   //
+-  // Format of device-specific parameter byte of the mode parameter header is defined in
+-  // Section 8.2.10 of SCSI-2 Spec.
+-  // BIT7 of this byte is indicates whether the medium is write protected.
++  // Media remains read-only regardless of the device's write-protect bit.
+   //
+   if (!EFI_ERROR (Status)) {
+-    Media->ReadOnly = (BOOLEAN)((ModeParaHeader.DevicePara & BIT7) != 0);
++    Media->ReadOnly = TRUE;
+   }
+ 
+   return Status;

@@ -40,7 +40,9 @@
   gEfiMdeModulePkgTokenSpaceGuid.PcdSerialRegisterBase
 
 [Protocols]
+  gEdkiiNonDiscoverableDeviceProtocolGuid
   gEfiBdsArchProtocolGuid
+  gEfiBlockIoProtocolGuid
   gEfiCapsuleArchProtocolGuid
   gEfiCpuArchProtocolGuid
   gEfiCpuIo2ProtocolGuid
@@ -57,7 +59,11 @@
   gEfiSecurity2ArchProtocolGuid
   gEfiSerialIoProtocolGuid
   gEfiShellDynamicCommandProtocolGuid ## PRODUCES
+  gEfiSimpleTextInProtocolGuid
+  gEfiSimpleTextInputExProtocolGuid
   gEfiTimerArchProtocolGuid
+  gEfiUsb2HcProtocolGuid
+  gEfiUsbIoProtocolGuid
   gEfiVariableArchProtocolGuid
   gEfiVariableWriteArchProtocolGuid
   gEfiWatchdogTimerArchProtocolGuid

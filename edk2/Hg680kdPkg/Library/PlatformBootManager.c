@@ -12,6 +12,7 @@
 #include <Library/UefiRuntimeServicesTableLib.h>
 #include <Protocol/DevicePath.h>
 #include <Protocol/GraphicsOutput.h>
+#include <Protocol/NonDiscoverableDevice.h>
 
 #define NODE_LENGTH(Type)  { (UINT8)sizeof (Type), (UINT8)(sizeof (Type) >> 8) }
 
@@ -43,6 +44,20 @@ STATIC struct {
     NODE_LENGTH (EFI_DEVICE_PATH_PROTOCOL)
   }
 };
+
+STATIC struct {
+  USB_CLASS_DEVICE_PATH      Class;
+  EFI_DEVICE_PATH_PROTOCOL  End;
+} mUsbKeyboardConsole = {
+  {
+    { MESSAGING_DEVICE_PATH, MSG_USB_CLASS_DP, NODE_LENGTH (USB_CLASS_DEVICE_PATH) },
+    0xffff, 0xffff, 3, 1, 1 // HID boot keyboard, any vendor and product.
+  },
+  {
+    END_DEVICE_PATH_TYPE, END_ENTIRE_DEVICE_PATH_SUBTYPE,
+    NODE_LENGTH (EFI_DEVICE_PATH_PROTOCOL)
+  }
+};
 #pragma pack ()
 
 STATIC CONST EFI_GUID  mShellFile = {
@@ -64,6 +79,21 @@ PlatformBootManagerBeforeConsole (
   EfiBootManagerUpdateConsoleVariable (ConIn, Path, NULL);
   EfiBootManagerUpdateConsoleVariable (ConOut, Path, NULL);
   EfiBootManagerUpdateConsoleVariable (ErrOut, Path, NULL);
+
+  Path = (EFI_DEVICE_PATH_PROTOCOL *)&mUsbKeyboardConsole;
+  EfiBootManagerUpdateConsoleVariable (ConIn, Path, NULL);
+
+  // Connect the MMIO bus before console selection so UsbKb and storage can bind.
+  if (!EFI_ERROR (gBS->LocateHandleBuffer (ByProtocol, &gEdkiiNonDiscoverableDeviceProtocolGuid,
+                       NULL, &Count, &Handles))) {
+    gBS->SetWatchdogTimer (30, 0, 0, NULL);
+    for (Index = 0; Index < Count; Index++) {
+      gBS->ConnectController (Handles[Index], NULL, NULL, TRUE);
+    }
+
+    gBS->SetWatchdogTimer (0, 0, 0, NULL);
+    FreePool (Handles);
+  }
 
   if (!EFI_ERROR (gBS->LocateHandleBuffer (ByProtocol, &gEfiGraphicsOutputProtocolGuid,
                        NULL, &Count, &Handles))) {

@@ -76,6 +76,8 @@
   BcfgCommandLib|ShellPkg/Library/UefiShellBcfgCommandLib/UefiShellBcfgCommandLib.inf
   FileExplorerLib|MdeModulePkg/Library/FileExplorerLib/FileExplorerLib.inf
   FrameBufferBltLib|MdeModulePkg/Library/FrameBufferBltLib/FrameBufferBltLib.inf
+  NonDiscoverableDeviceRegistrationLib|MdeModulePkg/Library/NonDiscoverableDeviceRegistrationLib/NonDiscoverableDeviceRegistrationLib.inf
+  UefiUsbLib|MdePkg/Library/UefiUsbLib/UefiUsbLib.inf
   CustomizedDisplayLib|Hg680kdDisplayLib/CustomizedDisplayLib.inf
 
 [LibraryClasses.common.DXE_RUNTIME_DRIVER]
@@ -180,6 +182,15 @@
   EmbeddedPkg/MetronomeDxe/MetronomeDxe.inf
   Hg680kdPkg/WatchdogDxe/WatchdogDxe.inf
   Hg680kdPkg/PlatformIoDxe/PlatformIoDxe.inf
+  Hg680kdPkg/UsbHostDxe/UsbHost.inf
+  MdeModulePkg/Bus/Pci/NonDiscoverablePciDeviceDxe/NonDiscoverablePciDeviceDxe.inf
+  MdeModulePkg/Bus/Pci/XhciDxe/XhciDxe.inf
+  MdeModulePkg/Bus/Usb/UsbBusDxe/UsbBusDxe.inf
+  MdeModulePkg/Bus/Usb/UsbKbDxe/UsbKbDxe.inf
+  Hg680kdUsbMassStorageDxe/UsbMassStorageDxe.inf
+  MdeModulePkg/Universal/Disk/DiskIoDxe/DiskIoDxe.inf
+  MdeModulePkg/Universal/Disk/PartitionDxe/PartitionDxe.inf
+  FatPkg/EnhancedFatDxe/Fat.inf
   Hg680kdPkg/GraphicsOutputDxe/GraphicsOutputDxe.inf
   Hg680kdPkg/DxeCheck/DxeCheck.inf
   MdeModulePkg/Universal/DevicePathDxe/DevicePathDxe.inf

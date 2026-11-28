@@ -294,3 +294,96 @@ ArchLinux-E5-Server 使用固定 EDK II 版本 `fbe0805b2091393406952e84724188f8
 | `HG680KD.fd`（4,194,304 字节） | `d73fa102016bb17d8863add6babb0c0c7abe360341cc4d7bfc72c9fdfb3833d5` | `ef9d0903`，两次均由 Shell 从 `0x02000000` 回读 |
 
 最终两轮未出现同步异常、SError、断言或卡死。板端操作限于易失 `setenv`、原厂 ATF 只读加载、TFTP、RAM CRC32 和 RAM 内引导及交互。U 盘 `/boot/boot.img` 与根分区及 eMMC 均零写入，未下发 OTP 操作，未执行 `saveenv`。 [EL1h COM4 摘录](logs/edk2-mv320-gop-uiapp/com4-el1.txt) · [EL2h COM4 摘录](logs/edk2-mv320-gop-uiapp/com4-el2.txt) · [EL1h memmap](logs/edk2-mv320-gop-uiapp/com4-el1.memmap.csv) · [EL2h memmap](logs/edk2-mv320-gop-uiapp/com4-el2.memmap.csv) · [SHA256 清单](logs/edk2-mv320-gop-uiapp/SHA256SUMS)
+
+## 第 4 阶段的双 xHCI、USB 键盘与只读 FAT
+
+`hi3798mv320-fiberhome-hg680kd-arm64.dts` 提供 CPU、GIC 和 UART 基线。USB 主机节点来自全量 2 GiB DTS。Linux 7.3.6 最终 USB DTS 为 `0xf98a0000` 保留两路 USB2 PHY 资源，采用默认 trim。发布所用 Linux 驱动与仓库 `src/xhci-hi3798mv320.c` 的 SHA256 同为 `230096b9630fa95860861c456724231c727246149ab5c73b0114f3547a9a71fd`。另一物理口的控制器类型与中断来自板上原厂 DTB，并由 U-Boot `usb start` / `usb tree` 的两棵独立设备树交叉核对。 [基础 DTS](src/hi3798mv320-fiberhome-hg680kd-arm64.dts) · [2 GiB DTS](src/hi3798mv320-fiberhome-hg680kd-arm64-all-2g.dts) · [USB 最终 DTS](src/hi3798mv320-fiberhome-hg680kd-arm64-usb-final.dts) · [Linux 驱动](src/xhci-hi3798mv320.c) · [原厂 DTB 反编译](logs/262-wifi-factory-dtbo-topology.txt#L352) · [双插口枚举](logs/edk2-mv320-usb/uboot-usb-topology.txt)
+
+| 当前物理插口 | 主机控制器与 MMIO | 中断 | DMA |
+| --- | --- | --- | --- |
+| 启动 U 盘，SanDisk 3.2Gen1，480 Mb/s | U-Boot USB1，通用 xHCI 1.10，`0xf98a0000–0xf98affff`。物理设备位于 xHCI 根端口 2，控制器报告 3 个逻辑根端口 | SPI 64 / GIC INTID 96，高电平 | `HCCPARAMS1=0x0228fe6d`，AC64=1 |
+| 原空闲口，验收接 CASUE USB KB，1.5 Mb/s | U-Boot USB0，DWC3 OTG 切 host 后提供 xHCI 1.10，`0xf9890000–0xf989ffff`。物理设备位于根端口 1 | SPI 63 / GIC INTID 95，高电平 | `HCCPARAMS1=0x0220fe6d`，AC64=1 |
+
+两个板载插口均由 xHCI 服务。DXE 轮询根端口与传输事件，GIC SPI 编号用于板级资料核对。海思芯片规格列出两个 USB 2.0 口，其中一个可切换 Host/Device。xHCI 的逻辑 SuperSpeed 能力只描述控制器，不代表该板有经验证的 SuperSpeed 物理链路。 [海思 Hi3798MV320 规格](https://www.hisilicon.com/cn/products/smart-media/STB/Hi3798MV320) · [原厂 U-Boot 能力寄存器](logs/19-peripheral-registers.txt) · [Linux GIC 实测](logs/308-bt-h5-runtime-settings.txt)
+
+### PHY、电源与 DMA
+
+| 寄存器 | 板级初始化 |
+| --- | --- |
+| CRG `0xf8a22000`，`+0x0bc / +0x368 / +0x280` | 分别对应 OTG PHY `0xf9865000`、专用主机 PHY0 `0xf9866000`、PHY1 `0xf9960000`。置时钟 bits 5:4 和复位 bits 1:0，等 30 µs，清 PHY reset bit 0，再等 30 µs。 |
+| 各 USB2 PHY `+0x00 / +0x08 / +0x14` | OTG PHY 与 PHY1 的 `+0x14[1:0]` 置 3。`+0x08[18:16]` 置 4，保留 trim [12:8]。`+0x00` 按掩码 `0xf2f` 写 `0x82b`。等 600 µs 后清对应 CRG 的端口复位 bit 1，再等 30 µs。 |
+| OTG CRG `+0x0b8` | 置 bits 16、8、5、4 和 reset bit 0（原厂序列为 `0x10131`），等 30 µs 后释放 reset。依据原厂 U-Boot USB0 初始化例程 `0x00c47b40` 及公共 DWC3 初始化 `0x00c47da8`。 |
+| OTG DWC3 `0xf9890000 + 0xc2c0 / 0xc110 / 0xc108 / 0xc10c` | 置 PIPE soft reset bit 31，等 200 µs。将 GCTL PRTCAPDIR [13:12] 设为 Host（1），等 200 µs。清 PIPE soft reset 和 suspend bit 17，再等 200 µs。TX/RX threshold 两寄存器写 `0x31100000`，等 200 µs。 |
+| PERI `0xf8a20000 + 0x870 / 0x220 / 0x210` | 专用主机检查 strap bit 2 和 mux bits 9:8。USB2-only strap 下，若 mux 为 1 则清该字段。其他 strap 下的独立 combo PHY 路径由驱动报不支持。置 `+0x210[12]` 选择 USB2 路由。 |
+| 专用主机 CRG `+0x2d0`；DWC3 `0xf98a0000 + 0xc2c0` | 关闭时钟 bit 18 并置复位 bit 0，等 30 µs，开启时钟，等 30 µs，释放复位，等 30 µs，清 PIPE suspend bit 17。通用 XhciDxe 完成控制器 HCRST、命令环、事件环与根端口扫描。 |
+
+原厂 DTB、Linux 7.3.6 USB DTS 和原厂 U-Boot 启动路径未发现独立的 VBUS GPIO 或供电 regulator 操作。实际设备由标准 xHCI 端口控制枚举。寄存器窗口仅覆盖控制器、PHY、PERI 与 CRG，维持 Linux 最终 USB 版的默认 trim。 [板级初始化](edk2/Hg680kdPkg/UsbHostDxe/UsbHost.c) · [寄存器快照](logs/49-usb-clock-phy-full-snapshots.txt)
+
+两路均注册为 `NonDiscoverableDeviceDmaTypeNonCoherent`，由 `NonDiscoverablePciDeviceDxe` 提供 PciIo。可分配物理内存均低于 `0x80000000`，32 位与 64 位 DMA 都位于控制器可达范围。DDR 原有保留区与 GOP `0x07000000` 保留区继续沿用。SEC 为系统 RAM 声明 WC 能力，保留 WB 默认映射。AArch64 的 WC 对应 Normal Non-cacheable，供命令、事件和传输环、上下文、非对齐 bounce buffer 使用。标准桥接为对齐的 streaming DMA 清理缓存，设备写入后做 invalidate。第一版允许 UC 后，桥接把公共页映射成 Device，实机在 XhciDxe `XhcCreateTransferTrb` 的非对齐读取触发 Data Abort。修订版的公共缓冲区使用 WC。 [SEC 资源表](edk2/Hg680kdPkg/Sec/Sec.c) · [首轮异常日志](logs/edk2-mv320-usb/try-el1.txt)
+
+`DSC/FDF` 纳入板级 `UsbHostDxe`、标准 `NonDiscoverablePciDeviceDxe`、`XhciDxe`、`UsbBusDxe`、`UsbKbDxe`、`UsbMassStorageDxe`、`DiskIoDxe`、`PartitionDxe` 与 `EnhancedFatDxe`。BDS 递归连接两路 host，并把任意厂商的 HID boot keyboard class 路径加入 `ConIn`。USB 键盘通过标准 `SimpleTextIn` 与 `SimpleTextInEx` 接入 `ConSplitterDxe`，COM4 继续承担 VT100 输入与镜像输出。构建脚本从固定 EDK II 检出复制 `UsbMassStorageDxe` 到临时目录并应用板级只读补丁。该驱动一直发布 `BlockIo.Media.ReadOnly=TRUE`，全部 `WriteBlocks` 请求在 SCSI 传输前返回 `EFI_WRITE_PROTECTED`。 [DSC](edk2/Hg680kdPkg/Hg680kd.dsc) · [FDF](edk2/Hg680kdPkg/Hg680kd.fdf) · [BDS](edk2/Hg680kdPkg/Library/PlatformBootManager.c) · [USB 只读补丁](edk2/Hg680kdPkg/UsbMassStorageReadOnly.patch)
+
+### 第 4 阶段复现
+
+在 Windows 项目根目录运行。服务器使用第 3 阶段的固定 EDK II 检出和工具链。
+
+```powershell
+$cred = "$env:TEMP\hg680kd-ssh-edk2-mv320.dpapi"
+$bundle = "$env:TEMP\hg680kd-edk2-usb-inputs.tar"
+$remote = '/home/hedc/hg680kd-mainline'
+$output = 'artifacts/edk2-mv320-usb'
+tar.exe -cf $bundle edk2/Hg680kdPkg scripts/build_edk2_mv320.sh scripts/pack_edk2_mv320.py scripts/pack_arm64.py
+.\scripts\remote.ps1 -PasswordFile $cred put $bundle "$remote/inputs/hg680kd-edk2-usb-inputs.tar"
+.\scripts\remote.ps1 -PasswordFile $cred run '
+set -e
+cd /home/hedc/hg680kd-mainline
+mkdir -p source/edk2-mv320-usb
+tar -xf inputs/hg680kd-edk2-usb-inputs.tar -C source/edk2-mv320-usb
+export GCC5_AARCH64_PREFIX="$PWD/source/gcc-14.2.0-nolibc/aarch64-linux/bin/aarch64-linux-"
+export EXTRA_OPTFLAGS="-Wno-error=unused-but-set-variable -Wno-error=discarded-qualifiers"
+bash source/edk2-mv320-usb/scripts/build_edk2_mv320.sh /home/hedc/hg680kd-edk2/edk2 out/edk2-mv320-usb
+'
+New-Item -ItemType Directory -Force $output | Out-Null
+foreach ($file in 'hg680kd-edk2-shell.uImage','HG680KD.fd','SHA256SUMS','build.log','build-environment.txt','BOOT.Fv.map') {
+    .\scripts\remote.ps1 -PasswordFile $cred get "$remote/out/edk2-mv320-usb/$file" "$output/$file"
+}
+Get-FileHash "$output/hg680kd-edk2-shell.uImage", "$output/HG680KD.fd"
+```
+
+从 `fastboot#` 开始，在 COM4 独占运行，并为每轮选用新日志名。已安装的 Linux 7.3.6 USB 最终版 `boot.img` 本地副本只用于比对。MS2131 复用第 3 阶段的 HDMI 接收与采集设置。
+
+```powershell
+$image = "$output/hg680kd-edk2-shell.uImage"
+$boot = 'artifacts/arm64-7.3.6-usb-final/boot.img'
+python scripts/verify_edk2_gop.py $image "$output/com4-el1-retest.log" --usb-boot-file $boot
+python scripts/verify_edk2_gop.py $image "$output/com4-el2-retest.log" --usb-boot-file $boot --physical-keyboard --overlay "$env:TEMP\hg680kd-bl31-el2-ram.bin"
+python scripts/verify_edk2_gop.py $image "$output/com4-cold-el1-retest.log" --usb-boot-file $boot --wait-for-cold-boot
+```
+
+实体键盘模式按脚本提示在 FrontPage 按两次方向键 ↓，待高亮画面采集后按 Enter，Boot Manager 画面采集后再按 Enter 进入 Shell。默认模式使用 COM4 操作菜单。断电复验应先看到脚本的 `COM4 armed for board power cycle`，再给板子断电重上电。脚本在 Shell 执行 `drivers`、`devices`、`dh -p UsbIo`、`dxecheck usb`、`map -r`，按 GPT 分区 GUID 选择 FAT 卷，进入 `fsN:` 执行 `ls` 并两次用 `dxecheck filecrc \boot.img` 全量只读核对。通过 `reset -c` 复位并拦截原厂 autoboot。
+
+### 第 4 阶段实机结果 · 2026-11-29
+
+ArchLinux-E5-Server 使用 EDK II `fbe0805b2091393406952e84724188f8c1941837` 和 GCC 14.2.0 完成 AArch64 DEBUG 构建。BaseTools 的 303 项测试通过，链接器有一次 LTO 串行编译提示。 [构建记录](logs/edk2-mv320-usb/build-summary.txt) · [构建环境](logs/edk2-mv320-usb/build-environment.txt)
+
+| 核验 | EL1h | EL2h |
+| --- | --- | --- |
+| 入口与 RAM 回读 | SEC 报 EL1，原厂 BL31 前缀 CRC32 `fa236592` | SEC 报 EL2，覆盖层 CRC32 `33869343` |
+| 控制器与设备 | 两路 xHCI 工作，`drivers` / `devices` / `dh -p UsbIo` 枚举键盘和 U 盘。键盘在 `0xf9890000` 根端口 1，U 盘在 `0xf98a0000` 根端口 2 | 同 EL1h |
+| 分区与只读 I/O | `BLK0` 全盘，`BLK1` 为 FAT，`BLK2/BLK3` 为 swap/root。FAT GPT GUID `caf68121-6e1d-421d-9f34-15cb4511505a` 绑定 `FS0:`。BlockIo 只读，逻辑块 512 字节 | 同 EL1h |
+| `FS0:\boot.img` | `ls` 列出 15,245,384 字节，两次完整读取 CRC32 均为 `bfbdcf62`，与当前 Linux 7.3.6 发布文件相同 | 同 EL1h |
+| 键盘与菜单 | `UsbKbDxe` 绑定 1 个 USB 键盘句柄，同时发布 `SimpleTextIn` / `SimpleTextInEx`。本轮由 COM4 复测菜单 | 实体 CASUE USB KB 两次 ↓ 移动 FrontPage 高亮，Enter 进入 Boot Manager，再按 Enter 启动内置 Shell。三次交互只从 USB 进入 |
+| 2 GiB DDR、GOP 与 DXE | `memmap -sfo` 共 63 条描述符，完整覆盖 2,147,483,648 字节和 8 个原有 DDR 保留区，可用 2,070,953,984 字节。GOP 硬件及 ConSplitter 句柄、G0 `0x07000000`、Blt 回读、13 项必需架构协议及计时检查通过 | DDR CSV 与 EL1h 逐字节相同，其余检查均通过 |
+| HDMI 采集 | 148.500 MHz 像素 / TMDS，1920×1080 活动区，2200×1125 总计，60.000 Hz RGB8 SDR，fetch / VDP underflow 为 0 | 同 EL1h |
+| 复位 | `reset -c` 经 BootROM 返回 `fastboot#` | 同 EL1h |
+
+每轮在 FrontPage、移动高亮后及 Boot Manager 各用 DirectShow 采样 15 帧。EL1h 与 EL2h 的对应截图逐字节相同，90 帧稳态样本中无黑屏、花屏或撕裂。 [实体键盘移动高亮](logs/edk2-mv320-usb/com4-el2.highlight.png) · [Boot Manager](logs/edk2-mv320-usb/com4-el2.boot-manager.png) · [EL1h 测量](logs/edk2-mv320-usb/com4-el1-final.json) · [EL2h 测量](logs/edk2-mv320-usb/com4-el2.json)
+
+另做一次物理断电重上电。COM4 从首个 BootROM 输出开始记录，拦截原厂 autoboot 后直接 TFTP，未调用 U-Boot 的 USB 初始化。EL1h 自行枚举两路 xHCI、USB 键盘与只读 FAT，又两次读出相同的 `boot.img` CRC32。2 GiB 内存表、GOP 与 1080p60 菜单采集通过，最后再次回到 `fastboot#`。 [断电复验 COM4](logs/edk2-mv320-usb/com4-cold-el1.txt) · [断电复验测量](logs/edk2-mv320-usb/com4-cold-el1.json)
+
+| 交付文件 | SHA256 | CRC32 |
+| --- | --- | --- |
+| `hg680kd-edk2-shell.uImage`，4,194,368 字节 | `17b07df68415bcab0c932d9934cd8ce5e337b4628cb20f8ddbb33f80681ef540` | `a3b15778`，U-Boot 从 `0x01ffffc0` 回读 |
+| `HG680KD.fd`，4,194,304 字节 | `eb889f481ac93e66a38006902cd4ebe3b70b5c38b9e286940066427c74495f43` | `ac8e7c68`，Shell 从 `0x02000000` 回读 |
+
+最终 EL1h / EL2h 验收日志无同步异常、SError、断言、读盘超时或卡死。固件验收只执行易失 U-Boot 环境设置、eMMC 原厂 BL31 读取、TFTP、RAM CRC32、UEFI USB 枚举与 USB FAT 读取。辅助定位插口时运行过 U-Boot `usb start` / `usb tree` / `usb stop`。COM4 没有下发 U 盘或 eMMC 写入、OTP 操作或 `saveenv`。首轮故障后的第一次人工重上电进入了既有 Linux，COM4 未向 Linux 下发命令，其后台行为未采样。 [镜像与 SHA256 清单](logs/edk2-mv320-usb/SHA256SUMS) · [EL1h COM4](logs/edk2-mv320-usb/com4-el1-final.txt) · [EL2h COM4](logs/edk2-mv320-usb/com4-el2.txt)

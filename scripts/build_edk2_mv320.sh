@@ -20,12 +20,16 @@ fi
 : "${JOBS:=12}"
 export GCC5_AARCH64_PREFIX
 export SOURCE_DATE_EPOCH=1764547200
-# Keep the board's Setup Browser colors separate from the pinned checkout.
-display=$(mktemp -d)
-trap 'rm -rf -- "$display"' EXIT
-cp -R -- "$edk2/MdeModulePkg/Library/CustomizedDisplayLib" "$display/Hg680kdDisplayLib"
-cp -- "$root/edk2/Hg680kdPkg/Include/SetupColors.h" "$display/Hg680kdDisplayLib/Colors.h"
-export PACKAGES_PATH="$root/edk2:$display"
+# Apply board-specific setup colors and USB storage policy outside the pinned checkout.
+overlay=$(mktemp -d)
+trap 'rm -rf -- "$overlay"' EXIT
+cp -R -- "$edk2/MdeModulePkg/Library/CustomizedDisplayLib" "$overlay/Hg680kdDisplayLib"
+cp -- "$root/edk2/Hg680kdPkg/Include/SetupColors.h" "$overlay/Hg680kdDisplayLib/Colors.h"
+usb_mass="$overlay/Hg680kdUsbMassStorageDxe"
+cp -R -- "$edk2/MdeModulePkg/Bus/Usb/UsbMassStorageDxe" "$usb_mass"
+sed -i 's/\r$//' "$usb_mass/UsbMassImpl.c" "$usb_mass/UsbMassBoot.c"
+patch --batch --fuzz=0 -d "$usb_mass" -p1 < "$root/edk2/Hg680kdPkg/UsbMassStorageReadOnly.patch"
+export PACKAGES_PATH="$root/edk2:$overlay"
 
 if [[ $(uname -s) == MSYS* ]]; then
     # Cross tools are Windows executables when using the Arm GNU package.

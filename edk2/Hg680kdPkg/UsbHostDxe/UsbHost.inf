@@ -1,0 +1,26 @@
+# SPDX-License-Identifier: BSD-2-Clause-Patent
+
+[Defines]
+  INF_VERSION = 1.30
+  BASE_NAME = Hg680kdUsbHostDxe
+  FILE_GUID = ccd17225-f0a7-45ba-9624-2347eda24438
+  MODULE_TYPE = DXE_DRIVER
+  VERSION_STRING = 1.0
+  ENTRY_POINT = UsbHostEntry
+
+[Sources]
+  UsbHost.c
+
+[Packages]
+  MdePkg/MdePkg.dec
+  MdeModulePkg/MdeModulePkg.dec
+
+[LibraryClasses]
+  DebugLib
+  IoLib
+  NonDiscoverableDeviceRegistrationLib
+  TimerLib
+  UefiDriverEntryPoint
+
+[Depex]
+  TRUE

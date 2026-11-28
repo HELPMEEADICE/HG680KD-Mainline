@@ -1,0 +1,104 @@
+[host] hg680kd-edk2-shell.uImage SHA256 17b07df68415bcab0c932d9934cd8ce5e337b4628cb20f8ddbb33f80681ef540
+CRC32 for 08020000 ... 0805ffff ==> fa236592
+Bytes transferred = 4194368 (400040 hex)
+CRC32 for 01ffffc0 ... 023fffff ==> a3b15778
+fastboot#
+[host] CRC32 matches local image: a3b15778
+HG680KD EDK II SEC: EL1 SP_in=0000000000000000 DAIF=03C0 SCTLR=0000000030D00800 CNTFRQ=24000000
+HG680KD xHCI at F9890000: version=0110 ports=1 HCCPARAMS1=0220FE6D non-coherent DMA
+HG680KD xHCI at F98A0000: version=0110 ports=3 HCCPARAMS1=0228FE6D non-coherent DMA
+HG680KD GOP 1920x1080 RGB8 SDR: pixel=148500 kHz TMDS=148500 kHz G0=07000000
+[host] COM4 Down
+[host] COM4 Down
+[host] COM4 Enter Boot Manager
+[host] COM4 Esc to FrontPage
+[host] COM4 Enter Boot Manager
+[host] COM4 Enter UEFI Shell
+Mapping table
+FS0: Alias(s):HD0b0b:;BLK1:
+VenHw(0D51905B-B77E-452A-A2C0-ECA0CC8D514A,00008AF90000000000)/USB(0x1,0x0)/HD(1,GPT,CAF68121-6E1D-421D-9F34-15CB4511505A)
+BLK0: Alias(s):
+VenHw(0D51905B-B77E-452A-A2C0-ECA0CC8D514A,00008AF90000000000)/USB(0x1,0x0)
+BLK2: Alias(s):
+VenHw(0D51905B-B77E-452A-A2C0-ECA0CC8D514A,00008AF90000000000)/USB(0x1,0x0)/HD(2,GPT,0C3AFFBE-379F-422D-95B3-0E1108544584)
+BLK3: Alias(s):
+VenHw(0D51905B-B77E-452A-A2C0-ECA0CC8D514A,00008AF90000000000)/USB(0x1,0x0)/HD(3,GPT,228149DA-74D1-41F8-99AD-9D1E122D7964)
+DXECHECK Success
+4A: ConsoleIn SimpleTextInEx SimpleTextIn USBIO DevicePath(..89F90000000000)/USB(0x0,0x0))
+4B: USBIO DevicePath(..89F90000000000)/USB(0x0,0x1))
+4C: DiskIO DiskInfo BlockIO USBIO DevicePath(..8AF90000000000)/USB(0x1,0x0))
+35 00000030 D - -  2  - Usb Xhci Driver                     XhciDxe
+36 0000000A B - -  2  3 Usb Bus Driver                      UsbBusDxe
+37 0000000A D - -  1  - Usb Keyboard Driver                 UsbKbDxe
+38 00000011 D - -  1  - Usb Mass Storage Driver             UsbMassStorageDxe
+39 0000000A D - -  4  - Generic Disk I/O Driver             DiskIoDxe
+3A 0000000B B - -  1  3 Partition Driver(MBR/GPT/El Torito) PartitionDxe
+3B 0000000A D - -  1  - FAT File System Driver              Fat
+protocol Security handles=1
+protocol Security2 handles=1
+protocol CPU handles=1
+protocol Metronome handles=1
+protocol Timer handles=1
+protocol BDS handles=1
+protocol WatchdogTimer handles=1
+protocol Runtime handles=1
+protocol Variable handles=1
+protocol VariableWrite handles=1
+protocol Capsule handles=1
+protocol MonotonicCounter handles=1
+protocol Reset handles=1
+protocol RealTimeClock handles=1
+protocol CpuIo2 handles=1
+protocol DevicePathUtilities handles=1
+protocol DevicePathToText handles=1
+protocol DevicePathFromText handles=1
+protocol SerialIo handles=1
+protocol HardwareInterrupt handles=1
+RAM FD CRC32=AC8E7C68
+Generic Timer 24000000 Hz, DXE tick=10000 x 100 ns
+Watchdog arm/feed/cancel passed, survived 2200000 us after cancel
+DXECHECK Success
+[host] COM4 Stall marker interval 1.031 s.
+35 00000030 D - -  2  - Usb Xhci Driver                     XhciDxe
+36 0000000A B - -  2  3 Usb Bus Driver                      UsbBusDxe
+37 0000000A D - -  1  - Usb Keyboard Driver                 UsbKbDxe
+38 00000011 D - -  1  - Usb Mass Storage Driver             UsbMassStorageDxe
+39 0000000A D - -  4  - Generic Disk I/O Driver             DiskIoDxe
+3A 0000000B B - -  1  3 Partition Driver(MBR/GPT/El Torito) PartitionDxe
+3B 0000000A D - -  1  - FAT File System Driver              Fat
+4A: ConsoleIn SimpleTextInEx SimpleTextIn USBIO DevicePath(..89F90000000000)/USB(0x0,0x0))
+4B: USBIO DevicePath(..89F90000000000)/USB(0x0,0x1))
+4C: DiskIO DiskInfo BlockIO USBIO DevicePath(..8AF90000000000)/USB(0x1,0x0))
+USB host F9890000 state=1 ports=1 max-speed=3 DMA64=1
+USB root port F9890000:1 status=0203 change=0000
+USB host F98A0000 state=1 ports=3 max-speed=3 DMA64=1
+USB root port F98A0000:1 status=0000 change=0000
+USB root port F98A0000:2 status=0403 change=0000
+USB root port F98A0000:3 status=0000 change=0000
+USB storage read-only=1 block-size=512 last-LBA=60125183
+USB keyboards with SimpleTextIn and SimpleTextInEx: 1
+DXECHECK Success
+Mapping table
+FS0: Alias(s):HD0b0b:;BLK1:
+VenHw(0D51905B-B77E-452A-A2C0-ECA0CC8D514A,00008AF90000000000)/USB(0x1,0x0)/HD(1,GPT,CAF68121-6E1D-421D-9F34-15CB4511505A)
+BLK0: Alias(s):
+VenHw(0D51905B-B77E-452A-A2C0-ECA0CC8D514A,00008AF90000000000)/USB(0x1,0x0)
+BLK2: Alias(s):
+VenHw(0D51905B-B77E-452A-A2C0-ECA0CC8D514A,00008AF90000000000)/USB(0x1,0x0)/HD(2,GPT,0C3AFFBE-379F-422D-95B3-0E1108544584)
+BLK3: Alias(s):
+VenHw(0D51905B-B77E-452A-A2C0-ECA0CC8D514A,00008AF90000000000)/USB(0x1,0x0)/HD(3,GPT,228149DA-74D1-41F8-99AD-9D1E122D7964)
+11/28/2026  15:44          15,245,384  boot.img
+FS0:\> dxecheck filecrc \boot.img
+File \boot.img size=15245384 CRC32=BFBDCF62
+DXECHECK Success
+FS0:\> dxecheck filecrc \boot.img
+File \boot.img size=15245384 CRC32=BFBDCF62
+DXECHECK Success
+Bootrom start
+Autobooting in 3 seconds, Press Ctrl+C to stop autoboot
+fastboot#<INTERRUPT>
+fastboot#<INTERRUPT>
+fastboot#<INTERRUPT>
+fastboot#<INTERRUPT>
+fastboot#
+[host] reset -c returned to U-Boot.

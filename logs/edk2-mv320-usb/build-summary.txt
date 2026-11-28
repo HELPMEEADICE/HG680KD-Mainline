@@ -1,0 +1,9 @@
+Ran 303 tests in 1.291s
+OK
+Build start time: 01:37:27, Nov.29 2026
+lto-wrapper: warning: using serial compilation of 2 LTRANS jobs
+BOOT [15%Full] 4194304 (0x400000) total, 643392 (0x9d140) used, 3550912 (0x362ec0) free
+DXE [99%Full] 3928064 (0x3bf000) total, 3927784 (0x3beee8) used, 280 (0x118) free
+- Done -
+Build end time: 01:37:34, Nov.29 2026
+Build total time: 00:00:07

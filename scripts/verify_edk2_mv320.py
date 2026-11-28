@@ -79,9 +79,9 @@ def send_shell_line(console, command):
         console.port.write(data[offset:offset + 8])
 
 
-def shell_command(console, command):
+def shell_command(console, command, prompt=SHELL, timeout=15):
     send_shell_line(console, command)
-    result = console.expect(SHELL, timeout=15)
+    result = console.expect(prompt, timeout=timeout)
     if FAILURE.search(result):
         raise RuntimeError(f"firmware exception or assertion during {command}")
     return result

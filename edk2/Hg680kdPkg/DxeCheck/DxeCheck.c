@@ -15,9 +15,15 @@
 #include <Library/UefiLib.h>
 #include <Library/UefiRuntimeServicesTableLib.h>
 #include <Protocol/CpuIo2.h>
+#include <Protocol/BlockIo.h>
 #include <Protocol/GraphicsOutput.h>
+#include <Protocol/NonDiscoverableDevice.h>
 #include <Protocol/ShellDynamicCommand.h>
+#include <Protocol/SimpleTextIn.h>
+#include <Protocol/SimpleTextInEx.h>
 #include <Protocol/Timer.h>
+#include <Protocol/Usb2HostController.h>
+#include <Protocol/UsbIo.h>
 #include <Protocol/WatchdogTimer.h>
 
 #include "../Include/PlatformMemory.h"
@@ -29,7 +35,180 @@
 #define PERIOD_COUNT   20
 
 STATIC CONST CHAR16 mUsage[] =
-  L"dxecheck [gop|watchdog|watchdog-irq-off|cold|warm|shutdown]\r\n";
+  L"dxecheck [gop|usb|watchdog|watchdog-irq-off|cold|warm|shutdown]\r\n"
+  L"dxecheck filecrc <path>\r\n";
+
+STATIC
+EFI_STATUS
+CheckUsbHost (
+  IN EFI_HANDLE  Handle
+  )
+{
+  NON_DISCOVERABLE_DEVICE  *Device;
+  EFI_USB2_HC_PROTOCOL     *Host;
+  EFI_USB_PORT_STATUS      Port;
+  EFI_USB_HC_STATE         State;
+  EFI_STATUS               Status;
+  UINT8                    MaxSpeed;
+  UINT8                    PortCount;
+  UINT8                    Dma64;
+  UINTN                    Index;
+
+  Status = gBS->HandleProtocol (Handle, &gEdkiiNonDiscoverableDeviceProtocolGuid, (VOID **)&Device);
+  if (!EFI_ERROR (Status)) {
+    Status = gBS->HandleProtocol (Handle, &gEfiUsb2HcProtocolGuid, (VOID **)&Host);
+  }
+  if (EFI_ERROR (Status)) {
+    return Status;
+  }
+
+  Status = Host->GetCapability (Host, &MaxSpeed, &PortCount, &Dma64);
+  if (EFI_ERROR (Status)) {
+    return Status;
+  }
+
+  Status = Host->GetState (Host, &State);
+  if (EFI_ERROR (Status)) {
+    return Status;
+  }
+
+  Print (L"USB host %08Lx state=%u ports=%u max-speed=%u DMA64=%u\n",
+    Device->Resources[0].AddrRangeMin, State, PortCount, MaxSpeed, Dma64);
+  for (Index = 0; Index < PortCount; Index++) {
+    Status = Host->GetRootHubPortStatus (Host, Index, &Port);
+    if (EFI_ERROR (Status)) {
+      return Status;
+    }
+
+    Print (L"USB root port %08Lx:%u status=%04x change=%04x\n",
+      Device->Resources[0].AddrRangeMin, Index + 1, Port.PortStatus, Port.PortChangeStatus);
+  }
+
+  return State == EfiUsbHcStateOperational ? EFI_SUCCESS : EFI_DEVICE_ERROR;
+}
+
+STATIC
+EFI_STATUS
+CheckUsb (
+  VOID
+  )
+{
+  EFI_STATUS             Status;
+  EFI_HANDLE             *Handles;
+  UINTN                  Count;
+  UINTN                  Index;
+  UINTN                  Keyboards;
+  EFI_BLOCK_IO_PROTOCOL  *Block;
+
+  Status = gBS->LocateHandleBuffer (ByProtocol, &gEfiUsb2HcProtocolGuid, NULL, &Count, &Handles);
+  if (EFI_ERROR (Status)) {
+    return Status;
+  }
+
+  for (Index = 0; Index < Count; Index++) {
+    Status = CheckUsbHost (Handles[Index]);
+    if (EFI_ERROR (Status)) {
+      break;
+    }
+  }
+
+  FreePool (Handles);
+  if (EFI_ERROR (Status)) {
+    return Status;
+  }
+
+  Keyboards = 0;
+  Status = gBS->LocateHandleBuffer (ByProtocol, &gEfiUsbIoProtocolGuid, NULL, &Count, &Handles);
+  if (!EFI_ERROR (Status)) {
+    for (Index = 0; Index < Count; Index++) {
+      if (!EFI_ERROR (gBS->OpenProtocol (Handles[Index], &gEfiSimpleTextInProtocolGuid,
+                             NULL, NULL, NULL, EFI_OPEN_PROTOCOL_TEST_PROTOCOL)) &&
+          !EFI_ERROR (gBS->OpenProtocol (Handles[Index], &gEfiSimpleTextInputExProtocolGuid,
+                             NULL, NULL, NULL, EFI_OPEN_PROTOCOL_TEST_PROTOCOL))) {
+        Keyboards++;
+      }
+
+      if (!EFI_ERROR (gBS->HandleProtocol (Handles[Index], &gEfiBlockIoProtocolGuid, (VOID **)&Block))) {
+        Print (L"USB storage read-only=%u block-size=%u last-LBA=%Lu\n",
+          Block->Media->ReadOnly, Block->Media->BlockSize, Block->Media->LastBlock);
+      }
+    }
+
+    FreePool (Handles);
+  }
+
+  Print (L"USB keyboards with SimpleTextIn and SimpleTextInEx: %u\n", Keyboards);
+  return EFI_SUCCESS;
+}
+
+STATIC
+EFI_STATUS
+CheckFileCrc (
+  IN EFI_SHELL_PROTOCOL  *Shell,
+  IN CHAR16              *Path
+  )
+{
+  SHELL_FILE_HANDLE  File;
+  EFI_STATUS         Status;
+  EFI_STATUS         CloseStatus;
+  UINT64             Size;
+  UINT8              *Buffer;
+  UINTN              Offset;
+  UINTN              ReadSize;
+  UINT32             Crc;
+
+  Status = Shell->OpenFileByName (Path, &File, EFI_FILE_MODE_READ);
+  if (EFI_ERROR (Status)) {
+    return Status;
+  }
+
+  Buffer = NULL;
+  Status = Shell->GetFileSize (File, &Size);
+  if (!EFI_ERROR (Status)) {
+    if ((Size == 0) || (Size > MAX_UINTN)) {
+      Status = EFI_UNSUPPORTED;
+    } else {
+      Buffer = AllocatePool ((UINTN)Size);
+      if (Buffer == NULL) {
+        Status = EFI_OUT_OF_RESOURCES;
+      }
+    }
+  }
+
+  if (!EFI_ERROR (Status)) {
+    for (Offset = 0; Offset < (UINTN)Size; Offset += ReadSize) {
+      ReadSize = (UINTN)Size - Offset;
+      Status   = Shell->ReadFile (File, &ReadSize, Buffer + Offset);
+      if (EFI_ERROR (Status)) {
+        break;
+      }
+
+      if (ReadSize == 0) {
+        Status = EFI_END_OF_FILE;
+        break;
+      }
+    }
+  }
+
+  if (!EFI_ERROR (Status)) {
+    Status = gBS->CalculateCrc32 (Buffer, (UINTN)Size, &Crc);
+  }
+
+  if (Buffer != NULL) {
+    FreePool (Buffer);
+  }
+
+  CloseStatus = Shell->CloseFile (File);
+  if (!EFI_ERROR (Status)) {
+    Status = CloseStatus;
+  }
+
+  if (!EFI_ERROR (Status)) {
+    Print (L"File %s size=%Lu CRC32=%08x\n", Path, Size, Crc);
+  }
+
+  return Status;
+}
 
 STATIC
 EFI_STATUS
@@ -492,10 +671,14 @@ RunDxeCheck (
   CHAR16                *Action;
   EFI_RESET_TYPE        ResetType;
 
-  if (Parameters->Argc == 2) {
+  if ((Parameters->Argc == 3) && (StrCmp (Parameters->Argv[1], L"filecrc") == 0)) {
+    Status = CheckFileCrc (Shell, Parameters->Argv[2]);
+  } else if (Parameters->Argc == 2) {
     Action = Parameters->Argv[1];
     if (StrCmp (Action, L"gop") == 0) {
       Status = CheckGop ();
+    } else if (StrCmp (Action, L"usb") == 0) {
+      Status = CheckUsb ();
     } else if ((StrCmp (Action, L"watchdog") == 0) || (StrCmp (Action, L"watchdog-irq-off") == 0)) {
       Status = ExpireWatchdog (StrCmp (Action, L"watchdog-irq-off") == 0);
     } else {
