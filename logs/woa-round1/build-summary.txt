@@ -1,0 +1,25 @@
+EDK II: fbe0805b2091393406952e84724188f8c1941837 MdeModulePkg/HiiDatabaseDxe: Remove buffer error for string default.
+aarch64-linux-gcc (GCC) 14.2.0
+gcc (GCC) 16.2.1 20260810
+Python 3.14.10
+GNU Make 4.4.1
+BOOT [15%Full] 4194304 (0x400000) total, 654280 (0x9fbc8) used, 3540024 (0x360438) free
+DXE [99%Full] 4046848 (0x3dc000) total, 4043288 (0x3db218) used, 3560 (0xde8) free
+- Done -
+
+ACPICA iasl 20260408
+
+Linux 7.3.6-hg680kd-woa1
+CONFIG_ARM64_VA_BITS_39=y
+CONFIG_EFI_STUB=y
+CONFIG_EFI=y
+CONFIG_ACPI=y
+CONFIG_PCI=y
+CONFIG_EFI_TEST=y
+# CONFIG_MTD is not set
+# CONFIG_DEVMEM is not set
+CONFIG_USB_HID=y
+CONFIG_USB_XHCI_PLATFORM=y
+CONFIG_USB_STORAGE=y
+# CONFIG_MMC is not set
+# CONFIG_NVMEM is not set

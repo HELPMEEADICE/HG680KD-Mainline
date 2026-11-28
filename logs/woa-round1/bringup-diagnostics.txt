@@ -1,0 +1,16 @@
+[Initial Linux configuration]
+ACPI Error: AE_BAD_PARAMETER, During Region initialization (20260408/tbxfload-52)
+ACPI: Unable to load the System Description Tables
+Kernel panic - not syncing: Attempted to kill init! exitcode=0x00007f00
+
+[ACPI enabled, initramfs applet link missing]
+xhci-hcd HISI0320:00: irq 15, io mem 0xf98a0000
+echo: not foundxhci-hcd HISI0320:01: new USB bus registered, assigned bus number 3
+xhci-hcd HISI0320:01: irq 16, io mem 0xf9890000
+Kernel panic - not syncing: Attempted to kill init! exitcode=0x00007f00
+
+[SBSA serial output with the generic FIFO size]
+WOA1: TIMER cpu=0 CNTFRQ= delta_5042
+WOA1: TIMER cpu=1 CNTFRQ= delta_5997
+WOA1: TIMER cpu=2 CNTFRQ= delta_5517
+WOA1: TIMER cpu=3 CNTFRQ= delta_50ms

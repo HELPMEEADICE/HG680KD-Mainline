@@ -1,0 +1,17 @@
+// SPDX-License-Identifier: BSD-2-Clause-Patent
+
+#include "TableHeader.h"
+
+STATIC EFI_ACPI_6_5_GENERIC_TIMER_DESCRIPTION_TABLE mGtdt = {
+  .Header = HG_ACPI_HEADER (SIGNATURE_32 ('G', 'T', 'D', 'T'),
+                            EFI_ACPI_6_5_GENERIC_TIMER_DESCRIPTION_TABLE, 3),
+  .CntControlBasePhysicalAddress = MAX_UINT64,
+  .SecurePL1TimerGSIV = 29,
+  .NonSecurePL1TimerGSIV = 30,
+  .VirtualTimerGSIV = 27,
+  .NonSecurePL2TimerGSIV = 26,
+  .CntReadBasePhysicalAddress = MAX_UINT64,
+  .VirtualPL2TimerGSIV = 28,
+};
+
+VOID *ReferenceAcpiTable (VOID) { return &mGtdt; }

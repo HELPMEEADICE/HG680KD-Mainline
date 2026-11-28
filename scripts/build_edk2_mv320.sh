@@ -56,12 +56,21 @@ setup_edk2() {
     source ./edksetup.sh
 }
 
+options=()
+if [[ ${HG680KD_WOA_ROUND1:-FALSE} == TRUE ]]; then
+    options+=(-D HG680KD_WOA_ROUND1=TRUE)
+fi
 {
     make -C BaseTools -j "$JOBS"
     setup_edk2
-    build -p Hg680kdPkg/Hg680kd.dsc -a AARCH64 -t GCC5 -b DEBUG -n "$JOBS"
+    build -p Hg680kdPkg/Hg680kd.dsc -a AARCH64 -t GCC5 -b DEBUG -n "$JOBS" "${options[@]}"
 } 2>&1 | tee "$output/build.log"
-fd=Build/Hg680kd/DEBUG_GCC5/FV/HG680KD.fd
+platform_build=Build/Hg680kd
+if [[ ${HG680KD_WOA_ROUND1:-FALSE} == TRUE ]]; then
+    platform_build=Build/Hg680kdWoaRound1
+fi
+fv="$platform_build/DEBUG_GCC5/FV"
+fd="$fv/HG680KD.fd"
 cp -- "$fd" "$output/HG680KD.fd"
-cp -- Build/Hg680kd/DEBUG_GCC5/FV/BOOT.Fv.map "$output/BOOT.Fv.map"
+cp -- "$fv/BOOT.Fv.map" "$output/BOOT.Fv.map"
 python3 "$root/scripts/pack_edk2_mv320.py" "$fd" "$output"

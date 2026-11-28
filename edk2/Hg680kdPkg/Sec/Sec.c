@@ -14,6 +14,9 @@
 
 #include "../Include/PlatformMemory.h"
 #include "../Include/PlatformMmio.h"
+#ifdef HG680KD_WOA_ROUND1
+#include "../Include/WoaRound1.h"
+#endif
 
 STATIC
 VOID
@@ -158,6 +161,17 @@ Hg680kdSecMain (
   BuildFvHob (FixedPcdGet64 (PcdFvBaseAddress), FixedPcdGet32 (PcdFvSize));
 
   RequireSuccess (ArmConfigureMmu (Map, NULL, NULL), "MMU");
+#ifdef HG680KD_WOA_ROUND1
+  CONST HG_WOA_PAYLOAD  *Payload = (CONST HG_WOA_PAYLOAD *)(UINTN)HG_WOA_PAYLOAD_BASE;
+  InvalidateDataCacheRange ((VOID *)(UINTN)HG_WOA_PAYLOAD_BASE, sizeof (*Payload));
+  if ((Payload->Magic == HG_WOA_MAGIC) && (Payload->ImageSize != 0) &&
+      (Payload->ImageSize <= HG_WOA_PAYLOAD_MAX - sizeof (*Payload))) {
+    UINTN  Length = ALIGN_VALUE (sizeof (*Payload) + Payload->ImageSize, SIZE_4KB);
+    InvalidateDataCacheRange ((VOID *)(UINTN)HG_WOA_PAYLOAD_BASE, Length);
+    BuildMemoryAllocationHob (HG_WOA_PAYLOAD_BASE, Length, EfiLoaderData);
+    WriteLine ("HG680KD WoA Round 1: tracked EFI payload as LoaderData\r\n");
+  }
+#endif
   WriteLine ("HG680KD PrePi: MMU on, loading DXE firmware volume\r\n");
   RequireSuccess (DecompressFirstFv (), "decompress DXE FV");
   RequireSuccess (LoadDxeCoreFromFv (NULL, SIZE_128KB), "load DXE core");

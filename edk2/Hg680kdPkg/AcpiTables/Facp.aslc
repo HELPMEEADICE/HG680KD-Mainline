@@ -1,0 +1,13 @@
+// SPDX-License-Identifier: BSD-2-Clause-Patent
+
+#include "TableHeader.h"
+
+STATIC EFI_ACPI_6_5_FIXED_ACPI_DESCRIPTION_TABLE mFadt = {
+  .Header = HG_ACPI_HEADER (SIGNATURE_32 ('F', 'A', 'C', 'P'),
+                            EFI_ACPI_6_5_FIXED_ACPI_DESCRIPTION_TABLE, 6),
+  .Flags = BIT20 | BIT6 | BIT5 | BIT4,
+  .ArmBootArch = BIT0,
+  .MinorVersion = 5,
+};
+
+VOID *ReferenceAcpiTable (VOID) { return &mFadt; }

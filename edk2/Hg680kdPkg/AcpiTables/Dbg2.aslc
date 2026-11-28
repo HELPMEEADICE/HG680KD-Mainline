@@ -1,0 +1,44 @@
+// SPDX-License-Identifier: BSD-2-Clause-Patent
+
+#include "TableHeader.h"
+#include <IndustryStandard/DebugPort2Table.h>
+
+#pragma pack(1)
+typedef struct {
+  EFI_ACPI_DBG2_DEBUG_DEVICE_INFORMATION_STRUCT Info;
+  EFI_ACPI_6_5_GENERIC_ADDRESS_STRUCTURE BaseAddress;
+  UINT32 AddressSize;
+  CHAR8 Namespace[sizeof (HG_UART_NAME)];
+} HG_DEBUG_PORT;
+
+typedef struct {
+  EFI_ACPI_DEBUG_PORT_2_DESCRIPTION_TABLE Header;
+  HG_DEBUG_PORT Port;
+} HG_DBG2;
+#pragma pack()
+
+STATIC_ASSERT (sizeof (HG_DBG2) == 92, "DBG2 layout");
+STATIC HG_DBG2 mDbg2 = {
+  .Header = {
+    .Header = HG_ACPI_HEADER (SIGNATURE_32 ('D', 'B', 'G', '2'), HG_DBG2, 0),
+    .OffsetDbgDeviceInfo = OFFSET_OF (HG_DBG2, Port),
+    .NumberDbgDeviceInfo = 1,
+  },
+  .Port = {
+    .Info = {
+      .Length = sizeof (HG_DEBUG_PORT),
+      .NumberofGenericAddressRegisters = 1,
+      .NameSpaceStringLength = sizeof (HG_UART_NAME),
+      .NameSpaceStringOffset = OFFSET_OF (HG_DEBUG_PORT, Namespace),
+      .PortType = EFI_ACPI_DBG2_PORT_TYPE_SERIAL,
+      .PortSubtype = EFI_ACPI_DBG2_PORT_SUBTYPE_SERIAL_ARM_PL011_UART,
+      .BaseAddressRegisterOffset = OFFSET_OF (HG_DEBUG_PORT, BaseAddress),
+      .AddressSizeOffset = OFFSET_OF (HG_DEBUG_PORT, AddressSize),
+    },
+    .BaseAddress = HG_UART_GAS,
+    .AddressSize = 0x1000,
+    .Namespace = HG_UART_NAME,
+  },
+};
+
+VOID *ReferenceAcpiTable (VOID) { return &mDbg2; }

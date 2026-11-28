@@ -40,6 +40,13 @@ APRIORI DXE {
 }
 
 INF MdeModulePkg/Core/Dxe/DxeMain.inf
+!if $(HG680KD_WOA_ROUND1) == TRUE
+INF MdeModulePkg/Universal/Acpi/AcpiTableDxe/AcpiTableDxe.inf
+INF MdeModulePkg/Universal/Acpi/AcpiPlatformDxe/AcpiPlatformDxe.inf
+INF MdeModulePkg/Universal/SmbiosDxe/SmbiosDxe.inf
+INF RuleOverride=ACPITABLE Hg680kdPkg/AcpiTables/AcpiTables.inf
+INF Hg680kdPkg/WoaRound1/WoaRound1.inf
+!endif
 INF MdeModulePkg/Universal/PCD/Dxe/Pcd.inf
 INF ArmPkg/Drivers/CpuDxe/CpuDxe.inf
 INF ArmPkg/Drivers/ArmGicDxe/ArmGicDxe.inf

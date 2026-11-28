@@ -1,0 +1,24 @@
+# SPDX-License-Identifier: BSD-2-Clause-Patent
+
+[Defines]
+  INF_VERSION = 1.29
+  BASE_NAME = Hg680kdAcpiTables
+  FILE_GUID = 7E374E25-8E01-4FEE-87F2-390C23C606CD
+  MODULE_TYPE = USER_DEFINED
+  VERSION_STRING = 1.0
+
+[Sources]
+  Facp.aslc
+  Madt.aslc
+  Gtdt.aslc
+  Spcr.aslc
+  Dbg2.aslc
+  Dsdt.asl
+  TableHeader.h
+
+[Packages]
+  MdePkg/MdePkg.dec
+
+[BuildOptions]
+  # GenFw converts linker relocations before extracting the table data.
+  GCC:*_*_AARCH64_ASLDLINK_FLAGS = -Wl,-z,common-page-size=0x1000

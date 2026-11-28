@@ -5,7 +5,12 @@
   PLATFORM_GUID           = 8b3f46a9-4968-49c8-8d47-c304d4944e5d
   PLATFORM_VERSION        = 0.1
   DSC_SPECIFICATION       = 0x00010005
+  DEFINE HG680KD_WOA_ROUND1 = FALSE
+!if $(HG680KD_WOA_ROUND1) == TRUE
+  OUTPUT_DIRECTORY        = Build/Hg680kdWoaRound1
+!else
   OUTPUT_DIRECTORY        = Build/Hg680kd
+!endif
   SUPPORTED_ARCHITECTURES = AARCH64
   BUILD_TARGETS           = DEBUG|RELEASE
   SKUID_IDENTIFIER        = DEFAULT
@@ -86,6 +91,11 @@
 [BuildOptions.common.EDKII.DXE_RUNTIME_DRIVER]
   GCC:*_*_AARCH64_DLINK_FLAGS = -z common-page-size=0x10000
 
+!if $(HG680KD_WOA_ROUND1) == TRUE
+[BuildOptions]
+  GCC:*_*_AARCH64_CC_FLAGS = -DHG680KD_WOA_ROUND1
+!endif
+
 [PcdsFeatureFlag]
   # ConSplitter requires a graphics protocol on its virtual handle.
   gEfiMdeModulePkgTokenSpaceGuid.PcdConOutGopSupport|TRUE
@@ -94,6 +104,9 @@
   gEfiMdeModulePkgTokenSpaceGuid.PcdHiiOsRuntimeSupport|FALSE
 
 [PcdsFixedAtBuild]
+!if $(HG680KD_WOA_ROUND1) == TRUE
+  gEfiMdeModulePkgTokenSpaceGuid.PcdAcpiExposedTableVersions|0x20
+!endif
   gArmTokenSpaceGuid.PcdSystemMemoryBase|0x02000000
   gArmTokenSpaceGuid.PcdSystemMemorySize|0x03000000
   gArmPlatformTokenSpaceGuid.PcdCPUCorePrimaryStackSize|0x10000
@@ -145,6 +158,13 @@
   gEfiMdeModulePkgTokenSpaceGuid.PcdConOutRow|31
 
 [Components]
+!if $(HG680KD_WOA_ROUND1) == TRUE
+  MdeModulePkg/Universal/Acpi/AcpiTableDxe/AcpiTableDxe.inf
+  MdeModulePkg/Universal/Acpi/AcpiPlatformDxe/AcpiPlatformDxe.inf
+  MdeModulePkg/Universal/SmbiosDxe/SmbiosDxe.inf
+  Hg680kdPkg/AcpiTables/AcpiTables.inf
+  Hg680kdPkg/WoaRound1/WoaRound1.inf
+!endif
   Hg680kdPkg/Sec/Sec.inf {
     <LibraryClasses>
       PcdLib|MdePkg/Library/BasePcdLibNull/BasePcdLibNull.inf

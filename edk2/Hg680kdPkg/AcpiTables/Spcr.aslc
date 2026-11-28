@@ -1,0 +1,52 @@
+// SPDX-License-Identifier: BSD-2-Clause-Patent
+
+#include "TableHeader.h"
+
+#pragma pack(1)
+typedef struct {
+  EFI_ACPI_DESCRIPTION_HEADER Header;
+  UINT8 InterfaceType;
+  UINT8 Reserved[3];
+  EFI_ACPI_6_5_GENERIC_ADDRESS_STRUCTURE BaseAddress;
+  UINT8 InterruptType;
+  UINT8 LegacyIrq;
+  UINT32 Gsi;
+  UINT8 ConfiguredBaud;
+  UINT8 Parity;
+  UINT8 StopBits;
+  UINT8 FlowControl;
+  UINT8 TerminalType;
+  UINT8 Language;
+  UINT16 PciDeviceId;
+  UINT16 PciVendorId;
+  UINT8 PciBus;
+  UINT8 PciDevice;
+  UINT8 PciFunction;
+  UINT32 PciFlags;
+  UINT8 PciSegment;
+  UINT32 UartClockHz;
+  UINT32 PreciseBaud;
+  UINT16 NamespaceLength;
+  UINT16 NamespaceOffset;
+  CHAR8 Namespace[sizeof (HG_UART_NAME)];
+} HG_SPCR;
+#pragma pack()
+
+STATIC_ASSERT (OFFSET_OF (HG_SPCR, Namespace) == 88, "SPCR namespace offset");
+STATIC HG_SPCR mSpcr = {
+  .Header = HG_ACPI_HEADER (SIGNATURE_32 ('S', 'P', 'C', 'R'), HG_SPCR, 4),
+  .InterfaceType = 0x03,
+  .BaseAddress = HG_UART_GAS,
+  .InterruptType = 0x08,
+  .Gsi = 81,
+  .ConfiguredBaud = 7,
+  .StopBits = 1,
+  .PciDeviceId = 0xffff,
+  .PciVendorId = 0xffff,
+  .UartClockHz = 75000000,
+  .NamespaceLength = sizeof (HG_UART_NAME),
+  .NamespaceOffset = OFFSET_OF (HG_SPCR, Namespace),
+  .Namespace = HG_UART_NAME,
+};
+
+VOID *ReferenceAcpiTable (VOID) { return &mSpcr; }

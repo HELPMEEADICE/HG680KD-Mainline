@@ -1,0 +1,40 @@
+// SPDX-License-Identifier: BSD-2-Clause-Patent
+
+#include "TableHeader.h"
+
+#pragma pack(1)
+typedef struct {
+  EFI_ACPI_6_5_MULTIPLE_APIC_DESCRIPTION_TABLE_HEADER Header;
+  EFI_ACPI_6_5_GIC_STRUCTURE Cpu[4];
+  EFI_ACPI_6_5_GIC_DISTRIBUTOR_STRUCTURE Distributor;
+} HG_MADT;
+#pragma pack()
+
+#define HG_GICC(Uid, Affinity, Redistributor) { \
+  .Type = EFI_ACPI_6_5_GIC, \
+  .Length = sizeof (EFI_ACPI_6_5_GIC_STRUCTURE), \
+  .AcpiProcessorUid = (Uid), .Flags = BIT0, \
+  .VGICMaintenanceInterrupt = 25, \
+  .GICRBaseAddress = (Redistributor), .MPIDR = (Affinity) \
+}
+
+STATIC_ASSERT (sizeof (HG_MADT) == 396, "HG680KD MADT layout");
+STATIC HG_MADT mMadt = {
+  .Header = {
+    .Header = HG_ACPI_HEADER (SIGNATURE_32 ('A', 'P', 'I', 'C'), HG_MADT, 6),
+  },
+  .Cpu = {
+    HG_GICC (0, 0x000, 0xf1040000ULL),
+    HG_GICC (1, 0x100, 0xf1060000ULL),
+    HG_GICC (2, 0x200, 0xf1080000ULL),
+    HG_GICC (3, 0x300, 0xf10a0000ULL),
+  },
+  .Distributor = {
+    .Type = EFI_ACPI_6_5_GICD,
+    .Length = sizeof (EFI_ACPI_6_5_GIC_DISTRIBUTOR_STRUCTURE),
+    .PhysicalBaseAddress = 0xf1000000ULL,
+    .GicVersion = EFI_ACPI_6_5_GIC_V3,
+  },
+};
+
+VOID *ReferenceAcpiTable (VOID) { return &mMadt; }

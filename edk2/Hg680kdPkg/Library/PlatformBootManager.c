@@ -14,6 +14,10 @@
 #include <Protocol/GraphicsOutput.h>
 #include <Protocol/NonDiscoverableDevice.h>
 
+#ifdef HG680KD_WOA_ROUND1
+#include "../Include/WoaRound1.h"
+#endif
+
 #define NODE_LENGTH(Type)  { (UINT8)sizeof (Type), (UINT8)(sizeof (Type) >> 8) }
 
 #pragma pack (1)
@@ -115,6 +119,28 @@ PlatformBootManagerAfterConsole (
   VOID
   )
 {
+#ifdef HG680KD_WOA_ROUND1
+  CONST HG_WOA_PAYLOAD       *Payload = (CONST HG_WOA_PAYLOAD *)(UINTN)HG_WOA_PAYLOAD_BASE;
+  STATIC CONST EFI_GUID      FileGuid = HG_WOA_FILE_GUID;
+  EFI_DEVICE_PATH_PROTOCOL   *Path;
+  EFI_HANDLE                 Image;
+  EFI_STATUS                 Status;
+
+  if (Payload->Magic != HG_WOA_MAGIC) {
+    return;
+  }
+
+  Status = GetFileDevicePathFromAnyFv (&FileGuid, EFI_SECTION_PE32, 0, &Path);
+  if (!EFI_ERROR (Status)) {
+    Status = gBS->LoadImage (FALSE, gImageHandle, Path, NULL, 0, &Image);
+    FreePool (Path);
+    if (!EFI_ERROR (Status)) {
+      Status = gBS->StartImage (Image, NULL, NULL);
+    }
+  }
+
+  DEBUG ((DEBUG_ERROR, "HG680KD WoA Round 1 returned: %r\n", Status));
+#endif
 }
 
 VOID
