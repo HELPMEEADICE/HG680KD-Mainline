@@ -1,0 +1,15 @@
+
+===================================================
+Creating Windows PE customization working directory
+
+    X:\Project\Hi3798CV200_Mainline\artifacts\woa-round2\WinPE_ARM64
+===================================================
+
+Staging media files...
+Mounting "X:\Project\Hi3798CV200_Mainline\artifacts\woa-round2\WinPE_ARM64\media\sources\boot.wim"
+Copying boot files from WIM...
+Unmounting "X:\Project\Hi3798CV200_Mainline\artifacts\woa-round2\WinPE_ARM64\media\sources\boot.wim"
+
+===================================================
+Successfully staged X:\Project\Hi3798CV200_Mainline\artifacts\woa-round2\WinPE_ARM64
+===================================================

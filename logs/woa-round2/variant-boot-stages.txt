@@ -1,0 +1,77 @@
+Opened log file 'X:\Project\Hi3798CV200_Mainline\artifacts\woa-round2\04-variant-kd-xhc0.windbg.log'
+
+Microsoft (R) Windows Debugger Version 10.0.22621.2428 AMD64
+Copyright (c) Microsoft Corporation. All rights reserved.
+
+Opened \\.\COM4
+Waiting to reconnect...
+BD: Boot Debugger Initialized
+NatVis script successfully loaded from 'C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\Visualizers\atlmfc.natvis'
+NatVis script successfully loaded from 'C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\Visualizers\ObjectiveC.natvis'
+NatVis script successfully loaded from 'C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\Visualizers\concurrency.natvis'
+NatVis script successfully loaded from 'C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\Visualizers\cpp_rest.natvis'
+NatVis script successfully loaded from 'C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\Visualizers\Kernel.natvis'
+NatVis script successfully loaded from 'C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\Visualizers\stl.natvis'
+NatVis script successfully loaded from 'C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\Visualizers\Windows.Data.Json.natvis'
+NatVis script successfully loaded from 'C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\Visualizers\Windows.Devices.Geolocation.natvis'
+NatVis script successfully loaded from 'C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\Visualizers\Windows.Devices.Sensors.natvis'
+NatVis script successfully loaded from 'C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\Visualizers\Windows.Media.natvis'
+NatVis script successfully loaded from 'C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\Visualizers\windows.natvis'
+NatVis script successfully loaded from 'C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\Visualizers\winrt.natvis'
+Connected to Windows Boot Debugger 26089 ARM 64-bit (AArch64) target at (Sun Nov 29 03:05:23.247 2026 (UTC + 8:00)), ptr64 TRUE
+Kernel Debugger connection established.
+Symbol search path is: srv*
+Executable search path is:
+Windows Boot Debugger Kernel Version 26089 UP Free ARM 64-bit (AArch64)
+Machine Name:
+Primary image base = 0x00000000`10000000 Loaded module list = 0x00000000`10261ba8
+System Uptime: not available
+MUI: \EFI\BOOT\en-US\BOOTAA64.EFI.MUI checksum does not match primary file checksum
+Shutdown occurred at (Sun Nov 29 03:06:07.401 2026 (UTC + 8:00))...unloading all symbol tables.
+Waiting to reconnect...
+Connected to Windows Boot Debugger 26100 ARM 64-bit (AArch64) target at (Sun Nov 29 03:06:08.266 2026 (UTC + 8:00)), ptr64 TRUE
+Kernel Debugger connection established.
+
+************* Path validation summary **************
+Response                         Time (ms)     Location
+Deferred                                       srv*
+Symbol search path is: srv*
+Executable search path is:
+Windows Boot Debugger Kernel Version 26100 UP Free ARM 64-bit (AArch64)
+Machine Name:
+Primary image base = 0x00000000`02400000 Loaded module list = 0x00000000`026b7da0
+System Uptime: not available
+Failed to generate HardwareConfigurationId. An Id of NULL GUID will be used. Error code: 0xC0000001
+Shutdown occurred at (Sun Nov 29 03:06:19.914 2026 (UTC + 8:00))...unloading all symbol tables.
+Waiting to reconnect...
+BD: Boot Debugger Initialized
+Connected to Windows Boot Debugger 26100 ARM 64-bit (AArch64) target at (Sun Nov 29 03:06:20.798 2026 (UTC + 8:00)), ptr64 TRUE
+Kernel Debugger connection established.
+
+************* Path validation summary **************
+Response                         Time (ms)     Location
+Deferred                                       srv*
+Symbol search path is: srv*
+Executable search path is:
+Windows Boot Debugger Kernel Version 26100 UP Free ARM 64-bit (AArch64)
+Machine Name:
+Primary image base = 0x00000000`02400000 Loaded module list = 0x00000000`026b7da0
+System Uptime: not available
+Shutdown occurred at (Sun Nov 29 03:06:22.316 2026 (UTC + 8:00))...unloading all symbol tables.
+Waiting to reconnect...
+Connected to Windows 10 26100 ARM 64-bit (AArch64) target at (Sun Nov 29 03:06:23.201 2026 (UTC + 8:00)), ptr64 TRUE
+Kernel Debugger connection established.
+
+************* Path validation summary **************
+Response                         Time (ms)     Location
+Deferred                                       srv*
+Symbol search path is: srv*
+Executable search path is:
+Windows 10 Kernel Version 26100 MP (1 procs) Free ARM 64-bit (AArch64)
+Edition build lab: 26100.1.arm64fre.ge_release.240331-1435
+Machine Name:
+Kernel base = 0xfffff803`c2750000 PsLoadedModuleList = 0xfffff803`c34b7a80
+System Uptime: 0 days 0:00:00.000
+KDTARGET: Refreshing KD connection
+refs.sys loaded.
+DriverEntry failed 0xc00000bb for driver \REGISTRY\MACHINE\SYSTEM\ControlSet001\Services\uiomap

@@ -1,0 +1,19 @@
+EDK II: fbe0805b2091393406952e84724188f8c1941837 MdeModulePkg/HiiDatabaseDxe: Remove buffer error for string default.
+aarch64-linux-gcc (GCC) 14.2.0
+gcc (GCC) 16.2.1 20260810
+Python 3.14.10
+GNU Make 4.4.1
+ASL+ Optimizing Compiler/Disassembler version 20260408
+Generating BOOT FV
+
+Generating DXE FV
+#########
+GUID cross reference file can be found at /home/hedc/hg680kd-woa-round2-20261129-endofdxe/edk2/Build/Hg680kdWoaRound1/DEBUG_GCC5/FV/Guid.xref
+
+FV Space Information
+BOOT [15%Full] 4194304 (0x400000) total, 654328 (0x9fbf8) used, 3539976 (0x360408) free
+DXE [99%Full] 4046848 (0x3dc000) total, 4043288 (0x3db218) used, 3560 (0xde8) free
+
+- Done -
+Build end time: 03:03:28, Nov.29 2026
+Build total time: 00:00:25

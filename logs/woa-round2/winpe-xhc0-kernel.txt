@@ -1,0 +1,352 @@
+Opened log file 'X:\Project\Hi3798CV200_Mainline\artifacts\woa-round2\04-winpe-kernel.windbg.log'
+Debug session time: Mon Dec  1 16:03:59.455 2025 (UTC + 8:00)
+System Uptime: 0 days 0:01:34.266
+Windows 10 Kernel Version 26100 MP (4 procs) Free ARM 64-bit (AArch64)
+Edition build lab: 26100.1.arm64fre.ge_release.240331-1435
+Machine Name:
+Kernel base = 0xfffff803`c2750000 PsLoadedModuleList = 0xfffff803`c34b7a80
+Debug session time: Mon Dec  1 16:03:59.455 2025 (UTC + 8:00)
+System Uptime: 0 days 0:01:34.266
+ # Child-SP          RetAddr               Call Site
+00 fffff803`be768a90 fffff803`c29ad654     nt!DbgBreakPoint
+01 fffff803`be768a90 fffff803`c2c39b2c     nt!KeAccumulateTicks+0x204
+02 fffff803`be768b20 fffff803`c2c37a24     nt!PpmIdleExecuteTransition+0x814
+03 fffff803`be768cb0 fffff803`c2c2c6dc     nt!PoIdle+0x164
+04 fffff803`be768d50 00000000`00000000     nt!KiIdleLoop+0xac
+Browse full module list
+start             end                 module name
+Browse full module list
+start             end                 module name
+Browse full module list
+start             end                 module name
+Dumping IopRootDeviceNode (= 0xffffc00d618eb620)
+DevNode 0xffffc00d618eb620 for PDO 0xffffc00d618e0e10
+  InstancePath is "HTREE\ROOT\0"
+  State = DeviceNodeStarted (0x30a)
+  Previous State = DeviceNodeEnumerateCompletion (0x30f)
+  DevNode 0xffffc00d618eb9d0 for PDO 0xffffc00d618e7df0
+    InstancePath is "ROOT\KDNIC\0000"
+    ServiceName is "kdnic"
+    State = DeviceNodeStarted (0x30a)
+    Previous State = DeviceNodeEnumerateCompletion (0x30f)
+  DevNode 0xffffc00d618ec010 for PDO 0xffffc00d618e8df0
+    InstancePath is "ROOT\UMBUS\0000"
+    ServiceName is "umbus"
+    State = DeviceNodeStarted (0x30a)
+    Previous State = DeviceNodeEnumerateCompletion (0x30f)
+  DevNode 0xffffc00d618ec3c0 for PDO 0xffffc00d618e9df0
+    InstancePath is "ROOT\NdisVirtualBus\0000"
+    ServiceName is "NdisVirtualBus"
+    State = DeviceNodeStarted (0x30a)
+    Previous State = DeviceNodeEnumerateCompletion (0x30f)
+  DevNode 0xffffc00d618ec770 for PDO 0xffffc00d618eadf0
+    InstancePath is "ROOT\SYSTEM\0000"
+    ServiceName is "swenum"
+    State = DeviceNodeStarted (0x30a)
+    Previous State = DeviceNodeEnumerateCompletion (0x30f)
+  DevNode 0xffffc00d618edaa0 for PDO 0xffffc00d618ecb70
+    InstancePath is "ROOT\ARM64_HAL\0000"
+    State = DeviceNodeStarted (0x30a)
+    Previous State = DeviceNodeEnumerateCompletion (0x30f)
+    DevNode 0xffffc00d61a80aa0 for PDO 0xffffc00d618ee060
+      InstancePath is "ACPI_HAL\PNP0C08\0"
+      ServiceName is "ACPI"
+      State = DeviceNodeStarted (0x30a)
+      Previous State = DeviceNodeEnumerateCompletion (0x30f)
+      DevNode 0xffffc00d61af26d0 for PDO 0xffffc00d61a8d5e0
+        InstancePath is "ACPI\A_-_ARMv8_(64-bit)_Family_8_Model_D05_Revision_200\0"
+        ServiceName is "FxPPM"
+        State = DeviceNodeStarted (0x30a)
+        Previous State = DeviceNodeEnumerateCompletion (0x30f)
+      DevNode 0xffffc00d61af2a80 for PDO 0xffffc00d61a8ca30
+        InstancePath is "ACPI\A_-_ARMv8_(64-bit)_Family_8_Model_D05_Revision_200\1"
+        ServiceName is "FxPPM"
+        State = DeviceNodeStarted (0x30a)
+        Previous State = DeviceNodeEnumerateCompletion (0x30f)
+      DevNode 0xffffc00d61b13010 for PDO 0xffffc00d61a8cc60
+        InstancePath is "ACPI\A_-_ARMv8_(64-bit)_Family_8_Model_D05_Revision_200\2"
+        ServiceName is "FxPPM"
+        State = DeviceNodeStarted (0x30a)
+        Previous State = DeviceNodeEnumerateCompletion (0x30f)
+      DevNode 0xffffc00d61b133c0 for PDO 0xffffc00d61b12930
+        InstancePath is "ACPI\A_-_ARMv8_(64-bit)_Family_8_Model_D05_Revision_200\3"
+        ServiceName is "FxPPM"
+        State = DeviceNodeStarted (0x30a)
+        Previous State = DeviceNodeEnumerateCompletion (0x30f)
+      DevNode 0xffffc00d61b13770 for PDO 0xffffc00d61b12b60
+        InstancePath is "ACPI\ARMH0011\0"
+        State = DeviceNodeInitialized (0x304)
+        Previous State = DeviceNodeUninitialized (0x301)
+        Problem = CM_PROB_FAILED_INSTALL
+        Problem Status = 0xc0000490
+      DevNode 0xffffc00d61b13b20 for PDO 0xffffc00d61b12d90
+        InstancePath is "ACPI\HISI0320\0"
+        ServiceName is "USBXHCI"
+        State = DeviceNodeStarted (0x30a)
+        Previous State = DeviceNodeEnumerateCompletion (0x30f)
+        DevNode 0xffffc00d61f42520 for PDO 0xffffc00d61f05dc0
+          InstancePath is "USB\ROOT_HUB30\3&d192fa0&0&0"
+          ServiceName is "USBHUB3"
+          State = DeviceNodeStarted (0x30a)
+          Previous State = DeviceNodeEnumerateCompletion (0x30f)
+          DevNode 0xffffc00d61b168a0 for PDO 0xffffc00d63102630
+            InstancePath is "USB\VID_0951&PID_1666\08606E6B6610E391D717A12B"
+            ServiceName is "USBSTOR"
+            State = DeviceNodeStarted (0x30a)
+            Previous State = DeviceNodeEnumerateCompletion (0x30f)
+            DevNode 0xffffc00d6310fbb0 for PDO 0xffffc00d63111060
+              InstancePath is "USBSTOR\Disk&Ven_Kingston&Prod_DataTraveler_3.0&Rev_PMAP\08606E6B6610E391D717A12B&0"
+              ServiceName is "disk"
+              State = DeviceNodeStarted (0x30a)
+              Previous State = DeviceNodeEnumerateCompletion (0x30f)
+      DevNode 0xffffc00d61b14010 for PDO 0xffffc00d61af24f0
+        InstancePath is "ACPI\HISI0320\1"
+        ServiceName is "USBXHCI"
+        State = DeviceNodeStarted (0x30a)
+        Previous State = DeviceNodeEnumerateCompletion (0x30f)
+        DevNode 0xffffc00d61f3eaa0 for PDO 0xffffc00d61e88d40
+          InstancePath is "USB\ROOT_HUB30\3&1fd2e045&0&0"
+          ServiceName is "USBHUB3"
+          State = DeviceNodeStarted (0x30a)
+          Previous State = DeviceNodeEnumerateCompletion (0x30f)
+          DevNode 0xffffc00d61aa8930 for PDO 0xffffc00d63109d80
+            InstancePath is "USB\VID_2A7A&PID_939F\4&bec4ee7&0&1"
+            ServiceName is "usbccgp"
+            State = DeviceNodeStarted (0x30a)
+            Previous State = DeviceNodeEnumerateCompletion (0x30f)
+            DevNode 0xffffc00d616efaa0 for PDO 0xffffc00d63047350
+              InstancePath is "USB\VID_2A7A&PID_939F&MI_00\5&1a6b3176&0&0000"
+              ServiceName is "HidUsb"
+              State = DeviceNodeStarted (0x30a)
+              Previous State = DeviceNodeEnumerateCompletion (0x30f)
+              DevNode 0xffffc00d632ecba0 for PDO 0xffffc00d632ec060
+                InstancePath is "HID\VID_2A7A&PID_939F&MI_00\6&3ad7e2be&0&0000"
+                ServiceName is "kbdhid"
+                TargetDeviceNotify List - f 0xffffac8e3c29a810  b 0xffffac8e3c29a810
+                State = DeviceNodeStarted (0x30a)
+                Previous State = DeviceNodeEnumerateCompletion (0x30f)
+            DevNode 0xffffc00d617d0a40 for PDO 0xffffc00d61fa0060
+              InstancePath is "USB\VID_2A7A&PID_939F&MI_01\5&1a6b3176&0&0001"
+              ServiceName is "HidUsb"
+              State = DeviceNodeStarted (0x30a)
+              Previous State = DeviceNodeEnumerateCompletion (0x30f)
+              DevNode 0xffffc00d632f5ba0 for PDO 0xffffc00d632f5060
+                InstancePath is "HID\VID_2A7A&PID_939F&MI_01&Col01\6&2a1b4b72&0&0000"
+                TargetDeviceNotify List - f 0xffffac8e3c29ab90  b 0xffffac8e3c29ab90
+                State = DeviceNodeStarted (0x30a)
+                Previous State = DeviceNodeEnumerateCompletion (0x30f)
+              DevNode 0xffffc00d632f6ba0 for PDO 0xffffc00d632f6060
+                InstancePath is "HID\VID_2A7A&PID_939F&MI_01&Col02\6&2a1b4b72&0&0001"
+                TargetDeviceNotify List - f 0xffffac8e382b1b10  b 0xffffac8e382b1b10
+                State = DeviceNodeStarted (0x30a)
+                Previous State = DeviceNodeEnumerateCompletion (0x30f)
+  DevNode 0xffffc00d61b143c0 for PDO 0xffffc00d61aebdf0
+    InstancePath is "ROOT\vdrvroot\0000"
+    ServiceName is "vdrvroot"
+    State = DeviceNodeStarted (0x30a)
+    Previous State = DeviceNodeStartPostWork (0x309)
+  DevNode 0xffffc00d61b4e830 for PDO 0xffffc00d61b4e640
+    InstancePath is "ROOT\SPACEPORT\0000"
+    ServiceName is "SPACEPORT"
+    State = DeviceNodeStarted (0x30a)
+    Previous State = DeviceNodeStartPostWork (0x309)
+  DevNode 0xffffc00d61b4a270 for PDO 0xffffc00d61b62d50
+    InstancePath is "ROOT\VOLMGR\0000"
+    ServiceName is "VOLMGR"
+    State = DeviceNodeStarted (0x30a)
+    Previous State = DeviceNodeEnumerateCompletion (0x30f)
+    DevNode 0xffffc00d6330cbb0 for PDO 0xffffc00d61aa8570
+      InstancePath is "STORAGE\Volume\_??_USBSTOR#Disk&Ven_Kingston&Prod_DataTraveler_3.0&Rev_PMAP#08606E6B6610E391D717A12B&0#{53f56307-b6bf-11d0-94f2-00a0c91efb8b}"
+      ServiceName is "volume"
+      TargetDeviceNotify List - f 0xffffac8e382b2d10  b 0xffffac8e382b2d10
+      State = DeviceNodeStarted (0x30a)
+      Previous State = DeviceNodeStartPostWork (0x309)
+  DevNode 0xffffc00d61a7eae0 for PDO 0xffffc00d61f15dc0
+    InstancePath is "ROOT\RAMDISK\0000"
+    ServiceName is "RAMDISK"
+    State = DeviceNodeStarted (0x30a)
+    Previous State = DeviceNodeEnumerateCompletion (0x30f)
+    DevNode 0xffffc00d61f82ab0 for PDO 0xffffc00d61f82530
+      InstancePath is "Ramdisk\RamVolume\{d9b257fc-684e-4dcb-ab79-03cfa2f6b750}"
+      TargetDeviceNotify List - f 0xffffac8e383e6210  b 0xffffac8e383e7110
+      State = DeviceNodeStarted (0x30a)
+      Previous State = DeviceNodeEnumerateCompletion (0x30f)
+  DevNode 0xffffc00d6330f7e0 for PDO 0xffffc00d632ebdb0
+    InstancePath is "ROOT\BasicDisplay\0000"
+    ServiceName is "BasicDisplay"
+    State = DeviceNodeStarted (0x30a)
+    Previous State = DeviceNodeEnumerateCompletion (0x30f)
+    DevNode 0xffffc00d6169c780 for PDO 0xffffc00d61fec780
+      InstancePath is "DISPLAY\Default_Monitor\1&8713bca&0&UID0"
+      State = DeviceNodeStarted (0x30a)
+      Previous State = DeviceNodeEnumerateCompletion (0x30f)
+  DevNode 0xffffc00d63370b00 for PDO 0xffffc00d632ebb70
+    InstancePath is "ROOT\BasicRender\0000"
+    ServiceName is "BasicRender"
+    State = DeviceNodeStarted (0x30a)
+    Previous State = DeviceNodeStartPostWork (0x309)
+  DevNode 0xffffc00d633ef970 for PDO 0xffffc00d6337d720
+    InstancePath is "ROOT\mssmbios\0000"
+    ServiceName is "mssmbios"
+    State = DeviceNodeStarted (0x30a)
+    Previous State = DeviceNodeStartPostWork (0x309)
+0: kd> !devstack ffffc00d61b12d90; !devstack ffffc00d61af24f0; !devstack ffffc00d63111060; .echo WOA2_XHC0_DEVSTACK_END; g
+  !DevObj           !DrvObj            !DevExt           ObjectName
+  ffffc00d61ebbce0  \Driver\USBXHCI    ffffc00d61e94ed0  USBFDO-0
+> ffffc00d61b12d90  \Driver\ACPI       ffffc00d61af1930  0000000c
+!DevNode ffffc00d61b13b20 :
+  DeviceInst is "ACPI\HISI0320\0"
+  ServiceName is "USBXHCI"
+  !DevObj           !DrvObj            !DevExt           ObjectName
+  ffffc00d61e89dc0  \Driver\USBXHCI    ffffc00d61f1ceb0  USBFDO-1
+> ffffc00d61af24f0  \Driver\ACPI       ffffc00d61af2010  0000000d
+!DevNode ffffc00d61b14010 :
+  DeviceInst is "ACPI\HISI0320\1"
+  ServiceName is "USBXHCI"
+  !DevObj           !DrvObj            !DevExt           ObjectName
+  ffffc00d631115d0  \Driver\partmgr    ffffc00d63111720
+  ffffc00d61aa10a0  \Driver\disk       ffffc00d61aa11f0  DR0
+> ffffc00d63111060  \Driver\USBSTOR    ffffc00d631111b0  00000014
+!DevNode ffffc00d6310fbb0 :
+  DeviceInst is "USBSTOR\Disk&Ven_Kingston&Prod_DataTraveler_3.0&Rev_PMAP\08606E6B6610E391D717A12B&0"
+  ServiceName is "disk"
+WOA2_XHC0_DEVSTACK_END
+Break instruction exception - code 80000003 (first chance)
+*******************************************************************************
+*                                                                             *
+*   You are seeing this message because you pressed either                    *
+*       CTRL+C (if you run console kernel debugger) or,                       *
+*       CTRL+BREAK (if you run GUI kernel debugger),                          *
+*   on your debugger machine's keyboard.                                      *
+*                                                                             *
+*                   THIS IS NOT A BUG OR A SYSTEM CRASH                       *
+*                                                                             *
+* If you did not intend to break into the debugger, press the "g" key, then   *
+* press the "Enter" key now.  This message might immediately reappear.  If it *
+* does, press "g" and "Enter" again.                                          *
+*                                                                             *
+*******************************************************************************
+nt!DbgBreakPoint:
+fffff803`c2951370 d43e0000 brk         #0xF000
+0: kd> !devnode ffffc00d61b13b20 0xa; !devnode ffffc00d61b14010 0xa; !object \GLOBAL??\C:; !object \GLOBAL??\X:; .echo WOA2_RESOURCE_END; g
+DevNode 0xffffc00d61b13b20 for PDO 0xffffc00d61b12d90
+  Parent 0xffffc00d61a80aa0   Sibling 0xffffc00d61b14010   Child 0xffffc00d61f42520
+  InstancePath is "ACPI\HISI0320\0"
+  ServiceName is "USBXHCI"
+  State = DeviceNodeStarted (0x30a) @ 2025 Dec 01 08:02:14.257
+  Previous State = DeviceNodeEnumerateCompletion (0x30f) @ 2025 Dec 01 08:02:14.257
+  StateHistory[09] = DeviceNodeEnumerateCompletion (0x30f)
+  StateHistory[08] = DeviceNodeEnumeratePending (0x30e)
+  StateHistory[07] = DeviceNodeStarted (0x30a)
+  StateHistory[06] = DeviceNodeStartPostWork (0x309)
+  StateHistory[05] = DeviceNodeStartCompletion (0x308)
+  StateHistory[04] = DeviceNodeStartPending (0x307)
+  StateHistory[03] = DeviceNodeResourcesAssigned (0x306)
+  StateHistory[02] = DeviceNodeDriversAdded (0x305)
+  StateHistory[01] = DeviceNodeInitialized (0x304)
+  StateHistory[00] = DeviceNodeUninitialized (0x301)
+  StateHistory[19] = Unknown State (0x0)
+  StateHistory[18] = Unknown State (0x0)
+  StateHistory[17] = Unknown State (0x0)
+  StateHistory[16] = Unknown State (0x0)
+  StateHistory[15] = Unknown State (0x0)
+  StateHistory[14] = Unknown State (0x0)
+  StateHistory[13] = Unknown State (0x0)
+  StateHistory[12] = Unknown State (0x0)
+  StateHistory[11] = Unknown State (0x0)
+  StateHistory[10] = Unknown State (0x0)
+  Flags (0x6c0000f0)  DNF_ENUMERATED, DNF_IDS_QUERIED,
+                      DNF_HAS_BOOT_CONFIG, DNF_BOOT_CONFIG_RESERVED,
+                      DNF_NO_LOWER_DEVICE_FILTERS, DNF_NO_LOWER_CLASS_FILTERS,
+                      DNF_NO_UPPER_DEVICE_FILTERS, DNF_NO_UPPER_CLASS_FILTERS
+  UserFlags (0x00000008)  DNUF_NOT_DISABLEABLE
+  CapabilityFlags (0x000000c0)  UniqueID, SilentInstall
+  DisableableDepends = 2 (including self)
+  ProblemLog[01] = clear CM_PROB_NOT_CONFIGURED 0x00000000 @ 2025 Dec 01 08:02:13.831
+  ProblemLog[00] = set CM_PROB_NOT_CONFIGURED 0x00000000 @ 2025 Dec 01 08:02:13.831
+  CmResourceList at 0xffffac8e383ffd80  Version 1.1  Interface 0xf  Bus #0
+    Entry 0 - Memory (0x3) Device Exclusive (0x1)
+      Flags (READ_WRITE
+      Range starts at 0x00000000f98a0000 for 0x10000 bytes
+    Entry 1 - Interrupt (0x2) Device Exclusive (0x1)
+      Flags (LEVEL_SENSITIVE
+      Level 0x60, Vector 0x60, Group 0, Affinity 0xffffffff
+
+  BootResourcesList at 0xffffac8e384e78a0  Version 1.1  Interface 0xf  Bus #0
+    Entry 0 - Memory (0x3) Device Exclusive (0x1)
+      Flags (READ_WRITE
+      Range starts at 0x00000000f98a0000 for 0x10000 bytes
+    Entry 1 - Interrupt (0x2) Device Exclusive (0x1)
+      Flags (LEVEL_SENSITIVE
+      Level 0x60, Vector 0x60, Group 0, Affinity 0xffffffff
+
+  TranslatedResourceList at 0xffffac8e383ff150  Version 1.1  Interface 0xf  Bus #0
+    Entry 0 - Memory (0x3) Device Exclusive (0x1)
+      Flags (READ_WRITE
+      Range starts at 0x00000000f98a0000 for 0x10000 bytes
+    Entry 1 - Interrupt (0x2) Device Exclusive (0x1)
+      Flags (LEVEL_SENSITIVE
+      Level 0xa, Vector 0xa00, Group 0, Affinity 0xf
+
+DevNode 0xffffc00d61b14010 for PDO 0xffffc00d61af24f0
+  Parent 0xffffc00d61a80aa0   Sibling 0000000000   Child 0xffffc00d61f3eaa0
+  InstancePath is "ACPI\HISI0320\1"
+  ServiceName is "USBXHCI"
+  State = DeviceNodeStarted (0x30a) @ 2025 Dec 01 08:02:14.253
+  Previous State = DeviceNodeEnumerateCompletion (0x30f) @ 2025 Dec 01 08:02:14.253
+  StateHistory[09] = DeviceNodeEnumerateCompletion (0x30f)
+  StateHistory[08] = DeviceNodeEnumeratePending (0x30e)
+  StateHistory[07] = DeviceNodeStarted (0x30a)
+  StateHistory[06] = DeviceNodeStartPostWork (0x309)
+  StateHistory[05] = DeviceNodeStartCompletion (0x308)
+  StateHistory[04] = DeviceNodeStartPending (0x307)
+  StateHistory[03] = DeviceNodeResourcesAssigned (0x306)
+  StateHistory[02] = DeviceNodeDriversAdded (0x305)
+  StateHistory[01] = DeviceNodeInitialized (0x304)
+  StateHistory[00] = DeviceNodeUninitialized (0x301)
+  StateHistory[19] = Unknown State (0x0)
+  StateHistory[18] = Unknown State (0x0)
+  StateHistory[17] = Unknown State (0x0)
+  StateHistory[16] = Unknown State (0x0)
+  StateHistory[15] = Unknown State (0x0)
+  StateHistory[14] = Unknown State (0x0)
+  StateHistory[13] = Unknown State (0x0)
+  StateHistory[12] = Unknown State (0x0)
+  StateHistory[11] = Unknown State (0x0)
+  StateHistory[10] = Unknown State (0x0)
+  Flags (0x6c0000f0)  DNF_ENUMERATED, DNF_IDS_QUERIED,
+                      DNF_HAS_BOOT_CONFIG, DNF_BOOT_CONFIG_RESERVED,
+                      DNF_NO_LOWER_DEVICE_FILTERS, DNF_NO_LOWER_CLASS_FILTERS,
+                      DNF_NO_UPPER_DEVICE_FILTERS, DNF_NO_UPPER_CLASS_FILTERS
+  UserFlags (0x00000008)  DNUF_NOT_DISABLEABLE
+  CapabilityFlags (0x000000c0)  UniqueID, SilentInstall
+  DisableableDepends = 2 (including self)
+  ProblemLog[01] = clear CM_PROB_NOT_CONFIGURED 0x00000000 @ 2025 Dec 01 08:02:13.846
+  ProblemLog[00] = set CM_PROB_NOT_CONFIGURED 0x00000000 @ 2025 Dec 01 08:02:13.846
+  CmResourceList at 0xffffac8e383ffb50  Version 1.1  Interface 0xf  Bus #0
+    Entry 0 - Memory (0x3) Device Exclusive (0x1)
+      Flags (READ_WRITE
+      Range starts at 0x00000000f9890000 for 0x10000 bytes
+    Entry 1 - Interrupt (0x2) Device Exclusive (0x1)
+      Flags (LEVEL_SENSITIVE
+      Level 0x5f, Vector 0x5f, Group 0, Affinity 0xffffffff
+
+  BootResourcesList at 0xffffac8e384e9e20  Version 1.1  Interface 0xf  Bus #0
+    Entry 0 - Memory (0x3) Device Exclusive (0x1)
+      Flags (READ_WRITE
+      Range starts at 0x00000000f9890000 for 0x10000 bytes
+    Entry 1 - Interrupt (0x2) Device Exclusive (0x1)
+      Flags (LEVEL_SENSITIVE
+      Level 0x5f, Vector 0x5f, Group 0, Affinity 0xffffffff
+
+  TranslatedResourceList at 0xffffac8e383ff790  Version 1.1  Interface 0xf  Bus #0
+    Entry 0 - Memory (0x3) Device Exclusive (0x1)
+      Flags (READ_WRITE
+      Range starts at 0x00000000f9890000 for 0x10000 bytes
+    Entry 1 - Interrupt (0x2) Device Exclusive (0x1)
+      Flags (LEVEL_SENSITIVE
+      Level 0x9, Vector 0x900, Group 0, Affinity 0xf
+
+Cannot read info offset from nt!ObpInfoMaskToOffset
+Object GLOBAL??\C: not found
+0: kd> g

@@ -1,0 +1,71 @@
+=== 01-kd-xhc0.com4.log ===
+[host] COM4 and TFTP ready; awaiting physical reset/power on.
+Bootrom start
+Bootrom success
+fastboot#mw.b 10000000 0 10
+fastboot#crc32 10000000 10
+CRC32 for 10000000 ... 1000000f ==> ecbb4b55
+[host] CRC32 matches local image: ecbb4b55
+fastboot#mmc read 0 8020000 10000 1000
+fastboot#crc32 8020000 40000
+CRC32 for 08020000 ... 0805ffff ==> fa236592
+fastboot#tftpboot 1ffffc0 hg680kd-woa-round1.uImage
+Bytes transferred = 4194368 (400040 hex)
+fastboot#crc32 1ffffc0 400040
+CRC32 for 01ffffc0 ... 023fffff ==> 0a6b2692
+[host] CRC32 matches local image: 0a6b2692
+Bytes transferred = 262144 (40000 hex)
+fastboot#crc32 8020000 40000
+CRC32 for 08020000 ... 0805ffff ==> 33869343
+[host] CRC32 matches local image: 33869343
+HG680KD EDK II SEC: EL2 SP_in=0000000000000000 DAIF=03C0 SCTLR=0000000030C50830 CNTFRQ=24000000
+HG680KD GOP 1920x1080 RGB8 SDR: pixel=148500 kHz TMDS=148500 kHz G0=07000000
+
+=== 01-kd-xhc0-shell.com4.log ===
+[host] COM4 Down to Device Manager
+[host] COM4 Down to Boot Manager
+[host] COM4 Enter Boot Manager
+[host] COM4 Enter UEFI Shell
+[Bds]Booting UEFI Shell
+UEFI v2.70 (EDK II HG680KD, 0x00010000)
+FS0: Alias(s):HD0b0b:;BLK1:
+VenHw(0D51905B-B77E-452A-A2C0-ECA0CC8D514A,00008AF90000000000)/USB(0x1,0x0)/HD(1,MBR,0x5845BFEB)
+FS0: Alias(s):HD0b0b:;BLK1:
+VenHw(0D51905B-B77E-452A-A2C0-ECA0CC8D514A,00008AF90000000000)/USB(0x1,0x0)/HD(1,MBR,0x5845BFEB)
+11/29/2026  02:52             245,760  W2USB.TXT
+[host] Explicitly launching the Kingston ARM64 EFI path.
+WOA2: COM4 terminal handoff to WinDbg
+
+=== 01-kd-xhc0-resume.com4.log ===
+'iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii' is not recognized as an internal or external command, operable program, or script file.
+FS0:\>
+
+=== 02-text-xhc0.com4.log ===
+FS0:\> ls \EFI\BOOT\BOOTAA64.EFI
+FSOpen: Open '\EFI\BOOT\BOOTAA64.EFI' Success
+FSOpen: Open '\EFI\Boot\bootaa64.efi' Success
+04/01/2024  16:59           2,622,784  bootaa64.efi
+1 File(s)   2,622,784 bytes
+FS0:\> \EFI\BOOT\BOOTAA64.EFI
+FSOpen: Open '\EFI\BOOT\BOOTAA64.EFI' Success
+FSOpen: Open '\EFI\BOOT\BOOTAA64.EFI' Success
+FSOpen: Open '\EFI\BOOT\BOOTAA64.EFI' Success
+FSOpen: Open '\EFI\BOOT\BOOTAA64.EFI' Success
+[Security] 3rd party image[7E96BA98] is deferred to load before EndOfDxe: VenHw(0D51905B-B77E-452A-A2C0-ECA0CC8D514A,00008AF90000000000)/USB(0x1,0x0)/HD(1,MBR,0x5845BFEB,0x800,0x7385800)/\EFI\BOOT\BOOTAA64.EFI.
+Command Error Status: Access Denied
+FS0:\>
+
+=== 03-named-xhc0.com4.log ===
+FS0:\> ls \EFI\Microsoft\Boot\bootmgfw.efi
+FSOpen: Open '\EFI\Microsoft\Boot\bootmgfw.efi' Success
+FSOpen: Open '\EFI\Microsoft\Boot\bootmgfw.efi' Success
+04/01/2024  16:59           2,622,784  bootmgfw.efi
+1 File(s)   2,622,784 bytes
+FS0:\> \EFI\Microsoft\Boot\bootmgfw.efi
+FSOpen: Open '\EFI\Microsoft\Boot\bootmgfw.efi' Success
+FSOpen: Open '\EFI\Microsoft\Boot\bootmgfw.efi' Success
+FSOpen: Open '\EFI\Microsoft\Boot\bootmgfw.efi' Success
+FSOpen: Open '\EFI\Microsoft\Boot\bootmgfw.efi' Success
+[Security] 3rd party image[0] is deferred to load before EndOfDxe: VenHw(0D51905B-B77E-452A-A2C0-ECA0CC8D514A,00008AF90000000000)/USB(0x1,0x0)/HD(1,MBR,0x5845BFEB,0x800,0x7385800)/\EFI\Microsoft\Boot\bootmgfw.efi.
+Command Error Status: Access Denied
+FS0:\>

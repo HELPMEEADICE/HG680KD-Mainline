@@ -1,0 +1,42 @@
+--- a/edk2/Hg680kdPkg/Library/PlatformBootManager.c
++++ b/edk2/Hg680kdPkg/Library/PlatformBootManager.c
+@@ -1,6 +1,7 @@
+ // SPDX-License-Identifier: BSD-2-Clause-Patent
+ 
+ #include <Uefi.h>
++#include <Guid/EventGroup.h>
+ #include <Guid/SerialPortLibVendor.h>
+ #include <Library/DebugLib.h>
+ #include <Library/DevicePathLib.h>
+@@ -9,6 +10,7 @@
+ #include <Library/PcdLib.h>
+ #include <Library/PlatformBootManagerLib.h>
+ #include <Library/UefiBootServicesTableLib.h>
++#include <Library/UefiLib.h>
+ #include <Library/UefiRuntimeServicesTableLib.h>
+ #include <Protocol/DevicePath.h>
+ #include <Protocol/GraphicsOutput.h>
+@@ -111,6 +113,9 @@
+ 
+     FreePool (Handles);
+   }
++
++  // Finish DXE before BDS launches boot options from removable media.
++  EfiEventGroupSignal (&gEfiEndOfDxeEventGroupGuid);
+ }
+ 
+ VOID
+--- a/edk2/Hg680kdPkg/Library/PlatformBootManagerLib.inf
++++ b/edk2/Hg680kdPkg/Library/PlatformBootManagerLib.inf
+@@ -23,7 +23,11 @@
+   PcdLib
+   UefiBootManagerLib
+   UefiBootServicesTableLib
++  UefiLib
+   UefiRuntimeServicesTableLib
++
++[Guids]
++  gEfiEndOfDxeEventGroupGuid ## CONSUMES
+ 
+ [Protocols]
+   gEdkiiNonDiscoverableDeviceProtocolGuid ## CONSUMES

@@ -1,0 +1,10 @@
+Bootrom start
+Bootrom success
+[host] CRC32 matches local image: ecbb4b55
+[host] CRC32 matches local image: be8108ba
+[host] CRC32 matches local image: 33869343
+HG680KD EDK II SEC: EL2 SP_in=0000000000000000 DAIF=03C0 SCTLR=0000000030C50830 CNTFRQ=24000000
+[Bds] Expand \EFI\BOOT\BOOTAA64.EFI -> VenHw(0D51905B-B77E-452A-A2C0-ECA0CC8D514A,00008AF90000000000)/USB(0x1,0x0)/HD(1,MBR,0x5845BFEB,0x800,0x7385800)/\EFI\BOOT\BOOTAA64.EFI
+[Security] 3rd party image[0] can be loaded after EndOfDxe: VenHw(0D51905B-B77E-452A-A2C0-ECA0CC8D514A,00008AF90000000000)/USB(0x1,0x0)/HD(1,MBR,0x5845BFEB,0x800,0x7385800)/\EFI\BOOT\BOOTAA64.EFI.
+Loading driver at 0x00010000000 EntryPoint=0x00010032370 bootmgfw.efi
+[host] COM4 captured 27 boot debugger initialized packets before the first WinDbg attachment.

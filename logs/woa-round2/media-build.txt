@@ -1,0 +1,22 @@
+Deployment Image Servicing and Management tool
+Version: 10.0.26100.9457
+Index : 1
+Name : Microsoft Windows PE (arm64)
+Architecture : arm64
+ServicePack Build : 1
+Edition : WindowsPE
+Installation : WindowsPE
+Languages :
+        en-US (Default)
+The operation completed successfully.
+The operation completed successfully.
+The operation completed successfully.
+The operation completed successfully.
+The operation completed successfully.
+Deployment Image Servicing and Management tool
+Version: 10.0.26100.9457
+The operation completed successfully.
+Deployment Image Servicing and Management tool
+Version: 10.0.26100.9457
+The operation completed successfully.
+MEDIA-STAGED
