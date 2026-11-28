@@ -1,0 +1,38 @@
+# SPDX-License-Identifier: BSD-2-Clause-Patent
+
+[Defines]
+  INF_VERSION = 1.30
+  BASE_NAME = Hg680kdWatchdogDxe
+  FILE_GUID = e8e2a071-a970-47c4-ae0a-e204846c660e
+  MODULE_TYPE = DXE_DRIVER
+  VERSION_STRING = 1.0
+  ENTRY_POINT = WatchdogInitialize
+
+[Sources]
+  Watchdog.c
+
+[Packages]
+  ArmPlatformPkg/ArmPlatformPkg.dec
+  MdePkg/MdePkg.dec
+
+[LibraryClasses]
+  BaseLib
+  DebugLib
+  IoLib
+  PcdLib
+  TimerLib
+  UefiBootServicesTableLib
+  UefiDriverEntryPoint
+  UefiRuntimeServicesTableLib
+
+[FixedPcd]
+  gArmPlatformTokenSpaceGuid.PcdSP805WatchdogBase
+  gArmPlatformTokenSpaceGuid.PcdSP805WatchdogClockFrequencyInHz
+
+[Protocols]
+  gEfiResetArchProtocolGuid
+  gEfiTimerArchProtocolGuid
+  gEfiWatchdogTimerArchProtocolGuid ## PRODUCES
+
+[Depex]
+  gEfiResetArchProtocolGuid AND gEfiTimerArchProtocolGuid

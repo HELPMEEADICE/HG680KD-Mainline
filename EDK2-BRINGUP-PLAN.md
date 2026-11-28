@@ -1,8 +1,8 @@
-# HG680KD（Hi3798MV320）EDK II 第 1 阶段
+# HG680KD（Hi3798MV320）EDK II RAM Bring-up
 
 目标是在 COM4 上从原厂 U-Boot 纯 RAM 启动 AArch64 EDK II 和内置 UEFI Shell，并用实机日志核对 BL33 交接、内存映射和复位。
 
-## BL33 交接
+## 第 1 阶段的 BL33 交接
 
 | 路径 | 非安全世界入口 | 依据 |
 | --- | --- | --- |
@@ -59,7 +59,7 @@ U-Boot 把指向参数的两个 64 位值放在物理地址 `0x0` 和 `0x8`。AA
 
 [Hg680kdPkg](edk2/Hg680kdPkg) 采用固定地址的 SEC，复用 EmbeddedPkg PrePi 库建立 PI HOB、解压 FV 和进入 DXE。这条单核 RAM 试验路径将 PEI 所需的准备工作合入 PrePi。DXE 包含 CPU、GIC、定时器、PSCI、RAM 变量、串口终端、BDS 和 ShellPkg。固件包含的软件 RTC 只依赖构建时间和通用计数器。初版不枚举 USB、eMMC、网络或 HDMI 控制器，TFTP 由原厂 U-Boot 完成。
 
-上游固定为 [TianoCore edk2-stable202502](https://github.com/tianocore/edk2/tree/fbe0805b2091393406952e84724188f8c1941837)（`fbe0805b2091393406952e84724188f8c1941837`）。远端工作树按现有约定使用 `~/hg680kd-mainline`，预计复用其 `source/gcc-14.2.0-nolibc/aarch64-linux/bin/aarch64-linux-` 工具链前缀，EDK II 独立检出拟置于 `~/hg680kd-edk2/edk2`。原始和更新后的 DPAPI 凭据均被 `hedc@ArchLinux-E5-Server` 拒绝，远端目录与构建尚未验收。
+上游固定为 [TianoCore edk2-stable202502](https://github.com/tianocore/edk2/tree/fbe0805b2091393406952e84724188f8c1941837)（`fbe0805b2091393406952e84724188f8c1941837`）。第 1 阶段的远端 SSH 认证失败，使用下述本机构建。第 2 阶段已通过远端构建，见后文。
 
 交付镜像在本机 `X:\msys64` 构建。EDK II 检出位于 `%TEMP%\edk2-hg680kd-src`，交叉工具链前缀为 `%TEMP%\edk2-mv320-toolchain\bin\aarch64-none-elf-`（Arm GNU Toolchain 14.2.Rel1，GCC 14.2.1）。BaseTools 使用 MSYS2 GCC 15.2.0、Python 3.12.13 和 GNU Make 4.4.1。最终 DEBUG 构建成功，BaseTools 测试 303 项通过，链接器报告一次 LTO 串行编译提示。 [环境记录](logs/edk2-mv320-shell/build-environment.txt) · [构建日志](logs/edk2-mv320-shell/build.txt)
 
@@ -114,3 +114,86 @@ python scripts/verify_edk2_mv320.py $image artifacts/edk2-mv320-shell/retest-el2
 
 
 本地完整日志与镜像位于 `artifacts/edk2-mv320-shell/`。版本库中的串口日志去除了终端控制码和设备 MAC，构建日志中的本机路径使用了目录简称。
+
+## 第 2 阶段的平台 DXE
+
+第 2 阶段沿用两条 BL31 交接路径。固件卷仍位于 `[0x02000000,0x02400000)`，DXE RAM 窗口仍为 `[0x02000000,0x05000000)`。SEC 增加 SP805 的 4 KiB Device MMIO 映射，并为 UART、GICD、GICR 和 SP805 发布 GCD 资源。看门狗之外的安全寄存器窗口继续由原厂 BL31 管理。
+
+| 接口 | 实现 |
+| --- | --- |
+| Reset Architecture / `gRT->ResetSystem()` | 保留 ResetSystemRuntimeDxe，使用板级 ResetSystemLib。冷复位经 PSCI `SYSTEM_RESET`。热复位先查询 `PSCI_FEATURES(SYSTEM_RESET2)`，支持时使用架构 warm reset，返回或不支持时冷复位。原厂 BL31 的 `SYSTEM_OFF` 分支报告 `System Off: operation not handled.` 后进入终止路径。当前关机请求以 PSCI 冷复位收尾，板级断电能力待实现。 |
+| Watchdog Timer Architecture / `gBS->SetWatchdogTimer()` | 板级 WatchdogDxe 驱动 `0xf8a2c000` 的 24 MHz 海思 SP805 兼容看门狗。运行期间保持解锁，停用后上锁，因为上锁会冻结计数。UEFI 到期时通知注册者并请求 PSCI 冷复位。两阶段硬件复位比 UEFI 超时晚 1 秒，在 CPU 无法处理 IRQ 时仍能到期。喂狗重新装载硬件和软件计时器，参数 0 或 ExitBootServices 停止硬件。支持 BDS 的 300 秒启动看门狗。INTID 61 的第一阶段中断保留屏蔽，硬件复位独立于 GIC 分发。 |
+| Timer Architecture / `Stall` / `SetTimer` | ARM Generic Timer 虚拟定时器 PPI 27，`CNTFRQ=24 MHz`，DXE 名义节拍 1 ms。EL2 继续由 SEC 设置 `HCR_EL2.TGE`。 |
+| Real Time Clock Architecture / `GetTime` / `SetTime` | 沿用 VirtualRealTimeClockLib。上电默认基准来自固定的 `SOURCE_DATE_EPOCH=1764547200` 加通用计数器。设定值与时区来自 RAM 变量，复位后回到默认基准。板级 DTS 未枚举可用的掉电保持 RTC，唤醒闹钟留待后续平台接入。 |
+| Device Path / Serial I/O / CPU I/O 2 | 沿用标准 Device Path 三个工具协议及 PL011 → SerialDxe → TerminalDxe 路径。新增 CPU I/O 2，支持测试 RAM 和四个已映射 MMIO 窗口，拒绝未映射地址、端口 I/O 和对 FD 的写入。GPIO、时钟、DMA 和存储总线在接入实际驱动后再发布对应协议。 |
+
+[ARM PSCI 规范](https://documentation-service.arm.com/static/60feb9bf3d73a34b640e1b67) · [ARM SP805 技术手册](https://documentation-service.arm.com/static/5e8e206788295d1e18d372ff) · [海思 STB WDT 寄存器差异](https://lore-kernel.gnuweeb.org/linux-arm-kernel/20261124012755.328774-3-mmyangfl%40gmail.com/) · [UEFI ResetSystem 规范](https://uefi.org/specs/UEFI/2.10/08_Services_Runtime_Services.html#resetsystem)
+
+### 远端构建与验收复现
+
+在 `hedc@ArchLinux-E5-Server` 使用第 1 阶段列出的同一上游版本及四个子模块，将 EDK II 检出到 `/home/hedc/hg680kd-edk2/edk2`。Windows 项目根目录打包并上传板级源码。以下命令通过 DPAPI 凭据文件连接，服务器主机密钥由 `remote.py` 校验。
+
+```powershell
+$cred = "$env:TEMP\hg680kd-ssh-edk2-mv320.dpapi"
+$bundle = "$env:TEMP\hg680kd-dxe-base-inputs.tar"
+$remote = '/home/hedc/hg680kd-mainline'
+$output = 'artifacts/edk2-mv320-dxe-base'
+tar.exe -cf $bundle edk2/Hg680kdPkg scripts/build_edk2_mv320.sh scripts/pack_edk2_mv320.py scripts/pack_arm64.py
+.\scripts\remote.ps1 -PasswordFile $cred put $bundle "$remote/inputs/hg680kd-dxe-base-inputs.tar"
+.\scripts\remote.ps1 -PasswordFile $cred run '
+set -e
+cd /home/hedc/hg680kd-mainline
+mkdir -p source/edk2-mv320-dxe-base
+tar -xf inputs/hg680kd-dxe-base-inputs.tar -C source/edk2-mv320-dxe-base
+export GCC5_AARCH64_PREFIX="$PWD/source/gcc-14.2.0-nolibc/aarch64-linux/bin/aarch64-linux-"
+export EXTRA_OPTFLAGS="-Wno-error=unused-but-set-variable -Wno-error=discarded-qualifiers"
+bash source/edk2-mv320-dxe-base/scripts/build_edk2_mv320.sh /home/hedc/hg680kd-edk2/edk2 out/edk2-mv320-dxe-base
+'
+New-Item -ItemType Directory -Force $output | Out-Null
+foreach ($file in 'hg680kd-edk2-shell.uImage','HG680KD.fd','SHA256SUMS','build.log','build-environment.txt','BOOT.Fv.map') {
+    .\scripts\remote.ps1 -PasswordFile $cred get "$remote/out/edk2-mv320-dxe-base/$file" "$output/$file"
+}
+Get-FileHash "$output/hg680kd-edk2-shell.uImage", "$output/HG680KD.fd"
+Get-Content "$output/SHA256SUMS"
+```
+
+从 `fastboot#` 开始，每次只运行一个 COM4 验收进程。每项复位试验都重新 TFTP 启动，脚本在回到原厂 U-Boot 时停止 autoboot。两个日志路径需为新文件。
+
+```powershell
+$image = "$output/hg680kd-edk2-shell.uImage"
+python scripts/verify_edk2_mv320.py $image "$output/com4-el1.txt" --dxe-base
+python scripts/verify_edk2_mv320.py $image "$output/com4-el2.txt" --dxe-base `
+    --overlay "$env:TEMP\hg680kd-bl31-el2-ram.bin"
+```
+
+Shell 通过 `dh`、`drivers`、`devices` 和 `memmap -sfo` 枚举平台。内置诊断命令 `dxecheck` 检查架构协议、CPU I/O 2、FD CRC32、RTC、Stall、单次和周期定时，以及看门狗装载、续期和取消。独立测试覆盖 `reset -c`、`exit`、直接调用冷复位/热复位/关机，及普通和屏蔽 IRQ 的看门狗超时。
+
+### 第 2 阶段实机结果
+
+2026-11-29 在 `ArchLinux-E5-Server` 使用 AArch64 GCC 14.2.0 构建 DEBUG 镜像。BaseTools 使用 GCC 16.2.1 和 Python 3.14.10，303 项测试通过。构建参数仅将 GCC 16 在上游 BaseTools 中触发的两类诊断降为警告。 [构建环境](logs/edk2-mv320-dxe-base/build-environment.txt) · [构建摘要](logs/edk2-mv320-dxe-base/build-summary.txt)
+
+COM4 115200 8N1 独占验收。EL1h 和 EL2h 分别启动 7 次，每次 TFTP 后回读同一 4,194,368 字节镜像的 RAM CRC32。原厂 BL31 前缀 CRC32 为 `fa236592`，EL2h 的 TFTP 覆盖层 CRC32 为 `33869343`，其 SHA256 与第 1 阶段一致。两条路径均回到 `fastboot#`，最终板子停在原厂 U-Boot。
+
+| 核验项 | EL1h | EL2h |
+| --- | --- | --- |
+| `dh` / `drivers` / `devices` | 枚举成功，VT-100 串口终端可用 | 枚举成功，VT-100 串口终端可用 |
+| DXE 架构协议和平台句柄 | 20 项检查各有 1 个句柄，含全部 13 项 DXE Core 必需架构协议 | 同 EL1h |
+| `memmap -sfo` 和 FD CRC32 | 39 条对齐且无重叠的描述符，完整覆盖 48 MiB。FD 为 Reserved，Shell CRC32 `756c1687` | 描述符逐字节相同，Shell FD CRC32 `756c1687` |
+| `Stall(1000000)` | 1,000,002 µs，COM4 主机计时 1.000 s | 1,000,002 µs，COM4 主机计时 1.000 s |
+| 单次定时，目标 120 ms | 119.762 ms，随后未再次触发 | 119.754 ms，随后未再次触发 |
+| 周期定时，20 次 × 25 ms | 总计 499.236 ms，间隔 24.236–25.000 ms | 总计 499.234 ms，间隔 24.234–25.000 ms |
+| RTC 兜底 | 固定基准上的日期为 2025-12-01，采样间递增 1.003327 s | 2025-12-01，采样间递增 1.003324 s |
+| SP805 装载、喂狗、取消 | 每 100 ms 递减 2,400,027 tick，成功重装。取消后控制寄存器为 0，等待 2.2 s 未复位 | 2,400,034 tick，成功重装并取消，同样等待通过 |
+| 看门狗超时 | 2.016 s 到 BootROM，记录 UEFI 回调和 PSCI 复位。屏蔽 IRQ 后独立硬件复位耗时 3.016 s | 2.031 s 到 BootROM，记录 UEFI 回调和 PSCI 复位。屏蔽 IRQ 后独立硬件复位耗时 3.016 s |
+| `reset -c`、`exit`、`gRT->ResetSystem()` | Shell 冷复位、BDS 回程及 API 冷复位/热复位/关机请求均回到 `fastboot#` | 同 EL1h |
+
+两条路径的 `PSCI_FEATURES(SYSTEM_RESET2)` 均返回 `-1`，热复位测试验证的是冷复位回退。尽管 `PSCI_FEATURES(SYSTEM_OFF)` 返回 0，原厂 BL31 的断电分支仍需板级实现，关机测试验证的是可回到 U-Boot 的冷复位回退。Shell 定时事件存在 1 ms 节拍量化，表中周期总量为本轮 0.5 秒试验结果。
+
+| 交付文件 | SHA256 | CRC32 |
+| --- | --- | --- |
+| `hg680kd-edk2-shell.uImage` | `09eb8460c5f4f45ba2dc358554d17766b1ff8693a1086e69a2823fc02049f365` | `9bc5c5f3`，U-Boot 从 `0x01ffffc0` 回读 |
+| `HG680KD.fd` | `3cab583c5077722e5f859242e32dd77d5f58a05359caf1296765c3deb006f9a4` | `756c1687`，Shell 从 `0x02000000` 回读 4 MiB |
+
+完整构建及验收记录在 `artifacts/edk2-mv320-dxe-base/`。最终 14 次回程无同步异常、SError、断言或卡死。操作限于 U-Boot 临时环境、原厂 ATF 只读回取、TFTP 和 RAM 内的 Shell。未写入 U 盘的 `/boot/boot.img` 或根分区，未刷写 eMMC，未下发 OTP 操作，未执行 `saveenv`。BootROM 的正常 OTP 校准输出仍可见。
+
+[EL1h 串口摘录](logs/edk2-mv320-dxe-base/com4-el1.txt) · [EL2h 串口摘录](logs/edk2-mv320-dxe-base/com4-el2.txt) · [EL1h memmap](logs/edk2-mv320-dxe-base/com4-el1.memmap.csv) · [EL2h memmap](logs/edk2-mv320-dxe-base/com4-el2.memmap.csv) · [SHA256 清单](logs/edk2-mv320-dxe-base/SHA256SUMS)

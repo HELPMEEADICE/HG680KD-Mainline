@@ -12,6 +12,8 @@
 #include <Library/PrintLib.h>
 #include <Library/SerialPortLib.h>
 
+#include "../Include/PlatformMmio.h"
+
 STATIC
 VOID
 WriteLine (
@@ -70,16 +72,13 @@ Hg680kdSecMain (
   CONST UINT64 FdSize = FixedPcdGet32 (PcdFdSize);
   CONST UINT64 StackSize = FixedPcdGet32 (PcdCPUCorePrimaryStackSize);
   CONST UINT64 StackBase = RamBase + RamSize - StackSize;
+  #define DEVICE_MAP(Base, Size) { Base, Base, Size, ARM_MEMORY_REGION_ATTRIBUTE_DEVICE },
   ARM_MEMORY_REGION_DESCRIPTOR Map[] = {
     { RamBase, RamBase, RamSize, ARM_MEMORY_REGION_ATTRIBUTE_WRITE_BACK },
-    { FixedPcdGet64 (PcdSerialRegisterBase), FixedPcdGet64 (PcdSerialRegisterBase),
-      SIZE_4KB, ARM_MEMORY_REGION_ATTRIBUTE_DEVICE },
-    { FixedPcdGet64 (PcdGicDistributorBase), FixedPcdGet64 (PcdGicDistributorBase),
-      SIZE_64KB, ARM_MEMORY_REGION_ATTRIBUTE_DEVICE },
-    { FixedPcdGet64 (PcdGicRedistributorsBase), FixedPcdGet64 (PcdGicRedistributorsBase),
-      SIZE_512KB, ARM_MEMORY_REGION_ATTRIBUTE_DEVICE },
+    HG680KD_DEVICE_WINDOWS (DEVICE_MAP)
     { 0, 0, 0, 0 }
   };
+  #undef DEVICE_MAP
   EFI_HOB_HANDOFF_INFO_TABLE  *HobList;
   CHAR8                      Line[192];
 
@@ -116,6 +115,15 @@ Hg680kdSecMain (
     EFI_RESOURCE_ATTRIBUTE_TESTED | EFI_RESOURCE_ATTRIBUTE_WRITE_BACK_CACHEABLE,
     RamBase, RamSize
     );
+  #define DEVICE_HOB(Base, Size)                                           \
+    BuildResourceDescriptorHob (                                           \
+      EFI_RESOURCE_MEMORY_MAPPED_IO,                                       \
+      EFI_RESOURCE_ATTRIBUTE_PRESENT | EFI_RESOURCE_ATTRIBUTE_INITIALIZED | \
+      EFI_RESOURCE_ATTRIBUTE_UNCACHEABLE, Base, Size                       \
+      );
+  HG680KD_DEVICE_WINDOWS (DEVICE_HOB)
+  #undef DEVICE_HOB
+
   BuildMemoryAllocationHob (FdBase, FdSize, EfiReservedMemoryType);
   BuildStackHob (StackBase, StackSize);
   BuildCpuHob (ArmGetPhysicalAddressBits (), 16);

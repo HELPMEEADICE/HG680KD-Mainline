@@ -34,7 +34,7 @@ fi
 
 cd -- "$edk2"
 {
-    printf 'Source: %s\nBuild host: %s\n' "$edk2" "$(hostname)"
+    printf 'Source: %s\nBuild host: %s\n' "$edk2" "$(uname -n)"
     git log -1 --format='EDK II: %H %s'
     git submodule status
     "${GCC5_AARCH64_PREFIX}gcc" --version

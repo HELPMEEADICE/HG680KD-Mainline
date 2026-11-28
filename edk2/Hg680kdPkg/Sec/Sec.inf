@@ -44,3 +44,4 @@
   gEfiMdeModulePkgTokenSpaceGuid.PcdSerialRegisterBase
   gArmTokenSpaceGuid.PcdGicDistributorBase
   gArmTokenSpaceGuid.PcdGicRedistributorsBase
+  gArmPlatformTokenSpaceGuid.PcdSP805WatchdogBase
