@@ -3,10 +3,15 @@
 #include <Uefi.h>
 #include <Guid/SerialPortLibVendor.h>
 #include <Library/DebugLib.h>
+#include <Library/DevicePathLib.h>
+#include <Library/DxeServicesLib.h>
+#include <Library/MemoryAllocationLib.h>
 #include <Library/PcdLib.h>
 #include <Library/PlatformBootManagerLib.h>
+#include <Library/UefiBootServicesTableLib.h>
 #include <Library/UefiRuntimeServicesTableLib.h>
 #include <Protocol/DevicePath.h>
+#include <Protocol/GraphicsOutput.h>
 
 #define NODE_LENGTH(Type)  { (UINT8)sizeof (Type), (UINT8)(sizeof (Type) >> 8) }
 
@@ -40,6 +45,10 @@ STATIC struct {
 };
 #pragma pack ()
 
+STATIC CONST EFI_GUID  mShellFile = {
+  0x7c04a583, 0x9e3e, 0x4f1c, { 0xad, 0x65, 0xe0, 0x52, 0x68, 0xd0, 0xb4, 0xd1 }
+};
+
 VOID
 EFIAPI
 PlatformBootManagerBeforeConsole (
@@ -47,11 +56,27 @@ PlatformBootManagerBeforeConsole (
   )
 {
   EFI_DEVICE_PATH_PROTOCOL  *Path;
+  EFI_HANDLE                *Handles;
+  UINTN                     Count;
+  UINTN                     Index;
 
   Path = (EFI_DEVICE_PATH_PROTOCOL *)&mSerialConsole;
   EfiBootManagerUpdateConsoleVariable (ConIn, Path, NULL);
   EfiBootManagerUpdateConsoleVariable (ConOut, Path, NULL);
   EfiBootManagerUpdateConsoleVariable (ErrOut, Path, NULL);
+
+  if (!EFI_ERROR (gBS->LocateHandleBuffer (ByProtocol, &gEfiGraphicsOutputProtocolGuid,
+                       NULL, &Count, &Handles))) {
+    for (Index = 0; Index < Count; Index++) {
+      Path = DevicePathFromHandle (Handles[Index]);
+      if (Path != NULL) {
+        gBS->ConnectController (Handles[Index], NULL, NULL, TRUE);
+        EfiBootManagerUpdateConsoleVariable (ConOut, Path, NULL);
+      }
+    }
+
+    FreePool (Handles);
+  }
 }
 
 VOID
@@ -76,13 +101,37 @@ PlatformBootManagerUnableToBoot (
   VOID
   )
 {
+  EFI_BOOT_MANAGER_LOAD_OPTION  FrontPage;
   EFI_BOOT_MANAGER_LOAD_OPTION  Shell;
+  EFI_DEVICE_PATH_PROTOCOL      *ShellPath;
   EFI_STATUS                    Status;
 
-  Status = EfiBootManagerGetBootManagerMenu (&Shell);
+  Status = GetFileDevicePathFromAnyFv (&mShellFile, EFI_SECTION_PE32, 0, &ShellPath);
   if (EFI_ERROR (Status)) {
-    DEBUG ((DEBUG_ERROR, "HG680KD BDS could not load the built-in Shell: %r\n", Status));
+    DEBUG ((DEBUG_ERROR, "HG680KD BDS could not locate the built-in Shell: %r\n", Status));
     return;
+  }
+
+  Status = EfiBootManagerInitializeLoadOption (&Shell, LoadOptionNumberUnassigned,
+             LoadOptionTypeBoot, LOAD_OPTION_ACTIVE, L"UEFI Shell", ShellPath, NULL, 0);
+  FreePool (ShellPath);
+  if (EFI_ERROR (Status)) {
+    DEBUG ((DEBUG_ERROR, "HG680KD BDS could not initialize the Shell option: %r\n", Status));
+    return;
+  }
+
+  // UiApp's Boot Manager lists the Shell. Continue from FrontPage also reaches it.
+  Status = EfiBootManagerAddLoadOptionVariable (&Shell, MAX_UINTN);
+  if (EFI_ERROR (Status)) {
+    DEBUG ((DEBUG_ERROR, "HG680KD BDS could not register the Shell option: %r\n", Status));
+  }
+
+  Status = EfiBootManagerGetBootManagerMenu (&FrontPage);
+  if (!EFI_ERROR (Status)) {
+    gST->ConOut->SetAttribute (gST->ConOut, EFI_TEXT_ATTR (EFI_WHITE, EFI_BLUE));
+    EfiBootManagerBoot (&FrontPage);
+    EfiBootManagerFreeLoadOption (&FrontPage);
+    gST->ConOut->SetAttribute (gST->ConOut, EFI_TEXT_ATTR (EFI_LIGHTGRAY, EFI_BLACK));
   }
 
   EfiBootManagerBoot (&Shell);

@@ -1,0 +1,36 @@
+# SPDX-License-Identifier: BSD-2-Clause-Patent
+
+[Defines]
+  INF_VERSION = 1.30
+  BASE_NAME = Hg680kdGraphicsOutputDxe
+  FILE_GUID = 73cd418d-30a8-4635-abc1-5f3ebfe9fc62
+  MODULE_TYPE = DXE_DRIVER
+  VERSION_STRING = 1.0
+  ENTRY_POINT = GraphicsOutputInitialize
+
+[Sources]
+  GraphicsOutput.c
+  Display.c
+  Display.h
+
+[Packages]
+  MdePkg/MdePkg.dec
+  MdeModulePkg/MdeModulePkg.dec
+
+[LibraryClasses]
+  BaseMemoryLib
+  CacheMaintenanceLib
+  DebugLib
+  FrameBufferBltLib
+  IoLib
+  MemoryAllocationLib
+  TimerLib
+  UefiBootServicesTableLib
+  UefiDriverEntryPoint
+
+[Protocols]
+  gEfiDevicePathProtocolGuid     ## PRODUCES
+  gEfiGraphicsOutputProtocolGuid ## PRODUCES
+
+[Depex]
+  gEfiCpuArchProtocolGuid

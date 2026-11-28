@@ -7,16 +7,20 @@
 #include <Library/UefiBootServicesTableLib.h>
 #include <Protocol/CpuIo2.h>
 
+#include "../Include/PlatformMemory.h"
 #include "../Include/PlatformMmio.h"
 
 #define IO_REGION(Base, Size) { Base, Size },
+#define RAM_REGION(Base, End) { Base, (End) - (Base) },
 STATIC CONST struct {
   UINT64  Base;
   UINT64  Size;
 } mWindows[] = {
-  IO_REGION (FixedPcdGet64 (PcdSystemMemoryBase), FixedPcdGet64 (PcdSystemMemorySize))
+  HG680KD_SYSTEM_MEMORY (RAM_REGION)
+  IO_REGION (FixedPcdGet64 (PcdFdBaseAddress), FixedPcdGet32 (PcdFdSize))
   HG680KD_DEVICE_WINDOWS (IO_REGION)
 };
+#undef RAM_REGION
 #undef IO_REGION
 
 STATIC

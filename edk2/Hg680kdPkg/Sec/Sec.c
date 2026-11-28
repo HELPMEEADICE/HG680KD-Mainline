@@ -12,6 +12,7 @@
 #include <Library/PrintLib.h>
 #include <Library/SerialPortLib.h>
 
+#include "../Include/PlatformMemory.h"
 #include "../Include/PlatformMmio.h"
 
 STATIC
@@ -70,15 +71,20 @@ Hg680kdSecMain (
   CONST UINT64 RamSize = FixedPcdGet64 (PcdSystemMemorySize);
   CONST UINT64 FdBase = FixedPcdGet64 (PcdFdBaseAddress);
   CONST UINT64 FdSize = FixedPcdGet32 (PcdFdSize);
+  CONST UINT64 FdEnd = FdBase + FdSize;
   CONST UINT64 StackSize = FixedPcdGet32 (PcdCPUCorePrimaryStackSize);
   CONST UINT64 StackBase = RamBase + RamSize - StackSize;
+  #define RAM_MAP(Base, End) { Base, Base, (End) - (Base), ARM_MEMORY_REGION_ATTRIBUTE_WRITE_BACK },
   #define DEVICE_MAP(Base, Size) { Base, Base, Size, ARM_MEMORY_REGION_ATTRIBUTE_DEVICE },
   ARM_MEMORY_REGION_DESCRIPTOR Map[] = {
-    { RamBase, RamBase, RamSize, ARM_MEMORY_REGION_ATTRIBUTE_WRITE_BACK },
+    HG680KD_SYSTEM_MEMORY (RAM_MAP)
+    RAM_MAP (FdBase, FdEnd)
+    { HG680KD_FB_BASE, HG680KD_FB_BASE, HG680KD_FB_RESERVE, ARM_MEMORY_REGION_ATTRIBUTE_UNCACHED_UNBUFFERED },
     HG680KD_DEVICE_WINDOWS (DEVICE_MAP)
     { 0, 0, 0, 0 }
   };
   #undef DEVICE_MAP
+  #undef RAM_MAP
   EFI_HOB_HANDOFF_INFO_TABLE  *HobList;
   CHAR8                      Line[192];
 
@@ -103,17 +109,36 @@ Hg680kdSecMain (
 
   // Preserve the XIP firmware and put the HOB list just beyond it.
   HobList = HobConstructor (
-              (VOID *)(UINTN)RamBase, RamSize,
-              (VOID *)(UINTN)(FdBase + FdSize), (VOID *)(UINTN)StackBase
+              (VOID *)(UINTN)FdEnd, RamBase + RamSize - FdEnd,
+              (VOID *)(UINTN)FdEnd, (VOID *)(UINTN)StackBase
               );
   PrePeiSetHobList (HobList);
   ProcessLibraryConstructorList ();
 
+  #define RAM_HOB(Base, End)                                                \
+    BuildResourceDescriptorHob (                                           \
+      EFI_RESOURCE_SYSTEM_MEMORY,                                          \
+      EFI_RESOURCE_ATTRIBUTE_PRESENT | EFI_RESOURCE_ATTRIBUTE_INITIALIZED | \
+      EFI_RESOURCE_ATTRIBUTE_TESTED | EFI_RESOURCE_ATTRIBUTE_WRITE_BACK_CACHEABLE, \
+      Base, (End) - (Base)                                                  \
+      );
+  HG680KD_SYSTEM_MEMORY (RAM_HOB)
+  #undef RAM_HOB
+  #define RESERVED_HOB(Base, End)                                          \
+    BuildResourceDescriptorHob (                                           \
+      EFI_RESOURCE_MEMORY_RESERVED, EFI_RESOURCE_ATTRIBUTE_PRESENT, Base, (End) - (Base) \
+      );
+  HG680KD_UNMAPPED_DDR (RESERVED_HOB)
+  #undef RESERVED_HOB
   BuildResourceDescriptorHob (
-    EFI_RESOURCE_SYSTEM_MEMORY,
-    EFI_RESOURCE_ATTRIBUTE_PRESENT | EFI_RESOURCE_ATTRIBUTE_INITIALIZED |
-    EFI_RESOURCE_ATTRIBUTE_TESTED | EFI_RESOURCE_ATTRIBUTE_WRITE_BACK_CACHEABLE,
-    RamBase, RamSize
+    EFI_RESOURCE_MEMORY_RESERVED,
+    EFI_RESOURCE_ATTRIBUTE_PRESENT | EFI_RESOURCE_ATTRIBUTE_WRITE_BACK_CACHEABLE,
+    FdBase, FdSize
+    );
+  BuildResourceDescriptorHob (
+    EFI_RESOURCE_MEMORY_RESERVED,
+    EFI_RESOURCE_ATTRIBUTE_PRESENT | EFI_RESOURCE_ATTRIBUTE_UNCACHEABLE,
+    HG680KD_FB_BASE, HG680KD_FB_RESERVE
     );
   #define DEVICE_HOB(Base, Size)                                           \
     BuildResourceDescriptorHob (                                           \
@@ -124,7 +149,6 @@ Hg680kdSecMain (
   HG680KD_DEVICE_WINDOWS (DEVICE_HOB)
   #undef DEVICE_HOB
 
-  BuildMemoryAllocationHob (FdBase, FdSize, EfiReservedMemoryType);
   BuildStackHob (StackBase, StackSize);
   BuildCpuHob (ArmGetPhysicalAddressBits (), 16);
   BuildFvHob (FixedPcdGet64 (PcdFvBaseAddress), FixedPcdGet32 (PcdFvSize));

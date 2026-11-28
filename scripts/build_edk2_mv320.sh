@@ -20,7 +20,12 @@ fi
 : "${JOBS:=12}"
 export GCC5_AARCH64_PREFIX
 export SOURCE_DATE_EPOCH=1764547200
-export PACKAGES_PATH="$root/edk2"
+# Keep the board's Setup Browser colors separate from the pinned checkout.
+display=$(mktemp -d)
+trap 'rm -rf -- "$display"' EXIT
+cp -R -- "$edk2/MdeModulePkg/Library/CustomizedDisplayLib" "$display/Hg680kdDisplayLib"
+cp -- "$root/edk2/Hg680kdPkg/Include/SetupColors.h" "$display/Hg680kdDisplayLib/Colors.h"
+export PACKAGES_PATH="$root/edk2:$display"
 
 if [[ $(uname -s) == MSYS* ]]; then
     # Cross tools are Windows executables when using the Arm GNU package.

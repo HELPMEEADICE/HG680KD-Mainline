@@ -22,7 +22,9 @@
   ArmLib
   ArmMonitorLib
   BaseLib
+  BaseMemoryLib
   DxeServicesTableLib
+  IoLib
   MemoryAllocationLib
   PcdLib
   TimerLib
@@ -45,6 +47,7 @@
   gEfiDevicePathToTextProtocolGuid
   gEfiDevicePathUtilitiesProtocolGuid
   gEfiDevicePathFromTextProtocolGuid
+  gEfiGraphicsOutputProtocolGuid
   gEfiMetronomeArchProtocolGuid
   gEfiMonotonicCounterArchProtocolGuid
   gEfiRealTimeClockArchProtocolGuid

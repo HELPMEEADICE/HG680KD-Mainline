@@ -5,7 +5,9 @@
 #include <Library/ArmLib.h>
 #include <Library/ArmMonitorLib.h>
 #include <Library/BaseLib.h>
+#include <Library/BaseMemoryLib.h>
 #include <Library/DxeServicesTableLib.h>
+#include <Library/IoLib.h>
 #include <Library/MemoryAllocationLib.h>
 #include <Library/PcdLib.h>
 #include <Library/TimerLib.h>
@@ -13,17 +15,126 @@
 #include <Library/UefiLib.h>
 #include <Library/UefiRuntimeServicesTableLib.h>
 #include <Protocol/CpuIo2.h>
+#include <Protocol/GraphicsOutput.h>
 #include <Protocol/ShellDynamicCommand.h>
 #include <Protocol/Timer.h>
 #include <Protocol/WatchdogTimer.h>
 
+#include "../Include/PlatformMemory.h"
+#include "../Include/PlatformMmio.h"
 #include "../Include/PlatformWatchdog.h"
+#include "../GraphicsOutputDxe/Display.h"
 
 #define US_PER_SECOND  1000000U
 #define PERIOD_COUNT   20
 
 STATIC CONST CHAR16 mUsage[] =
-  L"dxecheck [watchdog|watchdog-irq-off|cold|warm|shutdown]\r\n";
+  L"dxecheck [gop|watchdog|watchdog-irq-off|cold|warm|shutdown]\r\n";
+
+STATIC
+EFI_STATUS
+CheckGop (
+  VOID
+  )
+{
+  STATIC EFI_GRAPHICS_OUTPUT_BLT_PIXEL  Pattern[2][3] = {
+    { { 0, 0, 0, 0 }, { 0, 0, 255, 0 }, { 0, 255, 0, 0 } },
+    { { 0, 0, 0, 0 }, { 255, 0, 0, 0 }, { 0, 255, 255, 0 } }
+  };
+  EFI_GRAPHICS_OUTPUT_BLT_PIXEL         Background = { 40, 20, 10, 0 };
+  EFI_GRAPHICS_OUTPUT_BLT_PIXEL         Saved[3][3];
+  EFI_GRAPHICS_OUTPUT_BLT_PIXEL         Readback[2][3];
+  EFI_GRAPHICS_OUTPUT_MODE_INFORMATION  *Info;
+  EFI_GRAPHICS_OUTPUT_PROTOCOL          *Gop;
+  EFI_HANDLE                            *Handles;
+  EFI_STATUS                            Status;
+  EFI_STATUS                            RestoreStatus;
+  UINTN                                 Count;
+  UINTN                                 Index;
+  UINTN                                 Size;
+  UINTN                                 Y;
+
+  Status = gBS->LocateHandleBuffer (ByProtocol, &gEfiGraphicsOutputProtocolGuid, NULL, &Count, &Handles);
+  if (EFI_ERROR (Status)) {
+    return Status;
+  }
+
+  Gop = NULL;
+  for (Index = 0; Index < Count; Index++) {
+    if ((Handles[Index] != gST->ConsoleOutHandle) &&
+        !EFI_ERROR (gBS->HandleProtocol (Handles[Index], &gEfiGraphicsOutputProtocolGuid, (VOID **)&Gop)) &&
+        (Gop->Mode->FrameBufferBase == HG680KD_FB_BASE)) {
+      break;
+    }
+  }
+
+  FreePool (Handles);
+  if (Index == Count) {
+    return EFI_NOT_FOUND;
+  }
+
+  Status = Gop->QueryMode (Gop, 0, &Size, &Info);
+  if (EFI_ERROR (Status)) {
+    return Status;
+  }
+
+  if ((Size != sizeof (*Info)) || (Gop->Mode->Mode != 0) || (Gop->Mode->MaxMode != 1) ||
+      (Gop->Mode->FrameBufferSize != DISPLAY_BYTES) ||
+      (Info->HorizontalResolution != DISPLAY_WIDTH) || (Info->VerticalResolution != DISPLAY_HEIGHT) ||
+      (Info->PixelsPerScanLine != DISPLAY_WIDTH) || (Info->PixelFormat != PixelBlueGreenRedReserved8BitPerColor)) {
+    FreePool (Info);
+    return EFI_DEVICE_ERROR;
+  }
+
+  FreePool (Info);
+  Print (L"GOP mode 0: 1920x1080 BGRX8888 pitch=%u FB=%08Lx bytes=%u\n",
+    DISPLAY_PITCH, Gop->Mode->FrameBufferBase, DISPLAY_BYTES);
+  Print (L"GOP HPLL=%08x PHY=%08x G0=%08x fetch=%08x VDP IRQ=%08x\n",
+    MmioRead32 (HG680KD_CRG_BASE + 0x150), MmioRead32 (HG680KD_HDMI_PHY_BASE + 0x98),
+    MmioRead32 (HG680KD_VDP_BASE + 0x8b38), MmioRead32 (HG680KD_VDP_BASE + 0x50),
+    MmioRead32 (HG680KD_VDP_BASE + 0x04));
+  Print (L"GOP TX video=%08x/%08x route=%08x packets=%08x/%08x encoder=%08x\n",
+    MmioRead32 (HG680KD_TX_VIDEO_BASE + 0x180), MmioRead32 (HG680KD_TX_VIDEO_BASE + 0x18c),
+    MmioRead32 (HG680KD_TX_VIDEO_BASE + 0x1a8), MmioRead32 (HG680KD_TX_PACKET_BASE + 0x1a4),
+    MmioRead32 (HG680KD_TX_PACKET_BASE + 0x1b4), MmioRead32 (HG680KD_TX_PACKET_BASE + 0x260));
+
+  Y = DISPLAY_HEIGHT - 3;
+  Status = Gop->Blt (Gop, &Saved[0][0], EfiBltVideoToBltBuffer, 0, Y, 0, 0, 3, 3, 0);
+  if (EFI_ERROR (Status)) {
+    return Status;
+  }
+
+  Status = Gop->Blt (Gop, &Background, EfiBltVideoFill, 0, 0, 0, Y, 3, 3, 0);
+  if (!EFI_ERROR (Status)) {
+    Status = Gop->Blt (Gop, &Readback[0][0], EfiBltVideoToBltBuffer, 2, Y + 2, 0, 0, 1, 1, 0);
+    if (!EFI_ERROR (Status) && (CompareMem (&Readback[0][0], &Background, 3) != 0)) {
+      Status = EFI_DEVICE_ERROR;
+    }
+  }
+
+  if (!EFI_ERROR (Status)) {
+    Status = Gop->Blt (Gop, &Pattern[0][0], EfiBltBufferToVideo, 1, 0, 0, Y, 2, 2, sizeof (Pattern[0]));
+  }
+
+  if (!EFI_ERROR (Status)) {
+    Status = Gop->Blt (Gop, NULL, EfiBltVideoToVideo, 0, Y, 1, Y + 1, 2, 2, 0);
+  }
+
+  if (!EFI_ERROR (Status)) {
+    ZeroMem (Readback, sizeof (Readback));
+    Status = Gop->Blt (Gop, &Readback[0][0], EfiBltVideoToBltBuffer, 1, Y + 1, 1, 0, 2, 2, sizeof (Readback[0]));
+    if (!EFI_ERROR (Status) && (CompareMem (Readback, Pattern, sizeof (Readback)) != 0)) {
+      Status = EFI_DEVICE_ERROR;
+    }
+  }
+
+  RestoreStatus = Gop->Blt (Gop, &Saved[0][0], EfiBltBufferToVideo, 0, 0, 0, Y, 3, 3, 0);
+  if (EFI_ERROR (Status)) {
+    return Status;
+  }
+
+  return RestoreStatus;
+}
 
 STATIC
 UINT64
@@ -218,6 +329,7 @@ CheckTime (
   EFI_TIME                 Before;
   EFI_TIME                 After;
   EFI_STATUS               Status;
+  EFI_STATUS               RtcStatus;
   UINT64                   Period;
   UINT64                   Start;
   UINT64                   Elapsed;
@@ -230,23 +342,24 @@ CheckTime (
   }
 
   Print (L"Generic Timer 24000000 Hz, DXE tick=%Lu x 100 ns\n", Period);
+  // Keep both timestamp samples outside the cost of rendering console output.
+  Print (L"Stall start 1000000 us\n");
   Status = gRT->GetTime (&Before, NULL);
   if (EFI_ERROR (Status)) {
     return Status;
   }
 
-  Print (L"Stall start 1000000 us\n");
   Start = GetPerformanceCounter ();
   Status = gBS->Stall (US_PER_SECOND);
   Elapsed = ElapsedUs (Start);
+  RtcStatus = gRT->GetTime (&After, NULL);
   Print (L"Stall end measured=%Lu us\n", Elapsed);
   if (EFI_ERROR (Status) || (Elapsed < US_PER_SECOND) || (Elapsed > US_PER_SECOND + 2000)) {
     return EFI_DEVICE_ERROR;
   }
 
-  Status = gRT->GetTime (&After, NULL);
-  if (EFI_ERROR (Status)) {
-    return Status;
+  if (EFI_ERROR (RtcStatus)) {
+    return RtcStatus;
   }
 
   RtcElapsedNs = ((INT64)(After.Second + 60 - Before.Second) % 60) * 1000000000 +
@@ -381,7 +494,9 @@ RunDxeCheck (
 
   if (Parameters->Argc == 2) {
     Action = Parameters->Argv[1];
-    if ((StrCmp (Action, L"watchdog") == 0) || (StrCmp (Action, L"watchdog-irq-off") == 0)) {
+    if (StrCmp (Action, L"gop") == 0) {
+      Status = CheckGop ();
+    } else if ((StrCmp (Action, L"watchdog") == 0) || (StrCmp (Action, L"watchdog-irq-off") == 0)) {
       Status = ExpireWatchdog (StrCmp (Action, L"watchdog-irq-off") == 0);
     } else {
       if (StrCmp (Action, L"cold") == 0) {

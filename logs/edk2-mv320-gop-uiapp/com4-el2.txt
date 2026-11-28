@@ -1,0 +1,82 @@
+COM4 115200 8N1, 2026-11-29. Serial excerpts, ANSI escapes removed.
+
+[host] hg680kd-edk2-shell.uImage SHA256 358191c4f40e7d8f51370beafde56631edace78c79ddd8e748cfd8afc2f8ee3a
+[host] hg680kd-bl31-el2-ram.bin SHA256 5dd85cb1c7420d145d029546de9ba1fbca5fa40060eb2e8de7633feb58fe940e
+fastboot#setenv ipaddr 192.168.6.249
+fastboot#setenv serverip 192.168.6.172
+fastboot#setenv tftpdstp 1069
+fastboot#setenv autostart no
+fastboot#mmc read 0 8020000 10000 1000
+fastboot#crc32 8020000 40000
+CRC32 for 08020000 ... 0805ffff ==> fa236592
+fastboot#tftpboot 1ffffc0 hg680kd-edk2-shell.uImage
+Bytes transferred = 4194368 (400040 hex)
+fastboot#crc32 1ffffc0 400040
+CRC32 for 01ffffc0 ... 023fffff ==> e1670103
+fastboot#
+[host] CRC32 matches local image: e1670103
+tftpboot 8020000 hg680kd-bl31-el2-ram.bin
+Bytes transferred = 262144 (40000 hex)
+fastboot#crc32 8020000 40000
+CRC32 for 08020000 ... 0805ffff ==> 33869343
+fastboot#
+[host] CRC32 matches local image: 33869343
+bootm 1ffffc0
+HG680KD EDK II SEC: EL2 SP_in=0000000000000000 DAIF=03C0 SCTLR=0000000030C50830 CNTFRQ=24000000
+HG680KD GOP 1920x1080 RGB8 SDR: pixel=148500 kHz TMDS=148500 kHz G0=07000000
+[host] COM4 Down
+[host] COM4 Down
+[host] COM4 Enter Boot Manager
+[host] COM4 Esc to FrontPage
+[host] COM4 Enter Boot Manager
+[host] COM4 Enter UEFI Shell
+UEFI Interactive Shell v2.2
+UEFI v2.70 (EDK II HG680KD, 0x00010000)
+Handle dump by protocol 'GraphicsOutput'
+26: ConsoleOut SimpleTextOut GraphicsOutput(GraphicsOutput) DevicePath(..601D-4C0A-AB20-3961571A06F2))
+39: GraphicsOutput(GraphicsOutput) SimpleTextOut
+GOP mode 0: 1920x1080 BGRX8888 pitch=7680 FB=07000000 bytes=8294400
+GOP TX video=00000008/00000000 route=00000011 packets=00000003/00000003 encoder=00000000
+DXECHECK Success
+26: ConsoleOut SimpleTextOut GraphicsOutput(GraphicsOutput) DevicePath(..601D-4C0A-AB20-3961571A06F2))
+39: GraphicsOutput(GraphicsOutput) SimpleTextOut
+protocol Security handles=1
+protocol Security2 handles=1
+protocol CPU handles=1
+protocol Metronome handles=1
+protocol Timer handles=1
+protocol BDS handles=1
+protocol WatchdogTimer handles=1
+protocol Runtime handles=1
+protocol Variable handles=1
+protocol VariableWrite handles=1
+protocol Capsule handles=1
+protocol MonotonicCounter handles=1
+protocol Reset handles=1
+protocol RealTimeClock handles=1
+protocol CpuIo2 handles=1
+protocol DevicePathUtilities handles=1
+protocol DevicePathToText handles=1
+protocol DevicePathFromText handles=1
+protocol SerialIo handles=1
+protocol HardwareInterrupt handles=1
+CpuIo2 RAM round-trip, UART FR=197, GCD watchdog MMIO, unsupported accesses rejected
+RAM FD CRC32=EF9D0903
+Generic Timer 24000000 Hz, DXE tick=10000 x 100 ns
+Stall start 1000000 us
+Stall end measured=1000002 us
+RTC 2025-12-01 00:00:34 -> 00:00:35 delta=1000093000 ns
+SetTimer one-shot 120000 us measured=119753 us
+SetTimer periodic 20 x 25000 us total=499696 us min=24696 us max=25000 us
+SP805 counter delta=2400033 ticks/100 ms reloaded=23999968
+Watchdog arm/feed/cancel passed, survived 2200000 us after cancel
+DXECHECK Success
+[host] COM4 Stall marker interval 1.031 s.
+Bootrom start
+Autobooting in 3 seconds, Press Ctrl+C to stop autoboot
+fastboot#<INTERRUPT>
+fastboot#<INTERRUPT>
+fastboot#<INTERRUPT>
+fastboot#<INTERRUPT>
+fastboot#
+[host] reset -c returned to U-Boot.

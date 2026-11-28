@@ -1,0 +1,38 @@
+
+fastboot#bdinfo
+boot_params = 0x00000100
+DRAM bank   = 0x00000000
+-> start    = 0x00000000
+-> size     = 0x80000000
+flashstart  = 0x00000000
+flashsize   = 0x00000000
+flashoffset = 0x00000000
+baudrate    = 115200 bps
+relocaddr   = 0x00b0c000
+reloc off   = 0xfff0c000
+Build       = 32-bit
+current eth = gmac0
+IP addr     = 192.168.1.10
+fdt_blob    = 0x00000000
+new_fdt     = 0x00000000
+fdt_size    = 0x00000000
+arch_number = 0x00001f40
+TLB addr    = 0x00bf0000
+irq_sp      = 0x004fbed0
+sp start    = 0x004fbec0
+Early malloc usage: 0 / 400
+fastboot#getinfo ddrfree
+DDR free region baseaddr:0x1000000 size:0x7F000000
+fastboot#help lmb
+Unknown command 'lmb' - try 'help' without arguments for list of all known commands
+
+fastboot#help fdt
+Unknown command 'fdt' - try 'help' without arguments for list of all known commands
+
+fastboot#md.l f8cc5018 1
+f8cc5018: e00000ff                             ....
+fastboot#md.l f8cc8b38 1
+f8cc8b38: 7f6c1000                             ..l.
+fastboot#md.l f8cc2018 1
+f8cc2018: 600000ff                             ...`
+fastboot#

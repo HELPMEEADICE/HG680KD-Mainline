@@ -17,9 +17,16 @@
 
 [LibraryClasses]
   DebugLib
+  DevicePathLib
+  DxeServicesLib
+  MemoryAllocationLib
   PcdLib
   UefiBootManagerLib
+  UefiBootServicesTableLib
   UefiRuntimeServicesTableLib
+
+[Protocols]
+  gEfiGraphicsOutputProtocolGuid ## CONSUMES
 
 [FixedPcd]
   gEfiMdePkgTokenSpaceGuid.PcdUartDefaultBaudRate

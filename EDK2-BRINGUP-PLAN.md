@@ -2,6 +2,8 @@
 
 目标是在 COM4 上从原厂 U-Boot 纯 RAM 启动 AArch64 EDK II 和内置 UEFI Shell，并用实机日志核对 BL33 交接、内存映射和复位。
 
+带 2 GiB DDR 资源表、HDMI GOP 和 FrontPage 的当前镜像见[第 3 阶段](#第-3-阶段的全量-ddr-gop-与-frontpage)。
+
 ## 第 1 阶段的 BL33 交接
 
 | 路径 | 非安全世界入口 | 依据 |
@@ -197,3 +199,98 @@ COM4 115200 8N1 独占验收。EL1h 和 EL2h 分别启动 7 次，每次 TFTP �
 完整构建及验收记录在 `artifacts/edk2-mv320-dxe-base/`。最终 14 次回程无同步异常、SError、断言或卡死。操作限于 U-Boot 临时环境、原厂 ATF 只读回取、TFTP 和 RAM 内的 Shell。未写入 U 盘的 `/boot/boot.img` 或根分区，未刷写 eMMC，未下发 OTP 操作，未执行 `saveenv`。BootROM 的正常 OTP 校准输出仍可见。
 
 [EL1h 串口摘录](logs/edk2-mv320-dxe-base/com4-el1.txt) · [EL2h 串口摘录](logs/edk2-mv320-dxe-base/com4-el2.txt) · [EL1h memmap](logs/edk2-mv320-dxe-base/com4-el1.memmap.csv) · [EL2h memmap](logs/edk2-mv320-dxe-base/com4-el2.memmap.csv) · [SHA256 清单](logs/edk2-mv320-dxe-base/SHA256SUMS)
+
+## 第 3 阶段的全量 DDR、GOP 与 FrontPage
+
+使用第 2 阶段通过 14 轮双路径验收的 `09eb8460…` 镜像所对应的平台源代码。当前 `bdinfo` 报告单个 `[0x00000000,0x80000000)` DDR bank，`getinfo ddrfree` 从 `0x01000000` 开始。原厂 `lmb` 和 `fdt` 命令不可用，分配边界按原厂 DTB、原厂启动期间打印的 DDR 分配块、现有 2 GiB DT 和 ARM64 RAM 测试记录交叉核对。引导前回读 G0 活动地址为 `0x7f6c1000`，V0 未启用。原厂 DTB 的 memreserve `[0x053e0000,0x05be0000)` 包含各固件日志，另有 `[0x063dc000,0x063e0000)` kdump。Linux 的 `[0x67000000,0x7f000000)` 来自 `cma=384M` 的动态分配，UEFI 可使用这段 DDR。 [U-Boot 实读](logs/edk2-mv320-gop-uiapp/uboot-preflight.txt) · [原厂 DTB 摘要](logs/04-factory-dtb-summary.txt) · [ARM64 2 GiB RAM 测试](logs/218-mainline-arm64-all-2g-full.txt)
+
+| DDR 半开区间 | HOB 与用途 |
+| --- | --- |
+| `[0x00000000,0x01000000)` | Reserved，BL31 交接参数及 U-Boot 运行区域。 |
+| `[0x01000000,0x02000000)` | System Memory，TFTP legacy uImage 头已由 U-Boot 消费。 |
+| `[0x02000000,0x02400000)` | Reserved，4 MiB XIP FD，另发布 FV HOB。 |
+| `[0x02400000,0x053e0000)` | System Memory，包含原有 HOB、PrePi 页分配和 SEC 初始栈。 |
+| `[0x053e0000,0x05be0000)` | Reserved，固件日志。 |
+| `[0x05be0000,0x063dc000)` | System Memory。 |
+| `[0x063dc000,0x063e0000)` | Reserved，崩溃日志。 |
+| `[0x063e0000,0x07000000)` | System Memory。 |
+| `[0x07000000,0x07800000)` | Reserved，独立 GOP 帧缓冲。可见字节为 `[0x07000000,0x077e9000)`。 |
+| `[0x07800000,0x08000000)` | System Memory。 |
+| `[0x08000000,0x08400000)` | Reserved，ATF，BL31 入口 `0x08020000`。 |
+| `[0x08400000,0x17ff8000)` | System Memory。 |
+| `[0x17ff8000,0x18000000)` | Reserved，原厂低端保留区。 |
+| `[0x18000000,0x7f67f000)` | System Memory，包含 Linux 动态 CMA 的原地址。 |
+| `[0x7f67f000,0x80000000)` | Reserved，原厂高端保留区，含 `[0x7f6c1000,0x7feaa000)` 旧帧缓冲。 |
+
+2,147,483,648 字节 DDR 中，2,095,525,888 字节（1,998.449 MiB）以 `EFI_RESOURCE_SYSTEM_MEMORY` 发布，51,957,760 字节（49.551 MiB）由 GCD 作为 `EfiReservedMemoryType` 发布。系统内存以 WB 恒等映射，GOP 保留区映射成 Normal Non-cacheable，FD 继续以 WB 恒等映射供 XIP 使用。其余保留区不进入非安全世界页表。显示 Device MMIO 新增 CRG `[0xf8a22000,0xf8a23000)`、VDP `[0xf8cc0000,0xf8cd0000)`、TX `[0xf8ce0000,0xf8ce2000)` 和 PHY `[0xf8d30000,0xf8d31000)`。这些范围作为 GCD MMIO 资源发布。SEC 的 PHIT 早期分配仍在 `[0x02400000,0x05000000)`，DXE 接手后接纳其它 DDR 段。 [DDR 范围](edk2/Hg680kdPkg/Include/PlatformMemory.h) · [SEC HOB 与页表](edk2/Hg680kdPkg/Sec/Sec.c)
+
+### GOP 与控制台
+
+1. AVMUTE 并关闭音频包、AVI、DRM 包和 PHY 通道，在消隐区停止 DHD0 并等更新锁存。隔离 PHY，回读 `0xf8d30098[20]` 掉锁。关闭 TX 像素门控，将 HPLL 置掉电并检查 `0xf8a22150[3]` 清零。
+2. HPLL `CRG+0x28/+0x2c` 写入 `0x11800000/0x00001031`，等 HPLL 锁定，重开 VDP/TX 像素路径并释放 PHY 复位。PHY 应用已实测的 MV320 EC 148.5 MHz 驱动行，`+0x50/+0x54` 使用 1/10 TMDS 图样，`+0x68=0x0075d75d`，等待 `PHY+0x98[20]`。
+3. DHD0 写入 1920×1080 活动区、2200×1125 总计，水平肩与同步为 `88/44/148`，垂直为 `4/5/36`。GP0 采用 1:1，HD0 mixer 只接 GP0，关闭旧 V0/VP0。G0 设置 FDR 格式 `0x68`、不使用像素 alpha、物理地址 `0x07000000` 和 7,680 字节步长，分别提交 G0、GP0、DHD0 更新。校验 G0 活动地址 `VDP+0x8b38`。
+4. TX Video `+0x134/+0x180/+0x18c/+0x1a8` 配置 `0x440/0x08/0/0x11`，RGB 8 bpc、CSC 旁路。TX Packet `+0x18/+0x1c/+0x20` 为 `0x000d0282/0x04a002b9/0x00000010`，发布 VIC 16、RGB limited、16:9 和 underscan。启用 24 bit GCP 和 EOTF 0 SDR InfoFrame，关闭 TX 加扰。打开 PHY 输出并等 TX 测频完成，核对稳定状态、活动区、总计、像素和 TMDS 时钟，再解除 AVMUTE。PLL、时序和地址锁存均有超时，失败时 BDS 仍可通过 COM4 操作。 [GOP 寄存器序列](edk2/Hg680kdPkg/GraphicsOutputDxe/Display.c) · [已验收的 HDMI/DRM 基线](HDMI-DRM-ACCEPTANCE.md)
+
+GOP 模式 0 为 `PixelBlueGreenRedReserved8BitPerColor`，`PixelsPerScanLine=1920`，`FrameBufferSize=8294400`。`SetMode(0)` 清屏，写入型 Blt 清理目标行的 D-Cache。帧缓冲使用 Normal Non-cacheable，以便通过 `FrameBufferBase` 直接写像素的调用者也可以被 VDP 看见。`dxecheck gop` 通过实际 GOP 句柄对四种 Blt 和带偏移的 Delta 做回读，包含贴近屏幕底边的向下重叠复制。
+
+`UiApp` 是 BDS 默认界面。`GraphicsConsoleDxe` 和 COM4 `TerminalDxe` 使用共同支持的 100 列 × 31 行，`ConSplitterDxe` 镜像输出，COM4 保留 VT100 输入。方向键选择 `Boot Manager` 后按 Enter，进入子菜单再按 Enter 启动内置 `UEFI Shell`，Esc 可从子菜单返回。FrontPage 的 `Continue` 也可进入 Shell。Shell 中 `reset -c` 返回 `fastboot#`。
+
+### 第 3 阶段复现
+
+在 Windows 项目根目录运行以下命令。远端使用第 2 阶段的 EDK II 检出、四个子模块和交叉工具链。`build_edk2_mv320.sh` 在临时目录合入板级 Setup Browser 配色，原 EDK II 检出无需手工修改。
+
+```powershell
+$cred = "$env:TEMP\hg680kd-ssh-edk2-mv320.dpapi"
+$bundle = "$env:TEMP\hg680kd-gop-uiapp-inputs.tar"
+$remote = '/home/hedc/hg680kd-mainline'
+$output = 'artifacts/edk2-mv320-gop-uiapp'
+tar.exe -cf $bundle edk2/Hg680kdPkg scripts/build_edk2_mv320.sh scripts/pack_edk2_mv320.py scripts/pack_arm64.py
+.\scripts\remote.ps1 -PasswordFile $cred put $bundle "$remote/inputs/hg680kd-gop-uiapp-inputs.tar"
+.\scripts\remote.ps1 -PasswordFile $cred run '
+set -e
+cd /home/hedc/hg680kd-mainline
+mkdir -p source/edk2-mv320-gop-uiapp
+tar -xf inputs/hg680kd-gop-uiapp-inputs.tar -C source/edk2-mv320-gop-uiapp
+export GCC5_AARCH64_PREFIX="$PWD/source/gcc-14.2.0-nolibc/aarch64-linux/bin/aarch64-linux-"
+export EXTRA_OPTFLAGS="-Wno-error=unused-but-set-variable -Wno-error=discarded-qualifiers"
+bash source/edk2-mv320-gop-uiapp/scripts/build_edk2_mv320.sh /home/hedc/hg680kd-edk2/edk2 out/edk2-mv320-gop-uiapp
+'
+New-Item -ItemType Directory -Force $output | Out-Null
+foreach ($file in 'hg680kd-edk2-shell.uImage','HG680KD.fd','SHA256SUMS','build.log','build-environment.txt','BOOT.Fv.map') {
+    .\scripts\remote.ps1 -PasswordFile $cred get "$remote/out/edk2-mv320-gop-uiapp/$file" "$output/$file"
+}
+Get-FileHash "$output/hg680kd-edk2-shell.uImage", "$output/HG680KD.fd"
+Get-Content "$output/SHA256SUMS"
+```
+
+保留 `fastboot#`，连接 MS2131 的 HID 和 UVC 接口，并释放 COM4 与 `USB2 Video` 采集设备。脚本依赖 `pyserial`、Pillow 和 Windows FFmpeg/DirectShow。每个日志文件名需为新文件。EL2 路径复用第 2 阶段的 256 KiB BL31 RAM 覆盖层，脚本先校验它的 SHA256。两次测试均在同一 COM4 独占连接中发起 TFTP、核对 RAM CRC32、操控 FrontPage、采集画面、执行 Shell 验证，并拦截复位后的自动引导。
+
+```powershell
+$image = "$output/hg680kd-edk2-shell.uImage"
+python scripts/verify_edk2_gop.py $image "$output/com4-el1.log"
+python scripts/verify_edk2_gop.py $image "$output/com4-el2.log" --overlay "$env:TEMP\hg680kd-bl31-el2-ram.bin"
+```
+
+### 第 3 阶段实机结果 · 2026-11-29
+
+ArchLinux-E5-Server 使用固定 EDK II 版本 `fbe0805b2091393406952e84724188f8c1941837` 完成 AArch64 DEBUG 构建。BaseTools 303 项测试通过，链接器报告一次 LTO 串行编译提示。EL1h 和 EL2h 经同一镜像分别完整验收一次。 [构建环境](logs/edk2-mv320-gop-uiapp/build-environment.txt) · [构建摘要](logs/edk2-mv320-gop-uiapp/build-summary.txt)
+
+| 核验项 | EL1h | EL2h |
+| --- | --- | --- |
+| BL31 与 SEC | 原厂前缀 CRC32 `fa236592`，SEC 确认 EL1 | 纯 RAM 覆盖层 CRC32 `33869343`，SEC 确认 EL2 |
+| HDMI TX 与 MS2131 | 148.500 MHz 像素与 TMDS 时钟，RX 1920×1080 / 2200×1125，VIC 16，RGB，GCP CD=4，SDR EOTF=0 | 同 EL1h |
+| 显示锁定与扫描 | HPLL `0x0000007f`，PHY `0x00102003`，G0 `0x07000000`，fetch/VDP underflow 为 0 | PHY `0x00102007`，其余相同 |
+| 图形与串口交互 | 方向键移动高亮，Enter 进 Boot Manager，Esc 回 FrontPage，再经 Boot Manager 进入 Shell | 同 EL1h |
+| `memmap -sfo` | 61 条描述符完整覆盖 2 GiB DDR，8 个 Reserved 区间，互不重叠；Shell 启动后 `Available` 为 2,077,851,648 字节 | CSV 逐字节一致 |
+| `dh -p GraphicsOutput` 和 `dxecheck gop` | 2 个 GOP 句柄，硬件模式 0 和四种 Blt 回读通过 | 同 EL1h |
+| `dxecheck` | 20 项平台协议检查通过，包括 13 项必需 DXE 架构协议；24 MHz Generic Timer、RTC 递增、SP805 装载/喂狗/取消通过 | 同 EL1h |
+| `reset -c` | 经 BootROM 返回 `fastboot#` | 经 BootROM 返回 `fastboot#`，最终停在提示符 |
+
+60.000 Hz 由 TX 实测 148.500 MHz 除以 RX 的 2200×1125 总计得到。GOP 镜像不发音频，MS2131 的 ACR N/CTS 为 0。DirectShow 以 1920×1080 MJPEG、30 fps 取样，每条路径在首页、移动高亮后和 Boot Manager 各核验 15 帧。90 帧稳态样本均显示蓝底白字，未见黑屏、偏色、花屏或撕裂。两条路径的三张对应截图逐字节一致。 [FrontPage](logs/edk2-mv320-gop-uiapp/com4-el1.frontpage.png) · [移动高亮](logs/edk2-mv320-gop-uiapp/com4-el1.highlight.png) · [Boot Manager](logs/edk2-mv320-gop-uiapp/com4-el1.boot-manager.png) · [EL1h 接收与采集数据](logs/edk2-mv320-gop-uiapp/com4-el1.json) · [EL2h 接收与采集数据](logs/edk2-mv320-gop-uiapp/com4-el2.json)
+
+| 交付文件 | SHA256 | CRC32 |
+| --- | --- | --- |
+| `hg680kd-edk2-shell.uImage`（4,194,368 字节） | `358191c4f40e7d8f51370beafde56631edace78c79ddd8e748cfd8afc2f8ee3a` | `e1670103`，两次均由 U-Boot 从 `0x01ffffc0` 回读 |
+| `HG680KD.fd`（4,194,304 字节） | `d73fa102016bb17d8863add6babb0c0c7abe360341cc4d7bfc72c9fdfb3833d5` | `ef9d0903`，两次均由 Shell 从 `0x02000000` 回读 |
+
+最终两轮未出现同步异常、SError、断言或卡死。板端操作限于易失 `setenv`、原厂 ATF 只读加载、TFTP、RAM CRC32 和 RAM 内引导及交互。U 盘 `/boot/boot.img` 与根分区及 eMMC 均零写入，未下发 OTP 操作，未执行 `saveenv`。 [EL1h COM4 摘录](logs/edk2-mv320-gop-uiapp/com4-el1.txt) · [EL2h COM4 摘录](logs/edk2-mv320-gop-uiapp/com4-el2.txt) · [EL1h memmap](logs/edk2-mv320-gop-uiapp/com4-el1.memmap.csv) · [EL2h memmap](logs/edk2-mv320-gop-uiapp/com4-el2.memmap.csv) · [SHA256 清单](logs/edk2-mv320-gop-uiapp/SHA256SUMS)

@@ -28,7 +28,7 @@ MMIO = ((0xF1000000, 0xF1010000), (0xF1040000, 0xF10C0000),
         (0xF8A2C000, 0xF8A2D000), (0xF8B00000, 0xF8B01000))
 
 
-def verify_memmap(output, destination):
+def parse_memmap(output):
     clean = ANSI.sub(b"", output).decode("ascii", errors="replace").replace("\r", "")
     records = re.findall(r'MemoryMap,(?:"[\w ()]+",)(?:"[0-9A-Fa-f]+",){3}"[0-9A-Fa-f]+"',
                          clean.replace("\n", ""))
@@ -42,6 +42,11 @@ def verify_memmap(output, destination):
     if not rows or not any(kind == "Available" for _, _, kind in rows):
         raise ValueError("memmap returned no conventional memory")
     rows.sort()
+    return records, rows
+
+
+def verify_memmap(output, destination):
+    records, rows = parse_memmap(output)
     last = 0
     ram_end = FD_BASE
     for start, end, kind in rows:
@@ -82,7 +87,7 @@ def shell_command(console, command):
     return result
 
 
-def boot_shell(console, listener, transfers, peer, bind, level):
+def boot_to(console, listener, transfers, peer, bind, level, ready):
     for command in (f"setenv ipaddr {peer}", f"setenv serverip {bind}",
                     "setenv tftpdstp 1069", "setenv autostart no"):
         console.command(command)
@@ -101,9 +106,14 @@ def boot_shell(console, listener, transfers, peer, bind, level):
             console.verify(data, address)
 
     console.port.write(f"bootm {LOAD_ADDRESS:x}\r".encode())
-    boot = console.expect(SHELL, timeout=45)
+    boot = console.expect(ready, timeout=45)
     if FAILURE.search(boot) or f"HG680KD EDK II SEC: EL{level} ".encode() not in boot:
         raise RuntimeError("firmware reported a fault or an unexpected EL")
+    return boot
+
+
+def boot_shell(console, listener, transfers, peer, bind, level):
+    return boot_to(console, listener, transfers, peer, bind, level, SHELL)
 
 
 def check_dxe(console, fd):
