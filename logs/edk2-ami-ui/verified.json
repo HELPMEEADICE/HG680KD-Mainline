@@ -1,0 +1,35 @@
+{
+  "monitor": {
+    "rtc_samples": [
+      "00:01:04",
+      "00:01:08"
+    ],
+    "temperature_c": [
+      55.1,
+      55.3
+    ],
+    "adc_mean": [
+      598,
+      599
+    ],
+    "initial_tsensor": [
+      "0x02570257",
+      "0x02570257",
+      "0x02570257",
+      "0x02570257"
+    ],
+    "apll": [
+      "0x122AAAAA",
+      "0x08001068"
+    ]
+  },
+  "ddr": {
+    "descriptors": 67,
+    "ddr_bytes": 2147483648,
+    "reserved_bytes": 51957760,
+    "system_memory_bytes": 2095525888,
+    "available_bytes": 2070777856
+  },
+  "discarded_date_edit": true,
+  "set_time_and_reset": true
+}

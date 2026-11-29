@@ -1,0 +1,208 @@
+// SPDX-License-Identifier: BSD-2-Clause-Patent
+
+#include "../Include/Hg680kdSetup.h"
+
+#define TAB_LINK(Form, Title) goto Form, prompt = STRING_TOKEN(Title), help = STRING_TOKEN(STR_EMPTY);
+#define TAB_LINKS \
+  TAB_LINK(SETUP_FORM_MAIN, STR_MAIN_TAB) \
+  TAB_LINK(SETUP_FORM_ADVANCED, STR_ADVANCED_TAB) \
+  TAB_LINK(SETUP_FORM_CHIPSET, STR_CHIPSET_TAB) \
+  TAB_LINK(SETUP_FORM_MONITOR, STR_MONITOR_TAB) \
+  TAB_LINK(SETUP_FORM_BOOT, STR_BOOT_TAB) \
+  TAB_LINK(SETUP_FORM_EXIT, STR_EXIT_TAB)
+
+formset
+  guid = HG680KD_SETUP_FORMSET_GUID,
+  title = STRING_TOKEN(STR_SETUP_TITLE),
+  help = STRING_TOKEN(STR_EMPTY),
+  classguid = HG680KD_SETUP_FORMSET_GUID,
+
+  form formid = SETUP_FORM_MAIN,
+    title = STRING_TOKEN(STR_MAIN_TAB);
+
+    text help = STRING_TOKEN(STR_FIRMWARE_HELP),
+      text = STRING_TOKEN(STR_FIRMWARE),
+      text = STRING_TOKEN(STR_FIRMWARE_VALUE);
+
+    text help = STRING_TOKEN(STR_CPU_HELP),
+      text = STRING_TOKEN(STR_CPU),
+      text = STRING_TOKEN(STR_CPU_VALUE);
+
+    text help = STRING_TOKEN(STR_EL_HELP),
+      text = STRING_TOKEN(STR_EL),
+      text = STRING_TOKEN(STR_EL_VALUE);
+
+    text help = STRING_TOKEN(STR_MEMORY_HELP),
+      text = STRING_TOKEN(STR_MEMORY),
+      text = STRING_TOKEN(STR_MEMORY_VALUE);
+
+    text help = STRING_TOKEN(STR_TEMP_HELP),
+      text = STRING_TOKEN(STR_TEMP),
+      text = STRING_TOKEN(STR_TEMP_VALUE);
+
+    text help = STRING_TOKEN(STR_RATE_HELP),
+      text = STRING_TOKEN(STR_RATE),
+      text = STRING_TOKEN(STR_RATE_VALUE);
+
+    text help = STRING_TOKEN(STR_DATE_HELP),
+      text = STRING_TOKEN(STR_DATE),
+      text = STRING_TOKEN(STR_DATE_VALUE);
+
+    text help = STRING_TOKEN(STR_TIME_HELP),
+      text = STRING_TOKEN(STR_TIME),
+      text = STRING_TOKEN(STR_TIME_VALUE);
+
+    TAB_LINKS
+  endform;
+
+  form formid = SETUP_FORM_ADVANCED,
+    title = STRING_TOKEN(STR_ADVANCED_TAB);
+
+    text help = STRING_TOKEN(STR_SERIAL_HELP),
+      text = STRING_TOKEN(STR_SERIAL),
+      text = STRING_TOKEN(STR_SERIAL_VALUE);
+
+    action questionid = SETUP_SERIAL_DEFAULT,
+      prompt = STRING_TOKEN(STR_SERIAL_DEFAULT),
+      help = STRING_TOKEN(STR_SERIAL_DEFAULT_HELP),
+      config = STRING_TOKEN(STR_EMPTY),
+    endaction;
+
+    text help = STRING_TOKEN(STR_ACPI_HELP),
+      text = STRING_TOKEN(STR_ACPI),
+      text = STRING_TOKEN(STR_ACPI_VALUE);
+
+    text help = STRING_TOKEN(STR_WATCHDOG_HELP),
+      text = STRING_TOKEN(STR_WATCHDOG),
+      text = STRING_TOKEN(STR_WATCHDOG_VALUE);
+
+    text help = STRING_TOKEN(STR_TICK_HELP),
+      text = STRING_TOKEN(STR_TICK),
+      text = STRING_TOKEN(STR_TICK_VALUE);
+
+    TAB_LINKS
+  endform;
+
+  form formid = SETUP_FORM_CHIPSET,
+    title = STRING_TOKEN(STR_CHIPSET_TAB);
+
+    text help = STRING_TOKEN(STR_OTG_HELP),
+      text = STRING_TOKEN(STR_OTG),
+      text = STRING_TOKEN(STR_OTG_VALUE);
+
+    text help = STRING_TOKEN(STR_USB_HELP),
+      text = STRING_TOKEN(STR_USB),
+      text = STRING_TOKEN(STR_USB_VALUE);
+
+    text help = STRING_TOKEN(STR_GOP_HELP),
+      text = STRING_TOKEN(STR_GOP),
+      text = STRING_TOKEN(STR_GOP_VALUE);
+
+    text help = STRING_TOKEN(STR_FB_HELP),
+      text = STRING_TOKEN(STR_FB),
+      text = STRING_TOKEN(STR_FB_VALUE);
+
+    TAB_LINKS
+  endform;
+
+  form formid = SETUP_FORM_MONITOR,
+    title = STRING_TOKEN(STR_MONITOR_TAB);
+
+    text help = STRING_TOKEN(STR_TEMP_HELP),
+      text = STRING_TOKEN(STR_TEMP),
+      text = STRING_TOKEN(STR_TEMP_VALUE);
+
+    text help = STRING_TOKEN(STR_ADC_HELP),
+      text = STRING_TOKEN(STR_ADC),
+      text = STRING_TOKEN(STR_ADC_VALUE);
+
+    text help = STRING_TOKEN(STR_RAW01_HELP),
+      text = STRING_TOKEN(STR_RAW01),
+      text = STRING_TOKEN(STR_RAW01_VALUE);
+
+    text help = STRING_TOKEN(STR_RAW23_HELP),
+      text = STRING_TOKEN(STR_RAW23),
+      text = STRING_TOKEN(STR_RAW23_VALUE);
+
+    text help = STRING_TOKEN(STR_RATE_HELP),
+      text = STRING_TOKEN(STR_RATE),
+      text = STRING_TOKEN(STR_RATE_VALUE);
+
+    text help = STRING_TOKEN(STR_APLL_HELP),
+      text = STRING_TOKEN(STR_APLL),
+      text = STRING_TOKEN(STR_APLL_VALUE);
+
+    text help = STRING_TOKEN(STR_MUX_HELP),
+      text = STRING_TOKEN(STR_MUX),
+      text = STRING_TOKEN(STR_MUX_VALUE);
+
+    text help = STRING_TOKEN(STR_REF_HELP),
+      text = STRING_TOKEN(STR_REF),
+      text = STRING_TOKEN(STR_REF_VALUE);
+
+    text help = STRING_TOKEN(STR_COUNTER_HELP),
+      text = STRING_TOKEN(STR_COUNTER),
+      text = STRING_TOKEN(STR_COUNTER_VALUE);
+
+    text help = STRING_TOKEN(STR_TIME_HELP),
+      text = STRING_TOKEN(STR_TIME),
+      text = STRING_TOKEN(STR_TIME_VALUE);
+
+    TAB_LINKS
+  endform;
+
+  form formid = SETUP_FORM_BOOT,
+    title = STRING_TOKEN(STR_BOOT_TAB);
+
+    action questionid = SETUP_BOOT_LINUX,
+      prompt = STRING_TOKEN(STR_BOOT_LINUX),
+      help = STRING_TOKEN(STR_BOOT_LINUX_HELP),
+      config = STRING_TOKEN(STR_EMPTY),
+    endaction;
+
+    action questionid = SETUP_BOOT_WINPE,
+      prompt = STRING_TOKEN(STR_BOOT_WINPE),
+      help = STRING_TOKEN(STR_BOOT_WINPE_HELP),
+      config = STRING_TOKEN(STR_EMPTY),
+    endaction;
+
+    action questionid = SETUP_BOOT_SHELL,
+      prompt = STRING_TOKEN(STR_BOOT_SHELL),
+      help = STRING_TOKEN(STR_BOOT_SHELL_HELP),
+      config = STRING_TOKEN(STR_EMPTY),
+    endaction;
+
+    action questionid = SETUP_BOOT_MANAGER,
+      prompt = STRING_TOKEN(STR_BOOT_MANAGER),
+      help = STRING_TOKEN(STR_BOOT_MANAGER_HELP),
+      config = STRING_TOKEN(STR_EMPTY),
+    endaction;
+
+    TAB_LINKS
+  endform;
+
+  form formid = SETUP_FORM_EXIT,
+    title = STRING_TOKEN(STR_EXIT_TAB);
+
+    action questionid = SETUP_SAVE_RESET,
+      prompt = STRING_TOKEN(STR_SAVE_RESET),
+      help = STRING_TOKEN(STR_SAVE_RESET_HELP),
+      config = STRING_TOKEN(STR_EMPTY),
+    endaction;
+
+    action questionid = SETUP_DISCARD_EXIT,
+      prompt = STRING_TOKEN(STR_DISCARD_EXIT),
+      help = STRING_TOKEN(STR_DISCARD_EXIT_HELP),
+      config = STRING_TOKEN(STR_EMPTY),
+    endaction;
+
+    action questionid = SETUP_LAUNCH_SHELL,
+      prompt = STRING_TOKEN(STR_LAUNCH_SHELL),
+      help = STRING_TOKEN(STR_LAUNCH_SHELL_HELP),
+      config = STRING_TOKEN(STR_EMPTY),
+    endaction;
+
+    TAB_LINKS
+  endform;
+
+endformset;

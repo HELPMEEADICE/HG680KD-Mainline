@@ -76,14 +76,26 @@ INF MdeModulePkg/Universal/DevicePathDxe/DevicePathDxe.inf
 INF MdeModulePkg/Universal/Console/ConPlatformDxe/ConPlatformDxe.inf
 INF MdeModulePkg/Universal/Console/ConSplitterDxe/ConSplitterDxe.inf
 INF MdeModulePkg/Universal/Console/GraphicsConsoleDxe/GraphicsConsoleDxe.inf
+!if $(HG680KD_AMI_UI) == TRUE
+INF Hg680kdTerminalDxe/TerminalDxe.inf
+!else
 INF MdeModulePkg/Universal/Console/TerminalDxe/TerminalDxe.inf
+!endif
 INF MdeModulePkg/Universal/SerialDxe/SerialDxe.inf
 INF MdeModulePkg/Universal/HiiDatabaseDxe/HiiDatabaseDxe.inf
 INF MdeModulePkg/Universal/SetupBrowserDxe/SetupBrowserDxe.inf
+!if $(HG680KD_AMI_UI) == TRUE
+INF Hg680kdPkg/DisplayEngineDxe/DisplayEngineDxe.inf
+!else
 INF MdeModulePkg/Universal/DisplayEngineDxe/DisplayEngineDxe.inf
+!endif
 INF MdeModulePkg/Universal/Disk/UnicodeCollation/EnglishDxe/EnglishDxe.inf
 INF MdeModulePkg/Universal/BdsDxe/BdsDxe.inf
+!if $(HG680KD_AMI_UI) == TRUE
+INF Hg680kdPkg/Hg680kdSetup/Hg680kdSetup.inf
+!else
 INF MdeModulePkg/Application/UiApp/UiApp.inf
+!endif
 INF ShellPkg/Application/Shell/Shell.inf
 
 !include ArmVirtPkg/ArmVirtRules.fdf.inc

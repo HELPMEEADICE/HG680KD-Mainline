@@ -37,18 +37,19 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("fd", type=Path)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--name", default=IMAGE_NAME)
     args = parser.parse_args()
 
     fd = args.fd.read_bytes()
     image = pack(fd)
     args.output.mkdir(parents=True, exist_ok=True)
-    (args.output / IMAGE_NAME).write_bytes(image)
+    (args.output / args.name).write_bytes(image)
     digest = sha256(image).hexdigest()
     (args.output / "SHA256SUMS").write_text(
-        f"{digest}  {IMAGE_NAME}\n{sha256(fd).hexdigest()}  HG680KD.fd\n",
+        f"{digest}  {args.name}\n{sha256(fd).hexdigest()}  HG680KD.fd\n",
         encoding="ascii",
     )
-    print(f"{digest}  {IMAGE_NAME} ({len(image)} bytes, "
+    print(f"{digest}  {args.name} ({len(image)} bytes, "
           f"CRC32={crc32(image):08x}, TFTP address={LOAD_ADDRESS:#010x})")
 
 

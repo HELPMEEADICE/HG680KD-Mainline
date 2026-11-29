@@ -1,0 +1,82 @@
+cat /sys/firmware/efi/systab; cat /proc/iomem; cat /proc/partitions; uname -r
+ACPI20=0x7f2f5018
+01000000-01ffffff : System RAM
+02000000-023fffff : reserved
+02400000-053dffff : System RAM
+05be0000-063dbfff : System RAM
+063e0000-06ffffff : System RAM
+07800000-07ffffff : System RAM
+08400000-17ff7fff : System RAM
+18000000-7eeeffff : System RAM
+  62c00000-7abfffff : reserved
+  7ae00000-7b97ffff : Kernel code
+  7b980000-7c01ffff : reserved
+  7c020000-7c16ffff : Kernel data
+  7c800000-7e5fffff : reserved
+  7e630000-7e632fff : reserved
+  7e668000-7e867fff : reserved
+  7e868000-7e869fff : reserved
+  7e86b000-7e86bfff : reserved
+  7e87d000-7e87dfff : reserved
+  7e900000-7edfffff : reserved
+7eef0000-7efaffff : reserved
+7efb0000-7efeffff : System RAM
+  7efea000-7efeffff : reserved
+7eff0000-7f08ffff : reserved
+7f090000-7f0dffff : System RAM
+  7f092000-7f0defff : reserved
+7f0e0000-7f17ffff : reserved
+7f180000-7f1affff : System RAM
+  7f181000-7f182fff : reserved
+  7f183000-7f183fff : reserved
+  7f184000-7f195fff : reserved
+  7f196000-7f1a1fff : reserved
+  7f1a2000-7f1affff : reserved
+7f1b0000-7f26ffff : reserved
+7f270000-7f27ffff : System RAM
+  7f270000-7f27ffff : reserved
+7f280000-7f29ffff : reserved
+7f2a0000-7f65ffff : System RAM
+  7f2a0000-7f2f4fff : reserved
+  7f2f5000-7f2f5fff : reserved
+  7f2f6000-7f65ffff : reserved
+7f660000-7f66ffff : reserved
+7f670000-7f67efff : System RAM
+  7f670000-7f67efff : reserved
+f1000000-f100ffff : GICD
+f1040000-f10bffff : GICR
+f80000b4-f80000b7 : f8a23018.regulator regulator@f8a23018
+f8001000-f8001fff : f8001000.ir ir@f8001000
+f8a22000-f8a223ff : f8a22000.syscon syscon@f8a22000
+f8a23018-f8a2301b : f8a23018.regulator regulator@f8a23018
+f8a2301c-f8a2301f : f8a2301c.regulator regulator@f8a2301c
+f8a23028-f8a23043 : f8a23028.thermal-sensor thermal-sensor@f8a23028
+f8b00000-f8b00fff : serial@f8b00000
+  f8b00000-f8b00fff : f8b00000.serial serial@f8b00000
+f8b02000-f8b02fff : serial@f8b02000
+  f8b02000-f8b02fff : f8b02000.serial serial@f8b02000
+f8b24000-f8b24fff : gpio@f8b24000
+  f8b24000-f8b24fff : f8b24000.gpio gpio@f8b24000
+f8c30000-f8c30fff : f8c30000.video-decoder vdh
+f8c39c00-f8c39fff : f8c30000.video-decoder scd
+f8c3a000-f8c3afff : f8c30000.video-decoder vdh-global
+f8c3d000-f8c3dfff : f8c30000.video-decoder smmu
+f8c40000-f8c406ef : f8c40000.jpeg-decoder core
+f8c4f000-f8c4f363 : f8c40000.jpeg-decoder smmu
+f8c80000-f8c8ffff : f8c80000.video-encoder video-encoder@f8c80000
+f8cc0000-f8ccffff : f8cc0000.display-controller vdp
+f8cd0000-f8cdffff : f8cd0000.audio-controller aiao
+f8ce0000-f8ce0133 : f8cc0000.display-controller tx
+f8ce0800-f8ce09ab : f8cc0000.display-controller video
+f8ce1000-f8ce1053 : f8cc0000.display-controller audio
+f8ce1800-f8ce1a83 : f8cc0000.display-controller packets
+f8ce4000-f8ce4063 : f8cc0000.display-controller aon
+f8ce4800-f8ce4867 : f8cc0000.display-controller cec
+f8d30000-f8d300bf : f8cc0000.display-controller phy
+f9200000-f923ffff : f9200000.gpu gpu@f9200000
+f9840000-f9840fff : f9840000.ethernet ethernet@f9840000
+f984300c-f984300f : f9840000.ethernet ethernet@f9840000
+major minor  #blocks  name
+
+7.3.6-hg680kd-arm64-efistub
+#

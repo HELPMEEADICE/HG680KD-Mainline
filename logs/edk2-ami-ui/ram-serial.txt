@@ -1,0 +1,71 @@
+[host] Firmware SHA256 da06ee1898ad543007bb5e277fd9e52c72a1038d56ad8c747a1f5832193fdb42
+fastboot#setenv ipaddr 192.168.6.249
+fastboot#setenv serverip 192.168.6.172
+fastboot#setenv tftpdstp 1069
+fastboot#setenv autostart no
+fastboot#tftpboot 8020000 hg680kd-bl31-el2-tftp.bin
+Bytes transferred = 2097152 (200000 hex)
+fastboot#crc32 8020000 200000
+[host] CRC32 matches local image: 50624a3b
+Bytes transferred = 4194368 (400040 hex)
+fastboot#crc32 1ffffc0 400040
+[host] CRC32 matches local image: 3a84f1a5
+HG680KD EDK II SEC: EL2 SP_in=0000000000000000 DAIF=03C0 SCTLR=0000000030C50830 CNTFRQ=24000000
+HG680KD xHCI at F9890000: version=0110 ports=1 HCCPARAMS1=0220FE6D non-coherent DMA
+HG680KD xHCI at F98A0000: version=0110 ports=3 HCCPARAMS1=0228FE6D non-coherent DMA
+HG680KD GOP 1920x1080 RGB8 SDR: pixel=148500 kHz TMDS=148500 kHz G0=07000000
+FSOpen: Open '\EFI\Linux\Image.efi' Success
+FSOpen: Open '\EFI\Linux\hi3798mv320-fiberhome-hg680kd-arm64.dtb' Success
+HG680KD Linux EFI Stub boot option: Success
+HG680KD Windows ARM64 WinPE boot option: Success
+[host] COM4 switch to Advanced
+[host] COM4 switch to Chipset
+[host] COM4 switch to H/W Monitor
+[host] COM4 switch to Boot
+[host] COM4 switch to Save & Exit
+[host] COM4 switch to Main
+[host] COM4 Esc discards the pending System Date edit.
+[host] COM4 switch to Save & Exit
+RAM FD CRC32=F06FC823
+DXECHECK Success
+USB host F9890000 state=1 ports=1 max-speed=3 DMA64=1
+USB host F98A0000 state=1 ports=3 max-speed=3 DMA64=1
+USB storage read-only=1 block-size=512 last-LBA=121135103
+USB keyboards with SimpleTextIn and SimpleTextInEx: 0
+DXECHECK Success
+[host] Confirm F10 save and reset with COM4 armed to intercept U-Boot.
+HG680KD Setup: SetTime returned Success
+Autobooting in 3 seconds, Press Ctrl+C to stop autoboot
+fastboot#setenv ipaddr 192.168.6.249
+fastboot#setenv serverip 192.168.6.172
+fastboot#setenv tftpdstp 1069
+fastboot#setenv autostart no
+fastboot#tftpboot 8020000 hg680kd-bl31-el2-tftp.bin
+Bytes transferred = 2097152 (200000 hex)
+fastboot#crc32 8020000 200000
+[host] CRC32 matches local image: 50624a3b
+Bytes transferred = 4194368 (400040 hex)
+fastboot#crc32 1ffffc0 400040
+[host] CRC32 matches local image: 3a84f1a5
+HG680KD EDK II SEC: EL2 SP_in=0000000000000000 DAIF=03C0 SCTLR=0000000030C50830 CNTFRQ=24000000
+HG680KD xHCI at F9890000: version=0110 ports=1 HCCPARAMS1=0220FE6D non-coherent DMA
+HG680KD xHCI at F98A0000: version=0110 ports=3 HCCPARAMS1=0228FE6D non-coherent DMA
+HG680KD GOP 1920x1080 RGB8 SDR: pixel=148500 kHz TMDS=148500 kHz G0=07000000
+FSOpen: Open '\EFI\Linux\Image.efi' Success
+FSOpen: Open '\EFI\Linux\hi3798mv320-fiberhome-hg680kd-arm64.dtb' Success
+HG680KD Linux EFI Stub boot option: Success
+HG680KD Windows ARM64 WinPE boot option: Success
+[host] COM4 switch to Save & Exit
+[host] COM4 switch to Boot
+[host] COM4 Select HG680KD Linux 7.3.6 (EFI Stub)
+FSOpen: Open '\EFI\Linux\Image.efi' Success
+FSOpen: Open 'EFI\Linux\hi3798mv320-fiberhome-hg680kd-arm64.dtb' Success
+XhcClearBiosOwnership: called to clear BIOS ownership
+XhcClearBiosOwnership: called to clear BIOS ownership
+[    0.000000] Kernel command line: dtb=\EFI\Linux\hi3798mv320-fiberhome-hg680kd-arm64.dtb acpi=off console=tty0 console=ttyAMA0,115200n8 earlycon=pl011,mmio32,0xf8b00000 clk_ignore_unused cma=384M ro
+[    0.073853] Remapping and enabling EFI services.
+[    0.147523] CPU: All CPU(s) started at EL2
+[    0.530202] simple-framebuffer simple-framebuffer.0: [drm] fb0: simpledrmdrmfb frame buffer device
+HG680KD AArch64 RAM bring-up
+ACPI20=0x7f2f5018
+7.3.6-hg680kd-arm64-efistub

@@ -1,0 +1,6 @@
+DBG2  92 bytes ff2a942adc5d635d812fe5cba318cb16ab8113e1b8dd86baee54638917fab037 matches EFI Stub baseline
+FACP 276 bytes ad72b3546cbafa3ff59230a213c144e703a068329cb386b99c92291419421bab matches EFI Stub baseline
+GTDT 104 bytes 5db4371fed2f60422c251f310f33ebad76fb03aa73f39f53dcbd0c707368fee6 matches EFI Stub baseline
+APIC 396 bytes a41b16f6cda1329d29bb91d5dcacd2ecd1b66875d9f0811aeaea305e8e34453b matches EFI Stub baseline
+SPCR  98 bytes 2c79734cea19a31676e4adc55356e2c91bf1218f2d2ae80fb82203dad88bd7f3 matches EFI Stub baseline
+DSDT 379 bytes 17236322317b8ae0f154b32f0db97ac15a0e4a43623354a58c217166f1188676 matches EFI Stub baseline

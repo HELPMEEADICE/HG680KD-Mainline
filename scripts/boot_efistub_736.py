@@ -54,7 +54,7 @@ def await_uboot(console, timeout):
     raise TimeoutError("U-Boot prompt did not appear on COM4")
 
 
-def tftp_boot(console, listener, bind, peer, files):
+def tftp_boot(console, listener, bind, peer, files, menu=FRONT_PAGE):
     for command in (f"setenv ipaddr {peer}", f"setenv serverip {bind}",
                     "setenv tftpdstp 1069", "setenv autostart no"):
         console.command(command)
@@ -67,16 +67,18 @@ def tftp_boot(console, listener, bind, peer, files):
                 raise RuntimeError(f"incomplete TFTP transfer for {name}")
             console.verify(data, address)
     console.port.write(f"bootm {LOAD_ADDRESS:x}\r".encode())
-    boot = console.expect(FRONT_PAGE, timeout=60)
+    boot = console.expect(menu, timeout=60)
     if (FAILURE.search(boot) or b"HG680KD EDK II SEC: EL2 " not in boot or
             b"HG680KD Linux EFI Stub boot option: Success" not in boot):
         raise RuntimeError("EDK II fault, wrong exception level, or Kingston option could not be registered")
+    return boot
 
 
-def start_linux(console):
-    console.record(b"\n[host] COM4 Select HG680KD Linux 7.3.6 (EFI Stub)\n")
-    console.port.write(b"\r")
-    boot = console.expect(SHELL_PROMPT, timeout=95)
+def start_linux(console, send_enter=True):
+    if send_enter:
+        console.record(b"\n[host] COM4 Select HG680KD Linux 7.3.6 (EFI Stub)\n")
+        console.port.write(b"\r")
+    boot = console.expect(SHELL_PROMPT, timeout=95 if send_enter else 180)
     for marker in (b"5845BFEB", rb"\EFI\Linux\Image.efi",
                    rb"FSOpen: Open 'EFI\Linux\hi3798mv320-fiberhome-hg680kd-arm64.dtb' Success",
                    b"XhcClearBiosOwnership: called to clear BIOS ownership",

@@ -7,7 +7,10 @@
   DSC_SPECIFICATION       = 0x00010005
   DEFINE HG680KD_WOA_ROUND1 = FALSE
   DEFINE HG680KD_LINUX_EFISTUB = FALSE
-!if $(HG680KD_LINUX_EFISTUB) == TRUE
+  DEFINE HG680KD_AMI_UI = FALSE
+!if $(HG680KD_AMI_UI) == TRUE
+  OUTPUT_DIRECTORY        = Build/Hg680kdAmiUi
+!elseif $(HG680KD_LINUX_EFISTUB) == TRUE
   OUTPUT_DIRECTORY        = Build/Hg680kdLinux
 !elseif $(HG680KD_WOA_ROUND1) == TRUE
   OUTPUT_DIRECTORY        = Build/Hg680kdWoaRound1
@@ -94,7 +97,10 @@
 [BuildOptions.common.EDKII.DXE_RUNTIME_DRIVER]
   GCC:*_*_AARCH64_DLINK_FLAGS = -z common-page-size=0x10000
 
-!if $(HG680KD_LINUX_EFISTUB) == TRUE
+!if $(HG680KD_AMI_UI) == TRUE
+[BuildOptions]
+  GCC:*_*_AARCH64_CC_FLAGS = -DHG680KD_WOA_ROUND1 -DHG680KD_LINUX_EFISTUB -DHG680KD_AMI_UI
+!elseif $(HG680KD_LINUX_EFISTUB) == TRUE
 [BuildOptions]
   GCC:*_*_AARCH64_CC_FLAGS = -DHG680KD_WOA_ROUND1 -DHG680KD_LINUX_EFISTUB
 !elseif $(HG680KD_WOA_ROUND1) == TRUE
@@ -157,9 +163,14 @@
   gEfiMdeModulePkgTokenSpaceGuid.PcdVideoVerticalResolution|1080
   gEfiMdeModulePkgTokenSpaceGuid.PcdSetupVideoHorizontalResolution|1920
   gEfiMdeModulePkgTokenSpaceGuid.PcdSetupVideoVerticalResolution|1080
+!if $(HG680KD_AMI_UI) == TRUE
+  gEfiMdeModulePkgTokenSpaceGuid.PcdSetupConOutColumn|128
+  gEfiMdeModulePkgTokenSpaceGuid.PcdSetupConOutRow|40
+!else
   gEfiMdeModulePkgTokenSpaceGuid.PcdSetupConOutColumn|100
   gEfiMdeModulePkgTokenSpaceGuid.PcdSetupConOutRow|31
-  # This mode is supported by both GraphicsConsoleDxe and VT100 TerminalDxe.
+!endif
+  # Keep the shared boot and Shell console mode at 100 by 31.
   gEfiMdeModulePkgTokenSpaceGuid.PcdConOutColumn|100
   gEfiMdeModulePkgTokenSpaceGuid.PcdConOutRow|31
 
@@ -223,19 +234,34 @@
   MdeModulePkg/Universal/Console/ConPlatformDxe/ConPlatformDxe.inf
   MdeModulePkg/Universal/Console/ConSplitterDxe/ConSplitterDxe.inf
   MdeModulePkg/Universal/Console/GraphicsConsoleDxe/GraphicsConsoleDxe.inf
+!if $(HG680KD_AMI_UI) == TRUE
+  Hg680kdTerminalDxe/TerminalDxe.inf
+!else
   MdeModulePkg/Universal/Console/TerminalDxe/TerminalDxe.inf
+!endif
   MdeModulePkg/Universal/SerialDxe/SerialDxe.inf
   MdeModulePkg/Universal/HiiDatabaseDxe/HiiDatabaseDxe.inf
   MdeModulePkg/Universal/SetupBrowserDxe/SetupBrowserDxe.inf
+!if $(HG680KD_AMI_UI) == TRUE
+  Hg680kdPkg/DisplayEngineDxe/DisplayEngineDxe.inf
+!else
   MdeModulePkg/Universal/DisplayEngineDxe/DisplayEngineDxe.inf
+!endif
   MdeModulePkg/Universal/Disk/UnicodeCollation/EnglishDxe/EnglishDxe.inf
   MdeModulePkg/Universal/BdsDxe/BdsDxe.inf
+!if $(HG680KD_AMI_UI) == TRUE
+  Hg680kdPkg/Hg680kdSetup/Hg680kdSetup.inf {
+    <LibraryClasses>
+      NULL|MdeModulePkg/Library/BootManagerUiLib/BootManagerUiLib.inf
+  }
+!else
   MdeModulePkg/Application/UiApp/UiApp.inf {
     <LibraryClasses>
       NULL|MdeModulePkg/Library/DeviceManagerUiLib/DeviceManagerUiLib.inf
       NULL|MdeModulePkg/Library/BootManagerUiLib/BootManagerUiLib.inf
       NULL|MdeModulePkg/Library/BootMaintenanceManagerUiLib/BootMaintenanceManagerUiLib.inf
   }
+!endif
   ShellPkg/Application/Shell/Shell.inf {
     <PcdsFixedAtBuild>
       gEfiShellPkgTokenSpaceGuid.PcdShellLibAutoInitialize|FALSE

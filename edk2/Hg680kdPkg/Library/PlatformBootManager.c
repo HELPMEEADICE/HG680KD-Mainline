@@ -18,6 +18,8 @@
 #include <Protocol/NonDiscoverableDevice.h>
 #include <Protocol/SimpleFileSystem.h>
 
+#include "../Include/Hg680kdSetup.h"
+
 #ifdef HG680KD_WOA_ROUND1
 #include "../Include/WoaRound1.h"
 #endif
@@ -45,7 +47,11 @@ STATIC struct {
   },
   {
     { MESSAGING_DEVICE_PATH, MSG_VENDOR_DP, NODE_LENGTH (VENDOR_DEVICE_PATH) },
+#ifdef HG680KD_AMI_UI
+    DEVICE_PATH_MESSAGING_VT_UTF8
+#else
     DEVICE_PATH_MESSAGING_VT_100
+#endif
   },
   {
     END_DEVICE_PATH_TYPE, END_ENTIRE_DEVICE_PATH_SUBTYPE,
@@ -104,8 +110,13 @@ IsKingstonPartition (
 }
 
 STATIC EFI_STATUS
-RegisterLinuxBootOption (
-  VOID
+RegisterKingstonBootOption (
+  IN CHAR16  *Description,
+  IN CHAR16  *Image,
+  IN CHAR16  *Companion OPTIONAL,
+  IN UINT8   *Options OPTIONAL,
+  IN UINT32  OptionsSize,
+  IN UINTN   Order
   )
 {
   EFI_STATUS                       Status;
@@ -152,12 +163,14 @@ RegisterLinuxBootOption (
     return Status;
   }
 
-  Status = Root->Open (Root, &File, LINUX_IMAGE, EFI_FILE_MODE_READ, 0);
+  Status = Root->Open (Root, &File, Image, EFI_FILE_MODE_READ, 0);
   if (!EFI_ERROR (Status)) {
     File->Close (File);
-    Status = Root->Open (Root, &File, LINUX_DTB, EFI_FILE_MODE_READ, 0);
-    if (!EFI_ERROR (Status)) {
-      File->Close (File);
+    if (Companion != NULL) {
+      Status = Root->Open (Root, &File, Companion, EFI_FILE_MODE_READ, 0);
+      if (!EFI_ERROR (Status)) {
+        File->Close (File);
+      }
     }
   }
 
@@ -166,17 +179,17 @@ RegisterLinuxBootOption (
     return Status;
   }
 
-  Path = FileDevicePath (Volume, LINUX_IMAGE);
+  Path = FileDevicePath (Volume, Image);
   if (Path == NULL) {
     return EFI_OUT_OF_RESOURCES;
   }
 
   Status = EfiBootManagerInitializeLoadOption (&Option, LoadOptionNumberUnassigned,
              LoadOptionTypeBoot, LOAD_OPTION_ACTIVE | LOAD_OPTION_CATEGORY_APP,
-             L"HG680KD Linux 7.3.6 (EFI Stub)", Path, (UINT8 *)mLinuxOptions, sizeof (mLinuxOptions));
+             Description, Path, Options, OptionsSize);
   FreePool (Path);
   if (!EFI_ERROR (Status)) {
-    Status = EfiBootManagerAddLoadOptionVariable (&Option, 0);
+    Status = EfiBootManagerAddLoadOptionVariable (&Option, Order);
     EfiBootManagerFreeLoadOption (&Option);
   }
 
@@ -305,7 +318,13 @@ PlatformBootManagerUnableToBoot (
   }
 
   Status = EfiBootManagerInitializeLoadOption (&Shell, LoadOptionNumberUnassigned,
-             LoadOptionTypeBoot, LOAD_OPTION_ACTIVE, L"UEFI Shell", ShellPath, NULL, 0);
+             LoadOptionTypeBoot, LOAD_OPTION_ACTIVE,
+#ifdef HG680KD_AMI_UI
+             HG680KD_SHELL_BOOT_NAME,
+#else
+             L"UEFI Shell",
+#endif
+             ShellPath, NULL, 0);
   FreePool (ShellPath);
   if (EFI_ERROR (Status)) {
     DEBUG ((DEBUG_ERROR, "HG680KD BDS could not initialize the Shell option: %r\n", Status));
@@ -319,8 +338,18 @@ PlatformBootManagerUnableToBoot (
   }
 
 #ifdef HG680KD_LINUX_EFISTUB
-  Status = RegisterLinuxBootOption ();
+  Status = RegisterKingstonBootOption (
+             HG680KD_LINUX_BOOT_NAME, LINUX_IMAGE, LINUX_DTB,
+             (UINT8 *)mLinuxOptions, sizeof (mLinuxOptions), 0
+             );
   DEBUG ((DEBUG_ERROR, "HG680KD Linux EFI Stub boot option: %r\n", Status));
+#ifdef HG680KD_AMI_UI
+  Status = RegisterKingstonBootOption (
+             HG680KD_WINPE_BOOT_NAME, L"\\EFI\\Microsoft\\Boot\\bootmgfw.efi",
+             L"\\sources\\boot.wim", NULL, 0, 1
+             );
+  DEBUG ((DEBUG_ERROR, "HG680KD Windows ARM64 WinPE boot option: %r\n", Status));
+#endif
   for (;;) {
     BootFrontPage ();
     EfiBootManagerBoot (&Shell);

@@ -1,0 +1,57 @@
+# SPDX-License-Identifier: BSD-2-Clause-Patent
+
+[Defines]
+  INF_VERSION  = 0x00010005
+  BASE_NAME    = Hg680kdSetup
+  FILE_GUID    = 462CAA21-7614-4503-836E-8AB6F4662331
+  MODULE_TYPE  = UEFI_APPLICATION
+  VERSION_STRING = 1.0
+  ENTRY_POINT  = SetupEntry
+
+[Sources]
+  Setup.c
+  Hardware.c
+  Hardware.h
+  Hg680kdSetupStrings.uni
+  Hg680kdSetupVfr.vfr
+
+[Packages]
+  MdePkg/MdePkg.dec
+  MdeModulePkg/MdeModulePkg.dec
+  ArmPkg/ArmPkg.dec
+  EmbeddedPkg/EmbeddedPkg.dec
+
+[LibraryClasses]
+  ArmLib
+  BaseLib
+  BaseMemoryLib
+  DebugLib
+  DevicePathLib
+  HiiLib
+  IoLib
+  MemoryAllocationLib
+  PcdLib
+  PrintLib
+  TimeBaseLib
+  UefiApplicationEntryPoint
+  UefiBootManagerLib
+  UefiBootServicesTableLib
+  UefiLib
+  UefiRuntimeServicesTableLib
+
+[Guids]
+  gEfiAcpi20TableGuid
+  gEdkiiNonDiscoverableXhciDeviceGuid
+
+[Protocols]
+  gEdkiiNonDiscoverableDeviceProtocolGuid
+  gEfiFormBrowser2ProtocolGuid
+  gEfiGraphicsOutputProtocolGuid
+  gEfiSerialIoProtocolGuid
+  gEfiTimerArchProtocolGuid
+  gEfiUsb2HcProtocolGuid
+  gEfiWatchdogTimerArchProtocolGuid
+
+[Pcd]
+  gEfiMdeModulePkgTokenSpaceGuid.PcdSetupConOutColumn
+  gEfiMdeModulePkgTokenSpaceGuid.PcdSetupConOutRow
