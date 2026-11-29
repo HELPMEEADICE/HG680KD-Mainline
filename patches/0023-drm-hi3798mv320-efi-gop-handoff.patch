@@ -1,0 +1,70 @@
+--- a/drivers/gpu/drm/hi3798mv320-vdp.c
++++ b/drivers/gpu/drm/hi3798mv320-vdp.c
+@@ -1,7 +1,9 @@
+ // SPDX-License-Identifier: GPL-2.0-only
+ 
++#include <linux/aperture.h>
+ #include <linux/bitfield.h>
+ #include <linux/dma-mapping.h>
++#include <linux/efi.h>
+ #include <linux/interrupt.h>
+ #include <linux/io.h>
+ #include <linux/iopoll.h>
+@@ -1196,6 +1198,14 @@ static int mv320_probe(struct platform_device *pdev)
+ 	ret = dma_set_mask_and_coherent(dev, DMA_BIT_MASK(32));
+ 	if (ret)
+ 		return ret;
++	if (efi_enabled(EFI_BOOT)) {
++		/* DHD0/G0 still scans out the HG680KD firmware's reserved GOP buffer. */
++		ret = aperture_remove_conflicting_devices(0x07000000, SZ_8M,
++							  "hi3798mv320-vdp");
++		if (ret)
++			return ret;
++		dev_info(dev, "released the EFI GOP framebuffer aperture\n");
++	}
+ 	vdp = devm_drm_dev_alloc(dev, &mv320_drm_driver, struct mv320_vdp, drm);
+ 	if (IS_ERR(vdp))
+ 		return PTR_ERR(vdp);
+@@ -1379,7 +1389,19 @@ static struct platform_driver mv320_platform_driver = {
+ 		.suppress_bind_attrs = true,
+ 	},
+ };
+-module_platform_driver(mv320_platform_driver);
++
++static int __init mv320_init(void)
++{
++	return platform_driver_register(&mv320_platform_driver);
++}
++/* Let sysfb and simpledrm provide the EFI console before taking over G0. */
++late_initcall(mv320_init);
++
++static void __exit mv320_exit(void)
++{
++	platform_driver_unregister(&mv320_platform_driver);
++}
++module_exit(mv320_exit);
+ 
+ MODULE_DESCRIPTION("Hi3798MV320 VDP and HDMI TX DRM/KMS");
+ MODULE_LICENSE("GPL");
+--- a/drivers/gpu/drm/lima/lima_drv.c
++++ b/drivers/gpu/drm/lima/lima_drv.c
+@@ -495,7 +495,18 @@ static struct platform_driver lima_platform_driver = {
+ 	},
+ };
+ 
+-module_platform_driver(lima_platform_driver);
++static int __init lima_init(void)
++{
++	return platform_driver_register(&lima_platform_driver);
++}
++/* Keep the native display at card0 after the EFI framebuffer is released. */
++late_initcall_sync(lima_init);
++
++static void __exit lima_exit(void)
++{
++	platform_driver_unregister(&lima_platform_driver);
++}
++module_exit(lima_exit);
+ 
+ MODULE_AUTHOR("Lima Project Developers");
+ MODULE_DESCRIPTION("Lima DRM Driver");

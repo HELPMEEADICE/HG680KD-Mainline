@@ -1,0 +1,133 @@
+--- first-pass/boot-com4.txt ---
+[host] Firmware SHA256 40da588d9c8b8701a31c072054af600a6f9e816ae9b1864a384441e17d897951
+[host] BL31 SHA256 9d1db6900f4545114533204ce0ff0d35b69bf219061b064811064042cda4532c
+CRC32 for 08020000 ... 0821ffff ==> 50624a3b
+[host] CRC32 matches local image: 50624a3b
+CRC32 for 01ffffc0 ... 023fffff ==> 7aae2ed9
+[host] CRC32 matches local image: 7aae2ed9
+HG680KD EDK II SEC: EL2 SP_in=0000000000000000 DAIF=03C0 SCTLR=0000000030C50830 CNTFRQ=24000000
+HG680KD xHCI at F9890000: version=0110 ports=1 HCCPARAMS1=0220FE6D non-coherent DMA
+HG680KD xHCI at F98A0000: version=0110 ports=3 HCCPARAMS1=0228FE6D non-coherent DMA
+HG680KD GOP 1920x1080 RGB8 SDR: pixel=148500 kHz TMDS=148499 kHz G0=07000000
+FSOpen: Open '\EFI\Linux\hi3798mv320-fiberhome-hg680kd-arm64.dtb' Success
+HG680KD Linux EFI Stub boot option: Success
+[Bds]Booting HG680KD Linux 7.3.6 (EFI Stub)
+FSOpen: Open 'EFI\Linux\hi3798mv320-fiberhome-hg680kd-arm64.dtb' Success
+XhcClearBiosOwnership: called to clear BIOS ownership
+XhcClearBiosOwnership: called to clear BIOS ownership
+[    0.000000] Linux version 7.3.6-hg680kd-arm64-efistub (hg680kd@build) (aarch64-linux-gcc (GCC) 14.2.0, GNU ld (GNU Binutils) 2.42) #1 SMP PREEMPT 2025-12-01 00:00:00 UTC
+[    0.000000] Machine model: FiberHome HG680KD (ARM64)
+[    0.000000] efi: EFI v2.7 by EDK II HG680KD
+[    0.000000] cma: Reserved 384 MiB at 0x0000000062c00000
+[    0.073845] Remapping and enabling EFI services.
+[    0.147513] CPU: All CPU(s) started at EL2
+[    0.421733] kvm [1]: VHE mode initialized successfully
+[    0.453585] [drm] Initialized lima 1.1.0 for f9200000.gpu on minor 0
+[    0.532032] simple-framebuffer simple-framebuffer.0: [drm] fb0: simpledrmdrmfb frame buffer device
+[    0.571636] hi3798mv320-vdp f8cc0000.display-controller: released the EFI GOP framebuffer aperture
+[    0.573874] [drm] Initialized hi3798mv320-vdp 1.0.0 for f8cc0000.display-controller on minor 1
+
+--- first-pass/efi-runtime-first.txt ---
+0-3
+CmaTotal:         393216 kB
+01000000-01ffffff : System RAM
+02000000-023fffff : reserved
+063e0000-06ffffff : System RAM
+07800000-07ffffff : System RAM
+  62c00000-7abfffff : reserved
+rootfs / rootfs rw,size=793940k,nr_inodes=198485 0 0
+major minor  #blocks  name
+-r--r--r--    1         8 /sys/firmware/devicetree/base/chosen/linux,uefi-system-table
+-r--r--r--    1         8 /sys/firmware/devicetree/base/chosen/linux,uefi-mmap-start
+-r--r--r--    1         4 /sys/firmware/devicetree/base/chosen/linux,uefi-mmap-size
+-r--r--r--    1         4 /sys/firmware/devicetree/base/chosen/linux,uefi-mmap-desc-ver
+-r--r--r--    1         4 /sys/firmware/devicetree/base/chosen/linux,uefi-mmap-desc-size
+efivarfs /sys/firmware/efi/efivars efivarfs ro,relatime 0 0
+  22:          0          0          0          0  GICv3     181 Level     hi3798mv320-vdec-smmu
+vblank_irqs 610 in_blank 610 last_irq_state 00860043 unexpected_status 00000000 underflow_irqs 0
+fetch_underflow 00000000
+
+--- boot-com4.txt ---
+[host] Firmware SHA256 40da588d9c8b8701a31c072054af600a6f9e816ae9b1864a384441e17d897951
+[host] BL31 SHA256 9d1db6900f4545114533204ce0ff0d35b69bf219061b064811064042cda4532c
+CRC32 for 08020000 ... 0821ffff ==> 50624a3b
+[host] CRC32 matches local image: 50624a3b
+CRC32 for 01ffffc0 ... 023fffff ==> 7aae2ed9
+[host] CRC32 matches local image: 7aae2ed9
+HG680KD EDK II SEC: EL2 SP_in=0000000000000000 DAIF=03C0 SCTLR=0000000030C50830 CNTFRQ=24000000
+HG680KD xHCI at F9890000: version=0110 ports=1 HCCPARAMS1=0220FE6D non-coherent DMA
+HG680KD xHCI at F98A0000: version=0110 ports=3 HCCPARAMS1=0228FE6D non-coherent DMA
+HG680KD GOP 1920x1080 RGB8 SDR: pixel=148500 kHz TMDS=148500 kHz G0=07000000
+FSOpen: Open '\EFI\Linux\hi3798mv320-fiberhome-hg680kd-arm64.dtb' Success
+HG680KD Linux EFI Stub boot option: Success
+[Bds]Booting HG680KD Linux 7.3.6 (EFI Stub)
+FSOpen: Open 'EFI\Linux\hi3798mv320-fiberhome-hg680kd-arm64.dtb' Success
+XhcClearBiosOwnership: called to clear BIOS ownership
+XhcClearBiosOwnership: called to clear BIOS ownership
+[    0.000000] Linux version 7.3.6-hg680kd-arm64-efistub (hg680kd@build) (aarch64-linux-gcc (GCC) 14.2.0, GNU ld (GNU Binutils) 2.42) #1 SMP PREEMPT 2025-12-01 00:00:00 UTC
+[    0.000000] Machine model: FiberHome HG680KD (ARM64)
+[    0.000000] efi: EFI v2.7 by EDK II HG680KD
+[    0.000000] cma: Reserved 384 MiB at 0x0000000062c00000
+[    0.073851] Remapping and enabling EFI services.
+[    0.147504] CPU: All CPU(s) started at EL2
+[    0.404671] kvm [1]: VHE mode initialized successfully
+[    0.506201] simple-framebuffer simple-framebuffer.0: [drm] fb0: simpledrmdrmfb frame buffer device
+[    0.546306] hi3798mv320-vdp f8cc0000.display-controller: released the EFI GOP framebuffer aperture
+[    0.552224] [drm] Initialized hi3798mv320-vdp 1.0.0 for f8cc0000.display-controller on minor 0
+[    0.678846] [drm] Initialized lima 1.1.0 for f9200000.gpu on minor 1
+[host] Linux EFI Stub reached the built-in RAM shell.
+
+--- boot-com4-new-adapter.txt ---
+[host] Firmware SHA256 40da588d9c8b8701a31c072054af600a6f9e816ae9b1864a384441e17d897951
+[host] BL31 SHA256 9d1db6900f4545114533204ce0ff0d35b69bf219061b064811064042cda4532c
+CRC32 for 08020000 ... 0821ffff ==> 50624a3b
+[host] CRC32 matches local image: 50624a3b
+CRC32 for 01ffffc0 ... 023fffff ==> 7aae2ed9
+[host] CRC32 matches local image: 7aae2ed9
+HG680KD EDK II SEC: EL2 SP_in=0000000000000000 DAIF=03C0 SCTLR=0000000030C50830 CNTFRQ=24000000
+HG680KD xHCI at F9890000: version=0110 ports=1 HCCPARAMS1=0220FE6D non-coherent DMA
+HG680KD xHCI at F98A0000: version=0110 ports=3 HCCPARAMS1=0228FE6D non-coherent DMA
+HG680KD GOP 1920x1080 RGB8 SDR: pixel=148500 kHz TMDS=148500 kHz G0=07000000
+FSOpen: Open '\EFI\Linux\hi3798mv320-fiberhome-hg680kd-arm64.dtb' Success
+HG680KD Linux EFI Stub boot option: Success
+[Bds]Booting HG680KD Linux 7.3.6 (EFI Stub)
+FSOpen: Open 'EFI\Linux\hi3798mv320-fiberhome-hg680kd-arm64.dtb' Success
+XhcClearBiosOwnership: called to clear BIOS ownership
+XhcClearBiosOwnership: called to clear BIOS ownership
+[    0.000000] Linux version 7.3.6-hg680kd-arm64-efistub (hg680kd@build) (aarch64-linux-gcc (GCC) 14.2.0, GNU ld (GNU Binutils) 2.42) #1 SMP PREEMPT 2025-12-01 00:00:00 UTC
+[    0.000000] Machine model: FiberHome HG680KD (ARM64)
+[    0.000000] efi: EFI v2.7 by EDK II HG680KD
+[    0.000000] cma: Reserved 384 MiB at 0x0000000062c00000
+[    0.073849] Remapping and enabling EFI services.
+[    0.147509] CPU: All CPU(s) started at EL2
+[    0.404562] kvm [1]: VHE mode initialized successfully
+[    0.506223] simple-framebuffer simple-framebuffer.0: [drm] fb0: simpledrmdrmfb frame buffer device
+[    0.546240] hi3798mv320-vdp f8cc0000.display-controller: released the EFI GOP framebuffer aperture
+[    0.552159] [drm] Initialized hi3798mv320-vdp 1.0.0 for f8cc0000.display-controller on minor 0
+[    0.679524] [drm] Initialized lima 1.1.0 for f9200000.gpu on minor 1
+[host] Linux EFI Stub reached the built-in RAM shell.
+
+--- efi-runtime-final.txt ---
+rootfs / rootfs rw,size=793940k,nr_inodes=198485 0 0
+major minor  #blocks  name
+0-3
+CmaTotal:         393216 kB
+01000000-01ffffff : System RAM
+02000000-023fffff : reserved
+063e0000-06ffffff : System RAM
+07800000-07ffffff : System RAM
+  62c00000-7abfffff : reserved
+-r--r--r--    1         8 /sys/firmware/devicetree/base/chosen/linux,uefi-system-table
+-r--r--r--    1         8 /sys/firmware/devicetree/base/chosen/linux,uefi-mmap-start
+-r--r--r--    1         4 /sys/firmware/devicetree/base/chosen/linux,uefi-mmap-size
+-r--r--r--    1         4 /sys/firmware/devicetree/base/chosen/linux,uefi-mmap-desc-ver
+-r--r--r--    1         4 /sys/firmware/devicetree/base/chosen/linux,uefi-mmap-desc-size
+efivarfs /sys/firmware/efi/efivars efivarfs ro,relatime 0 0
+KVM API version 12
+VGICv3 create/init OK
+Guest MMIO OK: CurrentEL=0x4 (EL1)
+Guest PSCI SYSTEM_OFF OK
+KVM-GUEST: PASS
+vblank_irqs 1122 in_blank 1122 last_irq_state 004e0043 unexpected_status 00000000 underflow_irqs 0
+fetch_underflow 00000000
+  21:          0          0          0          0  GICv3     181 Level     hi3798mv320-vdec-smmu

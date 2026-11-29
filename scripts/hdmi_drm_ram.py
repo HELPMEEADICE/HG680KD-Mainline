@@ -25,6 +25,7 @@ from venc_ram_test import Case, FATAL, verify_boot
 ROOT = Path(__file__).resolve().parents[1]
 ARTIFACTS = ROOT / "artifacts"
 RELEASE = b"7.3.6-hg680kd-arm64-hdmi-drm"
+EFI_RELEASE = b"7.3.6-hg680kd-arm64-efistub"
 CONNECTOR = "/sys/class/drm/card0-HDMI-A-1"
 MODETEST = "/tmp/ld-musl-aarch64.so.1 /tmp/modetest -M hi3798mv320-vdp"
 SCANOUT = "/sys/bus/platform/devices/f8cc0000.display-controller/scanout"
@@ -43,6 +44,16 @@ MODES = (
 
 def save_report(directory, report):
     (directory / "acceptance.json").write_text(json.dumps(report, indent=2) + "\n")
+
+
+def test_image(directory, efi_stub):
+    name, manifest = ("Image.efi", "SHA256SUMS") if efi_stub else ("boot.img", "BOOT-SHA256SUMS")
+    image = (directory / name).read_bytes()
+    digest = sha256(image).hexdigest()
+    sums = dict(line.split()[::-1] for line in (directory / manifest).read_text().splitlines())
+    if digest != sums.get(name):
+        raise RuntimeError(f"{name} SHA256 mismatch")
+    return {"sha256": digest, "local_crc32": f"{crc32(image):08x}"}
 
 
 def scanout(console):
@@ -352,22 +363,22 @@ def main():
     parser.add_argument("--capture-video", default="USB2 Video")
     parser.add_argument("--capture-audio", default="数字音频接口 (USB2 Digital Audio)")
     parser.add_argument("--running-ram", action="store_true")
-    parser.add_argument("--release", default=RELEASE.decode())
+    parser.add_argument("--efi-stub", action="store_true", help="test a running Linux EFI Stub boot")
+    parser.add_argument("--release")
     parser.add_argument("--switch-only", action="store_true")
     args = parser.parse_args()
+    if args.efi_stub and not args.running_ram:
+        parser.error("--efi-stub requires --running-ram")
     args.directory = args.directory.resolve()
-    image = (args.directory / "boot.img").read_bytes()
-    digest = sha256(image).hexdigest()
-    if digest != (args.directory / "BOOT-SHA256SUMS").read_text().split()[0]:
-        raise RuntimeError("HDMI DRM boot image SHA256 mismatch")
-    report = {"sha256": digest, "local_crc32": f"{crc32(image):08x}"}
+    release = args.release.encode() if args.release else (EFI_RELEASE if args.efi_stub else RELEASE)
+    report = test_image(args.directory, args.efi_stub)
     current = []
     failures = {}
     with serial_port() as port, (args.directory / "board-com4.txt").open("ab") as log, Receiver() as rx:
         console = LogConsole(port, log)
         if not args.running_ram:
             ram_boot(console, args)
-        verify_boot(console, args.release.encode())
+        verify_boot(console, release)
         stage(console, args, args.directory, ("modetest", "drm-vblank-measure", "vdp-player"))
         stage(console, args, BUSYBOX, ("busybox.static",))
         stage(console, args, ARTIFACTS / "arm64-7.3.6-usb-full", tuple(p for p in AUDIO if p != "vdp-player"))

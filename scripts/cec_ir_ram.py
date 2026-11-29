@@ -1,14 +1,13 @@
 """Exercise HDMI CEC and board IR on the HG680KD diskless Linux 7.3.6 image."""
 
 import argparse
-from hashlib import file_digest
 import json
 import os
 from pathlib import Path
 import re
 import time
 
-from hdmi_drm_ram import CONNECTOR, MODETEST, enumerate_kms, scanout
+from hdmi_drm_ram import CONNECTOR, EFI_RELEASE, MODETEST, enumerate_kms, scanout, test_image
 from jpgd_ram_test import LogConsole, checked, stage
 from media_regression_ram import BUSYBOX
 from mpv_v4l2_drm_ram import serial_port, start_ram
@@ -157,6 +156,7 @@ def main():
     parser.add_argument("--bl31", type=Path, default=Path(os.environ["TEMP"]) /
                         "hg680kd-el2-stock-atf-256k.bin")
     parser.add_argument("--running-ram", action="store_true")
+    parser.add_argument("--efi-stub", action="store_true", help="test a running Linux EFI Stub boot")
     parser.add_argument("--hpd-override", action="store_true",
                         help="briefly force HPD low via the staged AON override tool")
     parser.add_argument("--ir-seconds", type=int, default=4)
@@ -164,16 +164,14 @@ def main():
     args.directory = args.directory.resolve()
     if args.ir_seconds < 1:
         parser.error("--ir-seconds must be positive")
-    with (args.directory / "boot.img").open("rb") as image:
-        digest = file_digest(image, "sha256").hexdigest()
-    if digest != (args.directory / "BOOT-SHA256SUMS").read_text().split()[0]:
-        raise RuntimeError("CEC/IR boot image SHA256 mismatch")
+    if args.efi_stub and not args.running_ram:
+        parser.error("--efi-stub requires --running-ram")
 
-    report = {"sha256": digest}
+    report = {"sha256": test_image(args.directory, args.efi_stub)["sha256"]}
     with serial_port() as port, (args.directory / "cec-ir-com4.txt").open("ab") as log:
         console = LogConsole(port, log)
         if args.running_ram:
-            verify_boot(console, RELEASE)
+            verify_boot(console, EFI_RELEASE if args.efi_stub else RELEASE)
         else:
             start_ram(console, args, RELEASE)
         stage(console, args, args.directory, ("cec-ir-tools.tar.gz", "modetest", "drm-vblank-measure"))

@@ -57,7 +57,9 @@ setup_edk2() {
 }
 
 options=()
-if [[ ${HG680KD_WOA_ROUND1:-FALSE} == TRUE ]]; then
+if [[ ${HG680KD_LINUX_EFISTUB:-FALSE} == TRUE ]]; then
+    options+=(-D HG680KD_WOA_ROUND1=TRUE -D HG680KD_LINUX_EFISTUB=TRUE)
+elif [[ ${HG680KD_WOA_ROUND1:-FALSE} == TRUE ]]; then
     options+=(-D HG680KD_WOA_ROUND1=TRUE)
 fi
 {
@@ -66,7 +68,9 @@ fi
     build -p Hg680kdPkg/Hg680kd.dsc -a AARCH64 -t GCC5 -b DEBUG -n "$JOBS" "${options[@]}"
 } 2>&1 | tee "$output/build.log"
 platform_build=Build/Hg680kd
-if [[ ${HG680KD_WOA_ROUND1:-FALSE} == TRUE ]]; then
+if [[ ${HG680KD_LINUX_EFISTUB:-FALSE} == TRUE ]]; then
+    platform_build=Build/Hg680kdLinux
+elif [[ ${HG680KD_WOA_ROUND1:-FALSE} == TRUE ]]; then
     platform_build=Build/Hg680kdWoaRound1
 fi
 fv="$platform_build/DEBUG_GCC5/FV"
@@ -74,3 +78,6 @@ fd="$fv/HG680KD.fd"
 cp -- "$fd" "$output/HG680KD.fd"
 cp -- "$fv/BOOT.Fv.map" "$output/BOOT.Fv.map"
 python3 "$root/scripts/pack_edk2_mv320.py" "$fd" "$output"
+if [[ ${HG680KD_LINUX_EFISTUB:-FALSE} == TRUE ]]; then
+    mv -- "$output/hg680kd-edk2-shell.uImage" "$output/hg680kd-edk2-linux.uImage"
+fi

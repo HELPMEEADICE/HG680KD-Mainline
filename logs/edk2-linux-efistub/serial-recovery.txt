@@ -1,0 +1,11 @@
+--- boot-com4-resume.txt ---
+Autobooting in 3 seconds, Press Ctrl+C to stop autoboot
+starting USB...
+usb read: device 0 block # 4136, count 29777 ... 29777 blocks read: OK
+MMC read: dev # 0, block # 65536, count 4096 ... 4096 blocks read: OK
+MMC read: dev # 0, block # 229376, count 30720 ... 30720 blocks read: OK
+   Image Name:   Linux-4.9.118_hi3798mv320
+Start ATF with aarch32 kernel...
+Uncompressing Linux... done, booting the kernel.
+[pid:1,cpu2,swapper/0]EXT4-fs (mmcblk0p18): couldn't mount as ext3 due to feature incompatibilities
+[pid:1,cpu2,init]init: Init cannot set 'ro.boot.product.model' to 'FIBERHOME_HG680KD': Read-only property was already set

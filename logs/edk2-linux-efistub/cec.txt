@@ -1,0 +1,419 @@
+(/tmp/cec-ir-tools/lib/ld-musl-aarch64.so.1 --library-path /tmp/cec-ir-tools/usr/lib /tmp/cec-ir-tools/usr/bin/cec-ctl -d /dev/cec0; cat /sys/class/drm/card0-HDMI-A-1/status); printf '\nEXIT=%s\n' $?
+Driver Info:
+	Driver Name                : hi3798mv320-vdp
+	Adapter Name               : hi3798mv320-cec
+	Capabilities               : 0x0000030e
+		Logical Addresses
+		Transmit
+		Passthrough
+		Connector Info
+		Reply Vendor ID
+	Driver version             : 7.3.6
+	Available Logical Addresses: 1
+	DRM Connector Info         : card 0, connector 47
+	Physical Address           : 1.0.0.0
+	Logical Address Mask       : 0x0000
+	CEC Version                : 2.0
+	OSD Name                   : ''
+	Logical Addresses          : 0
+connected
+
+EXIT=0
+# (/tmp/cec-ir-tools/lib/ld-musl-aarch64.so.1 --library-path /tmp/cec-ir-tools/usr/lib /tmp/cec-ir-tools/usr/bin/cec-ctl -d /dev/cec0 --playback); printf '\nEXIT=%s\n' $?
+Driver Info:
+	Driver Name                : hi3798mv320-vdp
+	Adapter Name               : hi3798mv320-cec
+	Capabilities               : 0x0000030e
+		Logical Addresses
+		Transmit
+		Passthrough
+		Connector Info
+		Reply Vendor ID
+	Driver version             : 7.3.6
+	Available Logical Addresses: 1
+	DRM Connector Info         : card 0, connector 47
+	Physical Address           : 1.0.0.0
+	Logical Address Mask       : 0x0010
+	CEC Version                : 2.0
+	Vendor ID                  : 0x000c03 (HDMI)
+	OSD Name                   : 'Playback'
+	Logical Addresses          : 1 (Allow RC Passthrough)
+
+	  Logical Address          : 4 (Playback Device 1)
+	    Primary Device Type    : Playback
+	    Logical Address Type   : Playback
+	    All Device Types       : Playback
+	    RC TV Profile          : None
+	    Device Features        :
+		None
+
+
+EXIT=0
+# (cat /sys/kernel/debug/cec/cec0/status; grep -E 'GICv3 +(79|120|179|181) ' /proc/interrupts; /tmp/drm-vblank-measure --cec); printf '\nEXIT=%s\n' $?
+enabled: 1
+configured: 1
+configuring: 0
+phys_addr: 1.0.0.0
+number of LAs: 1
+LA mask: 0x0010
+transmitting message: 4f a6 06 10 00 00 (reply: , timeout: 0ms)
+pending transmits: 2
+queued tx message: 4f 84 10 00 04 (reply: , timeout: 0ms)
+queued tx message: 4f 87 00 0c 03 (reply: , timeout: 0ms)
+AON CEC events: 0x40, TX status: 0x102, RX header: 0x0, timeouts: 0
+  19:          0          0          0          0  GICv3      79 Level     f8001000.ir
+  21:          0          0          0          0  GICv3     181 Level     hi3798mv320-vdec-smmu
+  25:          0          0          0          0  GICv3     120 Level     hi3798mv320-hpd
+  26:          4          0          0          0  GICv3     179 Level     hi3798mv320-aon
+aon_clocks=0x60691151
+aon_osc_div=0x00007cf1
+aon_hpd=0x00000003
+aon_irq_enable=0x00001841
+aon_irq_pending=0x00000000
+cec_timing=0xa08014cc
+cec_tx_status=0x00000102
+cec_ctrl=0x01020000
+cec_rx_header=0x00000000
+cec_initiator=0x00000004
+cec_dest=0x0000000f
+cec_capture=0x00000010
+
+EXIT=0
+# (/tmp/cec-ir-tools/lib/ld-musl-aarch64.so.1 --library-path /tmp/cec-ir-tools/usr/lib /tmp/cec-ir-tools/usr/bin/cec-ctl -d /dev/cec0 --verbose --to 0 --image-view-on); printf '\nEXIT=%s\n' $?
+Driver Info:
+	Driver Name                : hi3798mv320-vdp
+	Adapter Name               : hi3798mv320-cec
+	Capabilities               : 0x0000030e
+		Logical Addresses
+		Transmit
+		Passthrough
+		Connector Info
+		Reply Vendor ID
+	Driver version             : 7.3.6
+	Available Logical Addresses: 1
+	DRM Connector Info         : card 0, connector 47
+	Physical Address           : 1.0.0.0
+	Logical Address Mask       : 0x0010
+	CEC Version                : 2.0
+	Vendor ID                  : 0x000c03 (HDMI)
+	OSD Name                   : 'Playback'
+	Logical Addresses          : 1 (Allow RC Passthrough)
+
+	  Logical Address          : 4 (Playback Device 1)
+	    Primary Device Type    : Playback
+	    Logical Address Type   : Playback
+	    All Device Types       : Playback
+	    RC TV Profile          : None
+	    Device Features        :
+		None
+
+
+Transmit from Playback Device 1 to TV (4 to 0):
+IMAGE_VIEW_ON (0x04)
+	Sequence: 5 Tx Timestamp: 9.985873s
+	Tx, Not Acknowledged (4), Max Retries
+
+EXIT=0
+# (cat /sys/kernel/debug/cec/cec0/status; grep -E 'GICv3 +(79|120|179|181) ' /proc/interrupts; /tmp/drm-vblank-measure --cec); printf '\nEXIT=%s\n' $?
+enabled: 1
+configured: 1
+configuring: 0
+phys_addr: 1.0.0.0
+number of LAs: 1
+LA mask: 0x0010
+pending transmits: 0
+AON CEC events: 0x40, TX status: 0x102, RX header: 0x0, timeouts: 0
+  19:          0          0          0          0  GICv3      79 Level     f8001000.ir
+  21:          0          0          0          0  GICv3     181 Level     hi3798mv320-vdec-smmu
+  25:          0          0          0          0  GICv3     120 Level     hi3798mv320-hpd
+  26:         11          0          0          0  GICv3     179 Level     hi3798mv320-aon
+aon_clocks=0x60691151
+aon_osc_div=0x00007cf1
+aon_hpd=0x00000003
+aon_irq_enable=0x00001841
+aon_irq_pending=0x00000000
+cec_timing=0xa08014cc
+cec_tx_status=0x00000102
+cec_ctrl=0x00020000
+cec_rx_header=0x00000000
+cec_initiator=0x00000004
+cec_dest=0x00000000
+cec_capture=0x00000010
+
+EXIT=0
+# (/tmp/cec-ir-tools/lib/ld-musl-aarch64.so.1 --library-path /tmp/cec-ir-tools/usr/lib /tmp/cec-ir-tools/usr/bin/cec-ctl -d /dev/cec0 --verbose --to 15 --active-source phys-addr=1.0.0.0); printf '\nEXIT=%s\n' $?
+Driver Info:
+	Driver Name                : hi3798mv320-vdp
+	Adapter Name               : hi3798mv320-cec
+	Capabilities               : 0x0000030e
+		Logical Addresses
+		Transmit
+		Passthrough
+		Connector Info
+		Reply Vendor ID
+	Driver version             : 7.3.6
+	Available Logical Addresses: 1
+	DRM Connector Info         : card 0, connector 47
+	Physical Address           : 1.0.0.0
+	Logical Address Mask       : 0x0010
+	CEC Version                : 2.0
+	Vendor ID                  : 0x000c03 (HDMI)
+	OSD Name                   : 'Playback'
+	Logical Addresses          : 1 (Allow RC Passthrough)
+
+	  Logical Address          : 4 (Playback Device 1)
+	    Primary Device Type    : Playback
+	    Logical Address Type   : Playback
+	    All Device Types       : Playback
+	    RC TV Profile          : None
+	    Device Features        :
+		None
+
+
+Transmit from Playback Device 1 to all (4 to 15):
+ACTIVE_SOURCE (0x82):
+	phys-addr: 1.0.0.0
+	Sequence: 6 Tx Timestamp: 10.364537s
+	Tx, OK
+
+EXIT=0
+# (cat /sys/kernel/debug/cec/cec0/status; grep -E 'GICv3 +(79|120|179|181) ' /proc/interrupts; /tmp/drm-vblank-measure --cec); printf '\nEXIT=%s\n' $?
+enabled: 1
+configured: 1
+configuring: 0
+phys_addr: 1.0.0.0
+number of LAs: 1
+LA mask: 0x0010
+pending transmits: 0
+AON CEC events: 0xc00, TX status: 0x102, RX header: 0x0, timeouts: 0
+  19:          0          0          0          0  GICv3      79 Level     f8001000.ir
+  21:          0          0          0          0  GICv3     181 Level     hi3798mv320-vdec-smmu
+  25:          0          0          0          0  GICv3     120 Level     hi3798mv320-hpd
+  26:         12          0          0          0  GICv3     179 Level     hi3798mv320-aon
+aon_clocks=0x60691151
+aon_osc_div=0x00007cf1
+aon_hpd=0x00000003
+aon_irq_enable=0x00001841
+aon_irq_pending=0x00000000
+cec_timing=0xa08014cc
+cec_tx_status=0x00000102
+cec_ctrl=0x00820000
+cec_rx_header=0x00000000
+cec_initiator=0x00000004
+cec_dest=0x0000000f
+cec_capture=0x00000010
+
+EXIT=0
+# (/tmp/cec-ir-tools/lib/ld-musl-aarch64.so.1 --library-path /tmp/cec-ir-tools/usr/lib /tmp/cec-ir-tools/usr/bin/cec-ctl -d /dev/cec0 --verbose --to 0 --give-device-vendor-id); printf '\nEXIT=%s\n' $?
+Driver Info:
+	Driver Name                : hi3798mv320-vdp
+	Adapter Name               : hi3798mv320-cec
+	Capabilities               : 0x0000030e
+		Logical Addresses
+		Transmit
+		Passthrough
+		Connector Info
+		Reply Vendor ID
+	Driver version             : 7.3.6
+	Available Logical Addresses: 1
+	DRM Connector Info         : card 0, connector 47
+	Physical Address           : 1.0.0.0
+	Logical Address Mask       : 0x0010
+	CEC Version                : 2.0
+	Vendor ID                  : 0x000c03 (HDMI)
+	OSD Name                   : 'Playback'
+	Logical Addresses          : 1 (Allow RC Passthrough)
+
+	  Logical Address          : 4 (Playback Device 1)
+	    Primary Device Type    : Playback
+	    Logical Address Type   : Playback
+	    All Device Types       : Playback
+	    RC TV Profile          : None
+	    Device Features        :
+		None
+
+
+Transmit from Playback Device 1 to TV (4 to 0):
+GIVE_DEVICE_VENDOR_ID (0x8c)
+	Sequence: 7 Tx Timestamp: 10.822033s
+	Tx, Not Acknowledged (4), Max Retries
+
+EXIT=0
+# (cat /sys/kernel/debug/cec/cec0/status; grep -E 'GICv3 +(79|120|179|181) ' /proc/interrupts; /tmp/drm-vblank-measure --cec); printf '\nEXIT=%s\n' $?
+enabled: 1
+configured: 1
+configuring: 0
+phys_addr: 1.0.0.0
+number of LAs: 1
+LA mask: 0x0010
+pending transmits: 0
+AON CEC events: 0x40, TX status: 0x102, RX header: 0x0, timeouts: 0
+  19:          0          0          0          0  GICv3      79 Level     f8001000.ir
+  21:          0          0          0          0  GICv3     181 Level     hi3798mv320-vdec-smmu
+  25:          0          0          0          0  GICv3     120 Level     hi3798mv320-hpd
+  26:         16          0          0          0  GICv3     179 Level     hi3798mv320-aon
+aon_clocks=0x60691151
+aon_osc_div=0x00007cf1
+aon_hpd=0x00000003
+aon_irq_enable=0x00001841
+aon_irq_pending=0x00000000
+cec_timing=0xa08014cc
+cec_tx_status=0x00000102
+cec_ctrl=0x00020000
+cec_rx_header=0x00000000
+cec_initiator=0x00000004
+cec_dest=0x00000000
+cec_capture=0x00000010
+
+EXIT=0
+# (/tmp/cec-ir-tools/lib/ld-musl-aarch64.so.1 --library-path /tmp/cec-ir-tools/usr/lib /tmp/cec-ir-tools/usr/bin/cec-ctl -d /dev/cec0 --verbose --to 0 --give-osd-name); printf '\nEXIT=%s\n' $?
+Driver Info:
+	Driver Name                : hi3798mv320-vdp
+	Adapter Name               : hi3798mv320-cec
+	Capabilities               : 0x0000030e
+		Logical Addresses
+		Transmit
+		Passthrough
+		Connector Info
+		Reply Vendor ID
+	Driver version             : 7.3.6
+	Available Logical Addresses: 1
+	DRM Connector Info         : card 0, connector 47
+	Physical Address           : 1.0.0.0
+	Logical Address Mask       : 0x0010
+	CEC Version                : 2.0
+	Vendor ID                  : 0x000c03 (HDMI)
+	OSD Name                   : 'Playback'
+	Logical Addresses          : 1 (Allow RC Passthrough)
+
+	  Logical Address          : 4 (Playback Device 1)
+	    Primary Device Type    : Playback
+	    Logical Address Type   : Playback
+	    All Device Types       : Playback
+	    RC TV Profile          : None
+	    Device Features        :
+		None
+
+
+Transmit from Playback Device 1 to TV (4 to 0):
+GIVE_OSD_NAME (0x46)
+	Sequence: 8 Tx Timestamp: 11.279347s
+	Tx, Not Acknowledged (4), Max Retries
+
+EXIT=0
+# (cat /sys/kernel/debug/cec/cec0/status; grep -E 'GICv3 +(79|120|179|181) ' /proc/interrupts; /tmp/drm-vblank-measure --cec); printf '\nEXIT=%s\n' $?
+enabled: 1
+configured: 1
+configuring: 0
+phys_addr: 1.0.0.0
+number of LAs: 1
+LA mask: 0x0010
+pending transmits: 0
+AON CEC events: 0x40, TX status: 0x102, RX header: 0x0, timeouts: 0
+  19:          0          0          0          0  GICv3      79 Level     f8001000.ir
+  21:          0          0          0          0  GICv3     181 Level     hi3798mv320-vdec-smmu
+  25:          0          0          0          0  GICv3     120 Level     hi3798mv320-hpd
+  26:         20          0          0          0  GICv3     179 Level     hi3798mv320-aon
+aon_clocks=0x60691151
+aon_osc_div=0x00007cf1
+aon_hpd=0x00000003
+aon_irq_enable=0x00001841
+aon_irq_pending=0x00000000
+cec_timing=0xa08014cc
+cec_tx_status=0x00000102
+cec_ctrl=0x00020000
+cec_rx_header=0x00000000
+cec_initiator=0x00000004
+cec_dest=0x00000000
+cec_capture=0x00000010
+
+EXIT=0
+# (/tmp/cec-ir-tools/lib/ld-musl-aarch64.so.1 --library-path /tmp/cec-ir-tools/usr/lib /tmp/cec-ir-tools/usr/bin/cec-ctl -d /dev/cec0 --show-topology); printf '\nEXIT=%s\n' $?
+Driver Info:
+	Driver Name                : hi3798mv320-vdp
+	Adapter Name               : hi3798mv320-cec
+	Capabilities               : 0x0000030e
+		Logical Addresses
+		Transmit
+		Passthrough
+		Connector Info
+		Reply Vendor ID
+	Driver version             : 7.3.6
+	Available Logical Addresses: 1
+	DRM Connector Info         : card 0, connector 47
+	Physical Address           : 1.0.0.0
+	Logical Address Mask       : 0x0010
+	CEC Version                : 2.0
+	Vendor ID                  : 0x000c03 (HDMI)
+	OSD Name                   : 'Playback'
+	Logical Addresses          : 1 (Allow RC Passthrough)
+
+	  Logical Address          : 4 (Playback Device 1)
+	    Primary Device Type    : Playback
+	    Logical Address Type   : Playback
+	    All Device Types       : Playback
+	    RC TV Profile          : None
+	    Device Features        :
+		None
+
+
+	Topology:
+
+	    1.0.0.0: Playback Device 1
+
+EXIT=0
+# (cat /sys/kernel/debug/cec/cec0/status; grep -E 'GICv3 +(79|120|179|181) ' /proc/interrupts; /tmp/drm-vblank-measure --cec); printf '\nEXIT=%s\n' $?
+enabled: 1
+configured: 1
+configuring: 0
+phys_addr: 1.0.0.0
+number of LAs: 1
+LA mask: 0x0010
+pending transmits: 0
+AON CEC events: 0x40, TX status: 0x102, RX header: 0x0, timeouts: 0
+  19:          0          0          0          0  GICv3      79 Level     f8001000.ir
+  21:          0          0          0          0  GICv3     181 Level     hi3798mv320-vdec-smmu
+  25:          0          0          0          0  GICv3     120 Level     hi3798mv320-hpd
+  26:         48          0          0          0  GICv3     179 Level     hi3798mv320-aon
+aon_clocks=0x60691151
+aon_osc_div=0x00007cf1
+aon_hpd=0x00000003
+aon_irq_enable=0x00001841
+aon_irq_pending=0x00000000
+cec_timing=0xa08014cc
+cec_tx_status=0x00000102
+cec_ctrl=0x00020000
+cec_rx_header=0x00000000
+cec_initiator=0x00000004
+cec_dest=0x0000000e
+cec_capture=0x00000010
+
+EXIT=0
+# (cat /sys/kernel/debug/cec/cec0/status; grep -E 'GICv3 +(79|120|179|181) ' /proc/interrupts; /tmp/drm-vblank-measure --cec); printf '\nEXIT=%s\n' $?
+enabled: 1
+configured: 1
+configuring: 0
+phys_addr: 1.0.0.0
+number of LAs: 1
+LA mask: 0x0010
+pending transmits: 0
+AON CEC events: 0x40, TX status: 0x102, RX header: 0x0, timeouts: 0
+  19:          0          0          0          0  GICv3      79 Level     f8001000.ir
+  21:          0          0          0          0  GICv3     181 Level     hi3798mv320-vdec-smmu
+  25:          0          0          0          0  GICv3     120 Level     hi3798mv320-hpd
+  26:         48          0          0          0  GICv3     179 Level     hi3798mv320-aon
+aon_clocks=0x60691151
+aon_osc_div=0x00007cf1
+aon_hpd=0x00000003
+aon_irq_enable=0x00001841
+aon_irq_pending=0x00000000
+cec_timing=0xa08014cc
+cec_tx_status=0x00000102
+cec_ctrl=0x00020000
+cec_rx_header=0x00000000
+cec_initiator=0x00000004
+cec_dest=0x0000000e
+cec_capture=0x00000010
+
+EXIT=0
+#

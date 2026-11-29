@@ -1,0 +1,17 @@
+--- build.log ---
+Empty kernel output directory: /home/hedc/hg680kd-mainline/out/arm64-7.3.6-efistub/clean.Z0iwCr1X/build
+aarch64-linux-gcc (GCC) 14.2.0
+/home/hedc/hg680kd-mainline/out/arm64-7.3.6-cec-ir/clean.MydCuUeX/release/boot.img: OK
+/home/hedc/hg680kd-mainline/out/arm64-7.3.6-cec-ir/clean.MydCuUeX/build/.config: OK
+/home/hedc/hg680kd-mainline/out/arm64-7.3.6-cec-ir/clean.MydCuUeX/release/cec-ir.dtb: OK
+/home/hedc/hg680kd-mainline/out/release-arm64-7.3.6-aiao/initramfs.cpio: OK
+  OBJCOPY arch/arm64/boot/Image
+
+--- edk2-build.log ---
+Ran 303 tests in 1.358s
+lto-wrapper: warning: using serial compilation of 2 LTRANS jobs
+lto-wrapper: warning: using serial compilation of 3 LTRANS jobs
+lto-wrapper: warning: using serial compilation of 13 LTRANS jobs
+DXE [99%Full] 4046848 (0x3dc000) total, 4043288 (0x3db218) used, 3560 (0xde8) free
+Build total time: 00:00:26
+40da588d9c8b8701a31c072054af600a6f9e816ae9b1864a384441e17d897951  hg680kd-edk2-shell.uImage (4194368 bytes, CRC32=7aae2ed9, TFTP address=0x01ffffc0)

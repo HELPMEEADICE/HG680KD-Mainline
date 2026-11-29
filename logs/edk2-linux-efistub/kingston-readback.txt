@@ -1,0 +1,6 @@
+--- kingston-readback.txt ---
+Verified Kingston serial 0E8369016DE7, MBR 5845BFEB, FAT32 LBA 2048, mount J:\
+0daa39029e06f68531fa9412efca67d1781ece6f43a2eb248affae8eba40c75d  J:\EFI\Linux\Image.efi
+5648ec6c7afdb59f41497c79f6156619b6728b191b3e153cdf50c7dc6f054677  J:\EFI\Linux\hi3798mv320-fiberhome-hg680kd-arm64.dtb
+d88b393ed0ca848d6e034d75ae9a82c1baeb9c102d421cb2f22db8237c705d5b  J:\EFI\Linux\Startup.nsh
+Kingston safely ejected

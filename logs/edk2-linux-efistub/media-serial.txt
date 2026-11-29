@@ -1,0 +1,30 @@
+--- board-com4.txt ---
+vblank_irqs 657 in_blank 656 last_irq_state 01b10043 unexpected_status 00000000 underflow_irqs 0
+fetch_underflow 00000000
+vblank_irqs 1328 in_blank 1327 last_irq_state 00500043 unexpected_status 00000000 underflow_irqs 0
+vblank_irqs 1707 in_blank 1706 last_irq_state 007a0023 unexpected_status 00000000 underflow_irqs 0
+vblank_irqs 2353 in_blank 2352 last_irq_state 01850023 unexpected_status 00000000 underflow_irqs 0
+vblank_irqs 2998 in_blank 2997 last_irq_state 00840043 unexpected_status 00000000 underflow_irqs 0
+vblank_irqs 3640 in_blank 3639 last_irq_state 0181002b unexpected_status 00000000 underflow_irqs 0
+# [host] main10-av.mkv 1080/1080, 60.0 FPS, 0 missed vblanks, VDH +1080
+vblank_irqs 5238 in_blank 5237 last_irq_state 00400023 unexpected_status 00000000 underflow_irqs 0
+vblank_irqs 6491 in_blank 6490 last_irq_state 01410023 unexpected_status 00000000 underflow_irqs 0
+# [host] Lima -p 1 -n 16 matched 16/16 jobs, INTID 126 +32
+# [host] Media regression on the new CH340, same firmware and EFI image, cold RAM boot.
+vblank_irqs 1122 in_blank 1122 last_irq_state 004e0043 unexpected_status 00000000 underflow_irqs 0
+# [host] Lima -p 2 -n 16 matched 16/16 jobs, INTID 126 +32
+# [host] Lima -a -n 32 matched 32/32 jobs, INTID 126 +64
+# [host] JPGD 1080p passed, INTID 129 +1
+# [host] VDEC/VDP/AIAO IRQ deltas [1080, 1097, 1800], SMMU INTID 181=0
+# [host] Lima, JPGD, VDEC, VDP and AIAO regression passed
+# [host] Mesa Lima GLES passed, INTID 126 +180
+vblank_irqs 3615 in_blank 3615 last_irq_state 01130043 unexpected_status 00000000 underflow_irqs 0
+vblank_irqs 3900 in_blank 3900 last_irq_state 00300043 unexpected_status 00000000 underflow_irqs 0
+# [host] Media regression and 1080p60 console restoration verified
+
+--- final.txt ---
+vblank_irqs 3900 in_blank 3900 last_irq_state 00300043 unexpected_status 00000000 underflow_irqs 0
+fetch_underflow 00000000
+rootfs / rootfs rw,size=793940k,nr_inodes=198485 0 0
+efivarfs /sys/firmware/efi/efivars efivarfs ro,relatime 0 0
+major minor  #blocks  name

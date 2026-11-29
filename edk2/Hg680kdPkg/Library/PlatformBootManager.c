@@ -3,6 +3,7 @@
 #include <Uefi.h>
 #include <Guid/EventGroup.h>
 #include <Guid/SerialPortLibVendor.h>
+#include <Library/BaseLib.h>
 #include <Library/DebugLib.h>
 #include <Library/DevicePathLib.h>
 #include <Library/DxeServicesLib.h>
@@ -15,6 +16,7 @@
 #include <Protocol/DevicePath.h>
 #include <Protocol/GraphicsOutput.h>
 #include <Protocol/NonDiscoverableDevice.h>
+#include <Protocol/SimpleFileSystem.h>
 
 #ifdef HG680KD_WOA_ROUND1
 #include "../Include/WoaRound1.h"
@@ -70,6 +72,118 @@ STATIC CONST EFI_GUID  mShellFile = {
   0x7c04a583, 0x9e3e, 0x4f1c, { 0xad, 0x65, 0xe0, 0x52, 0x68, 0xd0, 0xb4, 0xd1 }
 };
 
+#ifdef HG680KD_LINUX_EFISTUB
+#define LINUX_IMAGE  L"\\EFI\\Linux\\Image.efi"
+#define LINUX_DTB    L"\\EFI\\Linux\\hi3798mv320-fiberhome-hg680kd-arm64.dtb"
+
+STATIC CHAR16  mLinuxOptions[] = L"dtb=" LINUX_DTB
+  L" acpi=off console=tty0 console=ttyAMA0,115200n8"
+  L" earlycon=pl011,mmio32,0xf8b00000 clk_ignore_unused cma=384M ro";
+
+STATIC BOOLEAN
+IsKingstonPartition (
+  IN EFI_DEVICE_PATH_PROTOCOL  *Path
+  )
+{
+  HARDDRIVE_DEVICE_PATH  *Partition;
+
+  for (; (Path != NULL) && !IsDevicePathEnd (Path); Path = NextDevicePathNode (Path)) {
+    if ((DevicePathType (Path) == MEDIA_DEVICE_PATH) &&
+        (DevicePathSubType (Path) == MEDIA_HARDDRIVE_DP) &&
+        (DevicePathNodeLength (Path) == sizeof (*Partition))) {
+      Partition = (HARDDRIVE_DEVICE_PATH *)Path;
+      return (Partition->MBRType == MBR_TYPE_PCAT) &&
+             (Partition->SignatureType == SIGNATURE_TYPE_MBR) &&
+             (ReadUnaligned32 ((CONST UINT32 *)Partition->Signature) == 0x5845bfeb) &&
+             (Partition->PartitionNumber == 1) && (Partition->PartitionStart == 0x800) &&
+             (Partition->PartitionSize == 0x7385800);
+    }
+  }
+
+  return FALSE;
+}
+
+STATIC EFI_STATUS
+RegisterLinuxBootOption (
+  VOID
+  )
+{
+  EFI_STATUS                       Status;
+  EFI_HANDLE                       *Handles;
+  EFI_HANDLE                       Volume;
+  UINTN                            Count;
+  UINTN                            Index;
+  EFI_SIMPLE_FILE_SYSTEM_PROTOCOL  *FileSystem;
+  EFI_FILE_PROTOCOL                *Root;
+  EFI_FILE_PROTOCOL                *File;
+  EFI_DEVICE_PATH_PROTOCOL         *Path;
+  EFI_BOOT_MANAGER_LOAD_OPTION     Option;
+
+  Status = gBS->LocateHandleBuffer (ByProtocol, &gEfiSimpleFileSystemProtocolGuid,
+                  NULL, &Count, &Handles);
+  if (EFI_ERROR (Status)) {
+    return Status;
+  }
+
+  Volume = NULL;
+  for (Index = 0; Index < Count; Index++) {
+    if (IsKingstonPartition (DevicePathFromHandle (Handles[Index]))) {
+      if (Volume != NULL) {
+        FreePool (Handles);
+        return EFI_NO_MAPPING;
+      }
+
+      Volume = Handles[Index];
+    }
+  }
+
+  FreePool (Handles);
+  if (Volume == NULL) {
+    return EFI_NOT_FOUND;
+  }
+
+  Status = gBS->HandleProtocol (Volume, &gEfiSimpleFileSystemProtocolGuid, (VOID **)&FileSystem);
+  if (EFI_ERROR (Status)) {
+    return Status;
+  }
+
+  Status = FileSystem->OpenVolume (FileSystem, &Root);
+  if (EFI_ERROR (Status)) {
+    return Status;
+  }
+
+  Status = Root->Open (Root, &File, LINUX_IMAGE, EFI_FILE_MODE_READ, 0);
+  if (!EFI_ERROR (Status)) {
+    File->Close (File);
+    Status = Root->Open (Root, &File, LINUX_DTB, EFI_FILE_MODE_READ, 0);
+    if (!EFI_ERROR (Status)) {
+      File->Close (File);
+    }
+  }
+
+  Root->Close (Root);
+  if (EFI_ERROR (Status)) {
+    return Status;
+  }
+
+  Path = FileDevicePath (Volume, LINUX_IMAGE);
+  if (Path == NULL) {
+    return EFI_OUT_OF_RESOURCES;
+  }
+
+  Status = EfiBootManagerInitializeLoadOption (&Option, LoadOptionNumberUnassigned,
+             LoadOptionTypeBoot, LOAD_OPTION_ACTIVE | LOAD_OPTION_CATEGORY_APP,
+             L"HG680KD Linux 7.3.6 (EFI Stub)", Path, (UINT8 *)mLinuxOptions, sizeof (mLinuxOptions));
+  FreePool (Path);
+  if (!EFI_ERROR (Status)) {
+    Status = EfiBootManagerAddLoadOptionVariable (&Option, 0);
+    EfiBootManagerFreeLoadOption (&Option);
+  }
+
+  return Status;
+}
+#endif
+
 VOID
 EFIAPI
 PlatformBootManagerBeforeConsole (
@@ -124,7 +238,10 @@ PlatformBootManagerAfterConsole (
   VOID
   )
 {
-#ifdef HG680KD_WOA_ROUND1
+#if defined (HG680KD_LINUX_EFISTUB)
+  // Enter FrontPage before BDS can try the Kingston's removable-media fallback.
+  PlatformBootManagerUnableToBoot ();
+#elif defined (HG680KD_WOA_ROUND1)
   CONST HG_WOA_PAYLOAD       *Payload = (CONST HG_WOA_PAYLOAD *)(UINTN)HG_WOA_PAYLOAD_BASE;
   STATIC CONST EFI_GUID      FileGuid = HG_WOA_FILE_GUID;
   EFI_DEVICE_PATH_PROTOCOL   *Path;
@@ -156,13 +273,27 @@ PlatformBootManagerWaitCallback (
 {
 }
 
+STATIC VOID
+BootFrontPage (
+  VOID
+  )
+{
+  EFI_BOOT_MANAGER_LOAD_OPTION  FrontPage;
+
+  if (!EFI_ERROR (EfiBootManagerGetBootManagerMenu (&FrontPage))) {
+    gST->ConOut->SetAttribute (gST->ConOut, EFI_TEXT_ATTR (EFI_WHITE, EFI_BLUE));
+    EfiBootManagerBoot (&FrontPage);
+    EfiBootManagerFreeLoadOption (&FrontPage);
+    gST->ConOut->SetAttribute (gST->ConOut, EFI_TEXT_ATTR (EFI_LIGHTGRAY, EFI_BLACK));
+  }
+}
+
 VOID
 EFIAPI
 PlatformBootManagerUnableToBoot (
   VOID
   )
 {
-  EFI_BOOT_MANAGER_LOAD_OPTION  FrontPage;
   EFI_BOOT_MANAGER_LOAD_OPTION  Shell;
   EFI_DEVICE_PATH_PROTOCOL      *ShellPath;
   EFI_STATUS                    Status;
@@ -187,16 +318,18 @@ PlatformBootManagerUnableToBoot (
     DEBUG ((DEBUG_ERROR, "HG680KD BDS could not register the Shell option: %r\n", Status));
   }
 
-  Status = EfiBootManagerGetBootManagerMenu (&FrontPage);
-  if (!EFI_ERROR (Status)) {
-    gST->ConOut->SetAttribute (gST->ConOut, EFI_TEXT_ATTR (EFI_WHITE, EFI_BLUE));
-    EfiBootManagerBoot (&FrontPage);
-    EfiBootManagerFreeLoadOption (&FrontPage);
-    gST->ConOut->SetAttribute (gST->ConOut, EFI_TEXT_ATTR (EFI_LIGHTGRAY, EFI_BLACK));
+#ifdef HG680KD_LINUX_EFISTUB
+  Status = RegisterLinuxBootOption ();
+  DEBUG ((DEBUG_ERROR, "HG680KD Linux EFI Stub boot option: %r\n", Status));
+  for (;;) {
+    BootFrontPage ();
+    EfiBootManagerBoot (&Shell);
   }
-
+#else
+  BootFrontPage ();
   EfiBootManagerBoot (&Shell);
   DEBUG ((DEBUG_INFO, "HG680KD Shell returned to BDS: %r. Resetting.\n", Shell.Status));
   EfiBootManagerFreeLoadOption (&Shell);
   gRT->ResetSystem (EfiResetCold, EFI_SUCCESS, 0, NULL);
+#endif
 }

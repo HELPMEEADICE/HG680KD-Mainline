@@ -1,0 +1,90 @@
+{
+  "sha256": "0daa39029e06f68531fa9412efca67d1781ece6f43a2eb248affae8eba40c75d",
+  "cec": {
+    "physical_address": "1.0.0.0",
+    "irq_counts": [
+      4,
+      48,
+      48
+    ],
+    "messages": {
+      "image-view-on": {
+        "exit": 0,
+        "status": [
+          "Tx, Not Acknowledged (4), Max Retries"
+        ]
+      },
+      "active-source": {
+        "exit": 0,
+        "status": [
+          "Tx, OK"
+        ]
+      },
+      "give-device-vendor-id": {
+        "exit": 0,
+        "status": [
+          "Tx, Not Acknowledged (4), Max Retries"
+        ]
+      },
+      "give-osd-name": {
+        "exit": 0,
+        "status": [
+          "Tx, Not Acknowledged (4), Max Retries"
+        ]
+      }
+    }
+  },
+  "ir": {
+    "device": "/dev/input/event0",
+    "keymap_reload": true,
+    "irq_counts": [
+      0,
+      0
+    ],
+    "pulses": 0,
+    "input_events": 0
+  },
+  "hpd": {
+    "initial_polls": 1,
+    "initial_reprobe_seconds": 0.44,
+    "polls_after_restore": 1,
+    "reprobe_seconds_after_settle": 0.44,
+    "aon_irq_counts": [
+      57,
+      58,
+      65
+    ],
+    "intid120_counts": [
+      0,
+      0,
+      0
+    ],
+    "physical_addresses": [
+      "1.0.0.0",
+      "f.f.f.f",
+      "1.0.0.0"
+    ]
+  },
+  "first_hpd_attempt": "HPD override did not invalidate and restore CEC address on INTID 179",
+  "hpd_recheck": {
+    "initial_polls": 1,
+    "initial_reprobe_seconds": 0.44,
+    "polls_after_restore": 1,
+    "reprobe_seconds_after_settle": 0.44,
+    "aon_irq_counts": [
+      57,
+      58,
+      65
+    ],
+    "intid120_counts": [
+      0,
+      0,
+      0
+    ],
+    "physical_addresses": [
+      "1.0.0.0",
+      "f.f.f.f",
+      "1.0.0.0"
+    ]
+  }
+}

@@ -1,0 +1,26 @@
+--- hpd-recheck-com4.txt ---
+  #2 3840x2160 60.00 3840 4016 4104 4400 2160 2168 2178 2250 594000 flags: phsync, pvsync; type: driver
+connected
+	Physical Address           : 1.0.0.0
+  21:          0          0          0          0  GICv3     181 Level     hi3798mv320-vdec-smmu
+  25:          0          0          0          0  GICv3     120 Level     hi3798mv320-hpd
+  26:         57          0          0          0  GICv3     179 Level     hi3798mv320-aon
+disconnected
+	Physical Address           : f.f.f.f
+  21:          0          0          0          0  GICv3     181 Level     hi3798mv320-vdec-smmu
+  25:          0          0          0          0  GICv3     120 Level     hi3798mv320-hpd
+  26:         58          0          0          0  GICv3     179 Level     hi3798mv320-aon
+Hardware HPD override 00007cf3, sampled status 00000002 and events 00000002
+Restored hardware HPD control 00007cf1
+  #2 3840x2160 60.00 3840 4016 4104 4400 2160 2168 2178 2250 594000 flags: phsync, pvsync; type: driver
+connected
+	Physical Address           : 1.0.0.0
+  21:          0          0          0          0  GICv3     181 Level     hi3798mv320-vdec-smmu
+  25:          0          0          0          0  GICv3     120 Level     hi3798mv320-hpd
+  26:         65          0          0          0  GICv3     179 Level     hi3798mv320-aon
+vblank_irqs 3992 in_blank 3992 last_irq_state 00340043 unexpected_status 00000000 underflow_irqs 0
+fetch_underflow 00000000
+  21:          0          0          0          0  GICv3     181 Level     hi3798mv320-vdec-smmu
+  21:          0          0          0          0  GICv3     181 Level     hi3798mv320-vdec-smmu
+  25:          0          0          0          0  GICv3     120 Level     hi3798mv320-hpd
+  26:         66          0          0          0  GICv3     179 Level     hi3798mv320-aon

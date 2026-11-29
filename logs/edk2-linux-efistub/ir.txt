@@ -1,0 +1,239 @@
+(ls -l /sys/class/rc/rc0; ls -l /dev/lirc0; cat /sys/class/rc/rc0/protocols; /tmp/cec-ir-tools/lib/ld-musl-aarch64.so.1 --library-path /tmp/cec-ir-tools/usr/lib /tmp/cec-ir-tools/usr/bin/ir-keytable -s rc0; /tmp/cec-ir-tools/lib/ld-musl-aarch64.so.1 --library-path /tmp/cec-ir-tools/usr/lib /tmp/cec-ir-tools/usr/bin/ir-keytable -s rc0 -r; /tmp/cec-ir-tools/lib/ld-musl-aarch64.so.1 --library-path /tmp/cec-ir-tools/usr/lib /tmp/cec-ir-tools/usr/bin/ir-ctl -d /dev/lirc0 --features); printf '\nEXIT=%s\n' $?
+lrwxrwxrwx    1         0 /sys/class/rc/rc0 -> ../../devices/platform/soc/f8001000.ir/rc/rc0
+crw-------    1  252,   0 /dev/lirc0
+[nec] [lirc]
+Found /sys/class/rc/rc0/ with:
+	Name: HG680KD infrared receiver
+	Driver: hi3798mv320-ir
+	Default keymap: rc-fiberhome-hg680kd
+	Input device: /dev/input/event0
+	LIRC device: /dev/lirc0
+	Supported kernel protocols: lirc nec
+	Enabled kernel protocols: lirc nec
+	bus: 25, vendor/product: 0000:0000, version: 0x0000
+	Repeat delay: 500 ms, repeat period: 125 ms
+scancode 0x1110 = KEY_PAGEDOWN (0x6d)
+scancode 0x1111 = KEY_RIGHT (0x6a)
+scancode 0x1112 = KEY_BACK (0x9e)
+scancode 0x1113 = KEY_FASTFORWARD (0xd0)
+scancode 0x1114 = KEY_UP (0x67)
+scancode 0x1115 = KEY_ENTER (0x1c)
+scancode 0x1116 = KEY_DOWN (0x6c)
+scancode 0x1117 = KEY_STOP (0x80)
+scancode 0x1118 = KEY_PAGEUP (0x68)
+scancode 0x111a = KEY_F11 (0x57)
+scancode 0x111b = KEY_PLAYPAUSE (0xa4)
+scancode 0x111c = KEY_VOLUMEDOWN (0x72)
+scancode 0x111d = KEY_LEFT (0x69)
+scancode 0x111e = KEY_HOME (0x66)
+scancode 0x111f = KEY_REWIND (0xa8)
+scancode 0x112a = KEY_AUDIO (0x188)
+scancode 0x1140 = KEY_3 (0x04)
+scancode 0x1141 = KEY_2 (0x03)
+scancode 0x1142 = KEY_1 (0x02)
+scancode 0x1143 = KEY_POWER (0x74)
+scancode 0x1144 = KEY_6 (0x07)
+scancode 0x1145 = KEY_5 (0x06)
+scancode 0x1146 = KEY_4 (0x05)
+scancode 0x1147 = KEY_MUTE (0x71)
+scancode 0x1148 = KEY_9 (0x0a)
+scancode 0x1149 = KEY_8 (0x09)
+scancode 0x114a = KEY_7 (0x08)
+scancode 0x114b = KEY_VOLUMEUP (0x73)
+scancode 0x114d = KEY_0 (0x0b)
+scancode 0x1150 = KEY_CHANNELDOWN (0x193)
+scancode 0x1151 = KEY_CHANNELUP (0x192)
+scancode 0x1153 = KEY_F4 (0x3e)
+scancode 0x1155 = KEY_SETUP (0x8d)
+scancode 0x1157 = KEY_F3 (0x3d)
+scancode 0x1159 = KEY_BACKSPACE (0x0e)
+scancode 0x115b = KEY_F2 (0x3c)
+scancode 0x115d = KEY_MENU (0x8b)
+scancode 0x115f = KEY_F1 (0x3b)
+Enabled kernel protocols: lirc nec
+Receive features /dev/lirc0:
+ - Device can receive raw IR
+ - Can report decoded scancodes and protocol
+ - Resolution 10 microseconds
+ - Receiving timeout 40000 microseconds
+Send features /dev/lirc0:
+ - Device cannot send
+
+EXIT=0
+# (/tmp/cec-ir-tools/lib/ld-musl-aarch64.so.1 --library-path /tmp/cec-ir-tools/usr/lib /tmp/cec-ir-tools/usr/bin/ir-keytable -s rc0 -k 0x1114=KEY_DOWN && /tmp/cec-ir-tools/lib/ld-musl-aarch64.so.1 --library-path /tmp/cec-ir-tools/usr/lib /tmp/cec-ir-tools/usr/bin/ir-keytable -s rc0 -r); printf '\nEXIT=%s\n' $?
+Wrote 1 keycode(s) to driver
+scancode 0x1110 = KEY_PAGEDOWN (0x6d)
+scancode 0x1111 = KEY_RIGHT (0x6a)
+scancode 0x1112 = KEY_BACK (0x9e)
+scancode 0x1113 = KEY_FASTFORWARD (0xd0)
+scancode 0x1114 = KEY_DOWN (0x6c)
+scancode 0x1115 = KEY_ENTER (0x1c)
+scancode 0x1116 = KEY_DOWN (0x6c)
+scancode 0x1117 = KEY_STOP (0x80)
+scancode 0x1118 = KEY_PAGEUP (0x68)
+scancode 0x111a = KEY_F11 (0x57)
+scancode 0x111b = KEY_PLAYPAUSE (0xa4)
+scancode 0x111c = KEY_VOLUMEDOWN (0x72)
+scancode 0x111d = KEY_LEFT (0x69)
+scancode 0x111e = KEY_HOME (0x66)
+scancode 0x111f = KEY_REWIND (0xa8)
+scancode 0x112a = KEY_AUDIO (0x188)
+scancode 0x1140 = KEY_3 (0x04)
+scancode 0x1141 = KEY_2 (0x03)
+scancode 0x1142 = KEY_1 (0x02)
+scancode 0x1143 = KEY_POWER (0x74)
+scancode 0x1144 = KEY_6 (0x07)
+scancode 0x1145 = KEY_5 (0x06)
+scancode 0x1146 = KEY_4 (0x05)
+scancode 0x1147 = KEY_MUTE (0x71)
+scancode 0x1148 = KEY_9 (0x0a)
+scancode 0x1149 = KEY_8 (0x09)
+scancode 0x114a = KEY_7 (0x08)
+scancode 0x114b = KEY_VOLUMEUP (0x73)
+scancode 0x114d = KEY_0 (0x0b)
+scancode 0x1150 = KEY_CHANNELDOWN (0x193)
+scancode 0x1151 = KEY_CHANNELUP (0x192)
+scancode 0x1153 = KEY_F4 (0x3e)
+scancode 0x1155 = KEY_SETUP (0x8d)
+scancode 0x1157 = KEY_F3 (0x3d)
+scancode 0x1159 = KEY_BACKSPACE (0x0e)
+scancode 0x115b = KEY_F2 (0x3c)
+scancode 0x115d = KEY_MENU (0x8b)
+scancode 0x115f = KEY_F1 (0x3b)
+Enabled kernel protocols: lirc nec
+
+EXIT=0
+# (/tmp/cec-ir-tools/lib/ld-musl-aarch64.so.1 --library-path /tmp/cec-ir-tools/usr/lib /tmp/cec-ir-tools/usr/bin/ir-keytable -s rc0 -k 0x1114=KEY_UP && /tmp/cec-ir-tools/lib/ld-musl-aarch64.so.1 --library-path /tmp/cec-ir-tools/usr/lib /tmp/cec-ir-tools/usr/bin/ir-keytable -s rc0 -r); printf '\nEXIT=%s\n' $?
+Wrote 1 keycode(s) to driver
+scancode 0x1110 = KEY_PAGEDOWN (0x6d)
+scancode 0x1111 = KEY_RIGHT (0x6a)
+scancode 0x1112 = KEY_BACK (0x9e)
+scancode 0x1113 = KEY_FASTFORWARD (0xd0)
+scancode 0x1114 = KEY_UP (0x67)
+scancode 0x1115 = KEY_ENTER (0x1c)
+scancode 0x1116 = KEY_DOWN (0x6c)
+scancode 0x1117 = KEY_STOP (0x80)
+scancode 0x1118 = KEY_PAGEUP (0x68)
+scancode 0x111a = KEY_F11 (0x57)
+scancode 0x111b = KEY_PLAYPAUSE (0xa4)
+scancode 0x111c = KEY_VOLUMEDOWN (0x72)
+scancode 0x111d = KEY_LEFT (0x69)
+scancode 0x111e = KEY_HOME (0x66)
+scancode 0x111f = KEY_REWIND (0xa8)
+scancode 0x112a = KEY_AUDIO (0x188)
+scancode 0x1140 = KEY_3 (0x04)
+scancode 0x1141 = KEY_2 (0x03)
+scancode 0x1142 = KEY_1 (0x02)
+scancode 0x1143 = KEY_POWER (0x74)
+scancode 0x1144 = KEY_6 (0x07)
+scancode 0x1145 = KEY_5 (0x06)
+scancode 0x1146 = KEY_4 (0x05)
+scancode 0x1147 = KEY_MUTE (0x71)
+scancode 0x1148 = KEY_9 (0x0a)
+scancode 0x1149 = KEY_8 (0x09)
+scancode 0x114a = KEY_7 (0x08)
+scancode 0x114b = KEY_VOLUMEUP (0x73)
+scancode 0x114d = KEY_0 (0x0b)
+scancode 0x1150 = KEY_CHANNELDOWN (0x193)
+scancode 0x1151 = KEY_CHANNELUP (0x192)
+scancode 0x1153 = KEY_F4 (0x3e)
+scancode 0x1155 = KEY_SETUP (0x8d)
+scancode 0x1157 = KEY_F3 (0x3d)
+scancode 0x1159 = KEY_BACKSPACE (0x0e)
+scancode 0x115b = KEY_F2 (0x3c)
+scancode 0x115d = KEY_MENU (0x8b)
+scancode 0x115f = KEY_F1 (0x3b)
+Enabled kernel protocols: lirc nec
+
+EXIT=0
+# (grep -E 'GICv3 +(79|120|179|181) ' /proc/interrupts); printf '\nEXIT=%s\n' $?
+  19:          0          0          0          0  GICv3      79 Level     f8001000.ir
+  21:          0          0          0          0  GICv3     181 Level     hi3798mv320-vdec-smmu
+  25:          0          0          0          0  GICv3     120 Level     hi3798mv320-hpd
+  26:         48          0          0          0  GICv3     179 Level     hi3798mv320-aon
+
+EXIT=0
+# (/tmp/busybox.static timeout 4 /tmp/cec-ir-tools/lib/ld-musl-aarch64.so.1 --library-path /tmp/cec-ir-tools/usr/lib /tmp/cec-ir-tools/usr/bin/ir-ctl -d /dev/lirc0 -r); printf '\nEXIT=%s\n' $?
+Terminated
+
+EXIT=143
+# (/tmp/busybox.static timeout 4 /tmp/cec-ir-tools/lib/ld-musl-aarch64.so.1 --library-path /tmp/cec-ir-tools/usr/lib /tmp/cec-ir-tools/usr/bin/ir-keytable -s rc0 -t); printf '\nEXIT=%s\n' $?
+Testing events. Please, press CTRL-C to abort.
+Terminated
+
+EXIT=143
+# (/tmp/busybox.static timeout 4 /tmp/cec-ir-tools/lib/ld-musl-aarch64.so.1 --library-path /tmp/cec-ir-tools/usr/lib /tmp/cec-ir-tools/usr/bin/evtest /dev/input/event0); printf '\nEXIT=%s\n' $?
+Input driver version is 1.0.1
+Input device ID: bus 0x19 vendor 0x0 product 0x0 version 0x0
+Input device name: "HG680KD infrared receiver"
+Supported events:
+  Event type 0 (EV_SYN)
+  Event type 1 (EV_KEY)
+    Event code 2 (KEY_1)
+    Event code 3 (KEY_2)
+    Event code 4 (KEY_3)
+    Event code 5 (KEY_4)
+    Event code 6 (KEY_5)
+    Event code 7 (KEY_6)
+    Event code 8 (KEY_7)
+    Event code 9 (KEY_8)
+    Event code 10 (KEY_9)
+    Event code 11 (KEY_0)
+    Event code 14 (KEY_BACKSPACE)
+    Event code 28 (KEY_ENTER)
+    Event code 59 (KEY_F1)
+    Event code 60 (KEY_F2)
+    Event code 61 (KEY_F3)
+    Event code 62 (KEY_F4)
+    Event code 87 (KEY_F11)
+    Event code 102 (KEY_HOME)
+    Event code 103 (KEY_UP)
+    Event code 104 (KEY_PAGEUP)
+    Event code 105 (KEY_LEFT)
+    Event code 106 (KEY_RIGHT)
+    Event code 108 (KEY_DOWN)
+    Event code 109 (KEY_PAGEDOWN)
+    Event code 113 (KEY_MUTE)
+    Event code 114 (KEY_VOLUMEDOWN)
+    Event code 115 (KEY_VOLUMEUP)
+    Event code 116 (KEY_POWER)
+    Event code 128 (KEY_STOP)
+    Event code 139 (KEY_MENU)
+    Event code 141 (KEY_SETUP)
+    Event code 158 (KEY_BACK)
+    Event code 164 (KEY_PLAYPAUSE)
+    Event code 168 (KEY_REWIND)
+    Event code 208 (KEY_FASTFORWARD)
+    Event code 392 (KEY_AUDIO)
+    Event code 402 (KEY_CHANNELUP)
+    Event code 403 (KEY_CHANNELDOWN)
+  Event type 2 (EV_REL)
+    Event code 0 (REL_X)
+    Event code 1 (REL_Y)
+  Event type 4 (EV_MSC)
+    Event code 4 (MSC_SCAN)
+Key repeat handling:
+  Repeat type 20 (EV_REP)
+    Repeat code 0 (REP_DELAY)
+      Value    500
+    Repeat code 1 (REP_PERIOD)
+      Value    125
+Properties:
+  Property type 5 (INPUT_PROP_POINTING_STICK)
+Testing ... (interrupt to exit)
+Terminated
+
+EXIT=143
+# (grep -E 'GICv3 +(79|120|179|181) ' /proc/interrupts; /tmp/drm-vblank-measure --ir); printf '\nEXIT=%s\n' $?
+  19:          0          0          0          0  GICv3      79 Level     f8001000.ir
+  21:          0          0          0          0  GICv3     181 Level     hi3798mv320-vdec-smmu
+  25:          0          0          0          0  GICv3     120 Level     hi3798mv320-hpd
+  26:         48          0          0          0  GICv3     179 Level     hi3798mv320-aon
+aon_clocks=0x60691151
+ir_enable=0x00000101
+ir_config=0x0fa00097
+ir_irq_mask=0x00000000
+ir_irq_status=0x00000000
+
+EXIT=0
+#

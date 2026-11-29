@@ -16,6 +16,7 @@
   MdeModulePkg/MdeModulePkg.dec
 
 [LibraryClasses]
+  BaseLib
   DebugLib
   DevicePathLib
   DxeServicesLib
@@ -32,6 +33,7 @@
 [Protocols]
   gEdkiiNonDiscoverableDeviceProtocolGuid ## CONSUMES
   gEfiGraphicsOutputProtocolGuid ## CONSUMES
+  gEfiSimpleFileSystemProtocolGuid ## CONSUMES
 
 [FixedPcd]
   gEfiMdePkgTokenSpaceGuid.PcdUartDefaultBaudRate
