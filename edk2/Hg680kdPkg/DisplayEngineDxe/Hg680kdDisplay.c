@@ -9,13 +9,13 @@
 #define ACTIVE_COLOR  (EFI_BACKGROUND_CYAN | EFI_WHITE)
 #define FIELD_COLOR   (EFI_BACKGROUND_BLUE | EFI_YELLOW)
 
-#define MAX_COLUMNS    128
-#define MAX_ITEMS      16
-#define FIRST_ITEM_ROW  7
-#define FIRST_HELP_ROW  7
-#define NAV_ROW        17
-#define STATUS_ROW     26
-#define ONE_SECOND     10000000
+#define MAX_ITEMS          16
+#define TITLE_ROW          0
+#define TAB_ROW            1
+#define PANEL_TOP          2
+#define PANEL_HEADING_ROW  (PANEL_TOP + 1)
+#define FIRST_ITEM_ROW     (PANEL_HEADING_ROW + 1)
+#define ONE_SECOND         10000000
 
 typedef struct {
   EFI_STRING_ID    Label;
@@ -34,7 +34,10 @@ typedef struct {
   UINTN                            Count;
   UINTN                            Columns;
   UINTN                            Rows;
-  UINTN                            Split;
+  UINTN                            LeftWidth;
+  UINTN                            RightWidth;
+  CHAR16                           *Line;
+  INT32                            Mode;
   UINTN                            HelpWidth;
   UINTN                            Selected;
   UINTN                            NavigationRow;
@@ -47,6 +50,9 @@ STATIC EFI_HII_HANDLE  mLastHandle;
 STATIC UINTN           mSelected[SETUP_FORM_EXIT];
 STATIC UINTN           mLastItemCount;
 STATIC BOOLEAN         mChromePainted;
+STATIC UINTN           mPaintedColumns;
+STATIC UINTN           mPaintedRows;
+STATIC INT32           mPaintedMode;
 
 STATIC
 VOID
@@ -109,13 +115,14 @@ DrawPanelRule (
   IN CHAR16            Right
   )
 {
-  CHAR16  Rule[MAX_COLUMNS + 1];
+  CHAR16  *Rule;
 
-  Fill (Rule, View->Columns - 2, BOXDRAW_DOUBLE_HORIZONTAL);
-  Rule[0]                   = Left;
-  Rule[View->Split - 1]     = Middle;
-  Rule[View->Columns - 3]   = Right;
-  WriteAt (View, 1, Row, BODY_COLOR, Rule);
+  Rule = View->Line;
+  Fill (Rule, View->Columns, BOXDRAW_DOUBLE_HORIZONTAL);
+  Rule[0]                 = Left;
+  Rule[View->LeftWidth]   = Middle;
+  Rule[View->Columns - 1] = Right;
+  WriteAt (View, 0, Row, BODY_COLOR, Rule);
 }
 
 STATIC
@@ -124,51 +131,63 @@ DrawChrome (
   IN CONST SETUP_VIEW  *View
   )
 {
+  STATIC CONST CHAR16  *Shortcuts[] = {
+    L"Keyboard Shortcuts",
+    L"\x2190\x2192  Select Screen",
+    L"\x2191\x2193  Select Item",
+    L"Enter  Select",
+    L"+/-  Change Option",
+    L"F10  Save & Exit",
+    L"Esc  Exit"
+  };
   CONST CHAR16  *Identity;
   CONST CHAR16  *Footer;
-  CHAR16        Line[MAX_COLUMNS + 1];
-  CHAR16        Divider[2] = { BOXDRAW_DOUBLE_VERTICAL, 0 };
+  CHAR16        *Line;
   UINTN         Row;
   UINTN         Width;
+  UINTN         Index;
 
+  // Clear in the bar color so sub-cell GOP margins and the bottom-right
+  // cell share the title and footer background.
   View->Out->EnableCursor (View->Out, FALSE);
-  View->Out->SetAttribute (View->Out, BODY_COLOR);
+  View->Out->SetAttribute (View->Out, BAR_COLOR);
   View->Out->ClearScreen (View->Out);
+  Line     = View->Line;
   Width    = View->Columns;
   Identity = L"EDK II  /  RAM Session";
   Fill (Line, Width, L' ');
   CopyClipped (Line + 3, Width - 3, L"HG680KD Firmware Setup");
   CopyClipped (Line + Width - StrLen (Identity) - 3, StrLen (Identity), Identity);
-  WriteAt (View, 0, 0, BAR_COLOR, Line);
+  WriteAt (View, 0, TITLE_ROW, BAR_COLOR, Line);
 
-  DrawPanelRule (View, 4, BOXDRAW_DOUBLE_DOWN_RIGHT, BOXDRAW_DOUBLE_DOWN_HORIZONTAL,
+  DrawPanelRule (View, PANEL_TOP, BOXDRAW_DOUBLE_DOWN_RIGHT, BOXDRAW_DOUBLE_DOWN_HORIZONTAL,
     BOXDRAW_DOUBLE_DOWN_LEFT);
-  for (Row = 5; Row < View->Rows - 3; Row++) {
-    WriteAt (View, 1, Row, BODY_COLOR, Divider);
-    WriteAt (View, View->Split, Row, BODY_COLOR, Divider);
-    WriteAt (View, Width - 2, Row, BODY_COLOR, Divider);
+  Fill (Line, Width, L' ');
+  Line[0]               = BOXDRAW_DOUBLE_VERTICAL;
+  Line[View->LeftWidth] = BOXDRAW_DOUBLE_VERTICAL;
+  Line[Width - 1]       = BOXDRAW_DOUBLE_VERTICAL;
+  for (Row = PANEL_HEADING_ROW; Row < View->Rows - 2; Row++) {
+    WriteAt (View, 0, Row, BODY_COLOR, Line);
   }
 
-  DrawPanelRule (View, View->Rows - 3, BOXDRAW_DOUBLE_UP_RIGHT, BOXDRAW_DOUBLE_UP_HORIZONTAL,
+  DrawPanelRule (View, View->Rows - 2, BOXDRAW_DOUBLE_UP_RIGHT, BOXDRAW_DOUBLE_UP_HORIZONTAL,
     BOXDRAW_DOUBLE_UP_LEFT);
-  WriteAt (View, View->Split + 3, 5, BODY_COLOR, L"Item Help");
+  WriteAt (View, View->LeftWidth + 3, PANEL_HEADING_ROW, BODY_COLOR, L"Item Help");
 
-  Fill (Line, Width - View->Split - 1, BOXDRAW_HORIZONTAL);
-  Line[0] = BOXDRAW_VERTICAL_DOUBLE_RIGHT;
-  Line[Width - View->Split - 2] = BOXDRAW_VERTICAL_DOUBLE_LEFT;
-  WriteAt (View, View->Split, View->NavigationRow - 1, BODY_COLOR, Line);
-  WriteAt (View, View->Split + 3, View->NavigationRow, BODY_COLOR, L"Keyboard Shortcuts");
-  WriteAt (View, View->Split + 3, View->NavigationRow + 1, BODY_COLOR, L"\x2190\x2192  Select Screen");
-  WriteAt (View, View->Split + 3, View->NavigationRow + 2, BODY_COLOR, L"\x2191\x2193  Select Item");
-  WriteAt (View, View->Split + 3, View->NavigationRow + 3, BODY_COLOR, L"Enter  Select");
-  WriteAt (View, View->Split + 3, View->NavigationRow + 4, BODY_COLOR, L"+/-  Change Option");
-  WriteAt (View, View->Split + 3, View->NavigationRow + 5, BODY_COLOR, L"F10  Save & Exit");
-  WriteAt (View, View->Split + 3, View->NavigationRow + 6, BODY_COLOR, L"Esc  Exit");
+  Fill (Line, View->RightWidth, BOXDRAW_HORIZONTAL);
+  Line[0]                    = BOXDRAW_VERTICAL_DOUBLE_RIGHT;
+  Line[View->RightWidth - 1] = BOXDRAW_VERTICAL_DOUBLE_LEFT;
+  WriteAt (View, View->LeftWidth, View->NavigationRow - 1, BODY_COLOR, Line);
+  for (Index = 0; Index < ARRAY_SIZE (Shortcuts); Index++) {
+    WriteAt (View, View->LeftWidth + 3, View->NavigationRow + Index, BODY_COLOR, Shortcuts[Index]);
+  }
 
-  // The last terminal cell must remain unwritten or the console will scroll.
-  Footer = Width >= 106 ?
-           L"\x2190\x2192:Select Screen  \x2191\x2193:Select Item  Enter:Select  +/-:Change Opt.  F10:Save & Exit  ESC:Exit" :
-           L"\x2190\x2192:Screen  \x2191\x2193:Item  Enter:Select  +/-:Change  F10:Save & Exit  ESC:Exit";
+  Footer = L"\x2190\x2192:Select Screen  \x2191\x2193:Select Item  Enter:Select  +/-:Change Opt.  F10:Save & Exit  ESC:Exit";
+  if (StrLen (Footer) > Width - 3) {
+    Footer = L"\x2190\x2192:Screen  \x2191\x2193:Item  Enter:Select  +/-:Change  F10:Save & Exit  ESC:Exit";
+  }
+
+  // Writing the bottom-right cell would scroll the UEFI text console.
   Fill (Line, Width - 1, L' ');
   CopyClipped (Line + 2, Width - 3, Footer);
   WriteAt (View, 0, View->Rows - 1, BAR_COLOR, Line);
@@ -180,19 +199,20 @@ DrawTabs (
   IN CONST SETUP_VIEW  *View
   )
 {
-  CHAR16       Line[MAX_COLUMNS + 1];
+  CHAR16       *Line;
   CHAR16       *Title;
   EFI_IFR_REF  *Ref;
   UINTN        Tab;
   UINTN        Column;
   UINTN        Width;
 
+  Line = View->Line;
   Fill (Line, View->Columns, L' ');
-  WriteAt (View, 0, 2, TAB_COLOR, Line);
+  WriteAt (View, 0, TAB_ROW, TAB_COLOR, Line);
 
   Column = 2;
   for (Tab = 0; Tab < ARRAY_SIZE (View->Tabs); Tab++) {
-    if (View->Tabs[Tab] == NULL) {
+    if ((View->Tabs[Tab] == NULL) || (View->Columns - Column < 3)) {
       continue;
     }
 
@@ -202,18 +222,18 @@ DrawTabs (
       continue;
     }
 
-    Width = StrLen (Title) + 4;
+    Width = MIN (StrLen (Title) + 4, View->Columns - Column);
     Fill (Line, Width, L' ');
     CopyClipped (Line + 2, Width - 2, Title);
-    WriteAt (View, Column, 2, View->Form->FormId == Ref->FormId ? ACTIVE_COLOR : TAB_COLOR, Line);
-    Column += Width + 1;
+    WriteAt (View, Column, TAB_ROW, View->Form->FormId == Ref->FormId ? ACTIVE_COLOR : TAB_COLOR, Line);
+    Column = MIN (Column + Width + 1, View->Columns);
     FreePool (Title);
   }
 
   Title = HiiGetString (View->Form->HiiHandle, View->Form->FormTitle, NULL);
-  Fill (Line, View->Split - 5, L' ');
-  CopyClipped (Line, View->Split - 5, Title);
-  WriteAt (View, 4, 5, BODY_COLOR, Line);
+  Fill (Line, View->LeftWidth - 5, L' ');
+  CopyClipped (Line, View->LeftWidth - 5, Title);
+  WriteAt (View, 4, PANEL_HEADING_ROW, BODY_COLOR, Line);
   if (Title != NULL) {
     FreePool (Title);
   }
@@ -241,7 +261,7 @@ DrawItem (
   STATIC CONST UINTN  DateFieldStart[] = { 0, 5, 8 };
   STATIC CONST UINTN  TimeFieldStart[] = { 0, 3, 6 };
   SETUP_ITEM  *Item;
-  CHAR16      Line[MAX_COLUMNS + 1];
+  CHAR16      *Line;
   CHAR16      *Label;
   CHAR16      *Value;
   UINTN       Width;
@@ -253,10 +273,11 @@ DrawItem (
   UINTN       FieldWidth;
   BOOLEAN     Date;
 
+  Line = View->Line;
   Item = &View->Items[Index];
   Value = Item->Value == 0 ? NULL : HiiGetString (View->Form->HiiHandle, Item->Value, NULL);
-  Width = View->Split - 4;
-  ValueField = Width >= 60 ? Width - 42 : 21;
+  Width = View->LeftWidth - 4;
+  ValueField = Width * 44 / 100;
   ValueSize = Value == NULL ? 0 : MIN (StrLen (Value), Width - ValueField - 3);
   if (ValueOnly && ((Value == NULL) || (StrCmp (Item->PreviousValue, Value) == 0))) {
     if (Value != NULL) {
@@ -316,13 +337,14 @@ DrawHelp (
   CONST CHAR16  *Text;
   UINTN         Count;
   UINTN         Row;
-  CHAR16        Line[MAX_COLUMNS + 1];
+  CHAR16        *Line;
 
+  Line = View->Line;
   Help = View->Count == 0 ? NULL : HiiGetString (
                                       View->Form->HiiHandle, View->Items[View->Selected].Help, NULL
                                       );
   Text = Help == NULL ? L"" : Help;
-  for (Row = FIRST_HELP_ROW; Row < View->NavigationRow - 1; Row++) {
+  for (Row = FIRST_ITEM_ROW; Row < View->NavigationRow - 1; Row++) {
     Count = MIN (StrLen (Text), View->HelpWidth);
     if (Text[Count] != L'\0' && Text[Count] != L' ') {
       while ((Count > 0) && (Text[Count] != L' ')) {
@@ -336,7 +358,7 @@ DrawHelp (
 
     Fill (Line, View->HelpWidth, L' ');
     CopyMem (Line, Text, Count * sizeof (CHAR16));
-    WriteAt (View, View->Split + 3, Row, BODY_COLOR, Line);
+    WriteAt (View, View->LeftWidth + 3, Row, BODY_COLOR, Line);
     Text += Count;
     while (*Text == L' ') {
       Text++;
@@ -356,8 +378,9 @@ DrawStatus (
   )
 {
   CONST CHAR16  *Message;
-  CHAR16        Line[MAX_COLUMNS + 1];
+  CHAR16        *Line;
 
+  Line = View->Line;
   Message = View->Session->Status;
   if (ConfirmReset) {
     Message = L"Save changes and reset? Press Enter to confirm, Esc to cancel.";
@@ -365,8 +388,8 @@ DrawStatus (
     Message = L"Clock changes pending. F10 applies them to the virtual RTC.";
   }
 
-  Fill (Line, View->Split - 5, L' ');
-  CopyClipped (Line, View->Split - 5, Message);
+  Fill (Line, View->LeftWidth - 5, L' ');
+  CopyClipped (Line, View->LeftWidth - 5, Message);
   WriteAt (View, 4, View->StatusRow, ConfirmReset ? BAR_COLOR : BODY_COLOR, Line);
 }
 
@@ -413,6 +436,83 @@ LoadItems (
 
 STATIC
 EFI_STATUS
+UpdateLayout (
+  IN OUT SETUP_VIEW  *View
+  )
+{
+  EFI_STATUS  Status;
+  UINTN       Columns;
+  UINTN       Rows;
+  INT32       Mode;
+  CHAR16      *Line;
+
+  Mode   = View->Out->Mode->Mode;
+  Status = View->Out->QueryMode (View->Out, Mode, &Columns, &Rows);
+  if (EFI_ERROR (Status) || (Columns < 80) || (Rows < 25)) {
+    return EFI_DEVICE_ERROR;
+  }
+
+  if ((View->Line == NULL) || (Columns != View->Columns)) {
+    Line = AllocatePool ((Columns + 1) * sizeof (*Line));
+    if (Line == NULL) {
+      return EFI_OUT_OF_RESOURCES;
+    }
+
+    if (View->Line != NULL) {
+      FreePool (View->Line);
+    }
+
+    View->Line = Line;
+  }
+
+  View->Mode          = Mode;
+  View->Columns       = Columns;
+  View->Rows          = Rows;
+  View->LeftWidth     = Columns * 66 / 100;
+  View->RightWidth    = Columns - View->LeftWidth;
+  View->HelpWidth     = View->RightWidth - 5;
+  View->NavigationRow = Rows - 9;
+  View->StatusRow     = Rows - 3;
+  return EFI_SUCCESS;
+}
+
+STATIC
+VOID
+DrawView (
+  IN OUT SETUP_VIEW  *View,
+  IN     BOOLEAN     ConfirmReset
+  )
+{
+  UINTN  Index;
+
+  if (!mChromePainted || (mPaintedColumns != View->Columns) ||
+      (mPaintedRows != View->Rows) || (mPaintedMode != View->Mode))
+  {
+    DrawChrome (View);
+    mLastItemCount  = 0;
+    mChromePainted  = TRUE;
+    mPaintedColumns = View->Columns;
+    mPaintedRows    = View->Rows;
+    mPaintedMode    = View->Mode;
+  }
+
+  DrawTabs (View);
+  for (Index = 0; Index < View->Count; Index++) {
+    DrawItem (View, Index, FALSE);
+  }
+
+  Fill (View->Line, View->LeftWidth - 4, L' ');
+  for (; Index < mLastItemCount; Index++) {
+    WriteAt (View, 3, FIRST_ITEM_ROW + Index, BODY_COLOR, View->Line);
+  }
+
+  mLastItemCount = View->Count;
+  DrawHelp (View);
+  DrawStatus (View, ConfirmReset);
+}
+
+STATIC
+EFI_STATUS
 ReadInput (
   IN OUT SETUP_VIEW  *View,
   OUT    USER_INPUT  *Input
@@ -450,6 +550,15 @@ ReadInput (
 
   ConfirmReset = FALSE;
   while (!EFI_ERROR (Status = gBS->WaitForEvent (EventCount, Events, &Signal))) {
+    Status = UpdateLayout (View);
+    if (EFI_ERROR (Status)) {
+      break;
+    }
+
+    if ((View->Columns != mPaintedColumns) || (View->Rows != mPaintedRows) || (View->Mode != mPaintedMode)) {
+      DrawView (View, ConfirmReset);
+    }
+
     if (Signal == 1) {
       View->Session->Refresh (View->Form->FormId);
       for (Index = 0; Index < View->Count; Index++) {
@@ -561,8 +670,6 @@ Hg680kdDisplayForm (
 {
   SETUP_VIEW  View;
   EFI_STATUS  Status;
-  UINTN       Index;
-  CHAR16      Blank[MAX_COLUMNS + 1];
 
   if ((Input == NULL) || (Form->FormId < SETUP_FORM_MAIN) || (Form->FormId > SETUP_FORM_EXIT) ||
       !CompareGuid (&Form->FormSetGuid, &mSetupFormset))
@@ -578,16 +685,11 @@ Hg680kdDisplayForm (
 
   View.Form = Form;
   View.Out = gST->ConOut;
-  Status = View.Out->QueryMode (View.Out, View.Out->Mode->Mode, &View.Columns, &View.Rows);
-  if (EFI_ERROR (Status) || (View.Columns < 80) || (View.Rows < 25)) {
-    return EFI_DEVICE_ERROR;
+  Status = UpdateLayout (&View);
+  if (EFI_ERROR (Status)) {
+    return Status;
   }
 
-  View.Columns = MIN (View.Columns, MAX_COLUMNS);
-  View.Split = View.Columns * 68 / 100;
-  View.HelpWidth = View.Columns - View.Split - 6;
-  View.NavigationRow = MIN (NAV_ROW, View.Rows - 10);
-  View.StatusRow = MIN (STATUS_ROW, View.Rows - 4);
   View.Session->Form = Form->FormId;
   if (mLastHandle != Form->HiiHandle) {
     ZeroMem (mSelected, sizeof (mSelected));
@@ -598,27 +700,10 @@ Hg680kdDisplayForm (
   LoadItems (&View);
   View.Selected = View.Count == 0 ? 0 : MIN (mSelected[Form->FormId - SETUP_FORM_MAIN], View.Count - 1);
   View.Session->Refresh (Form->FormId);
-  if (!mChromePainted) {
-    DrawChrome (&View);
-    mLastItemCount = 0;
-    mChromePainted = TRUE;
-  }
-
-  DrawTabs (&View);
-  for (Index = 0; Index < View.Count; Index++) {
-    DrawItem (&View, Index, FALSE);
-  }
-
-  Fill (Blank, View.Split - 4, L' ');
-  for (; Index < mLastItemCount; Index++) {
-    WriteAt (&View, 3, FIRST_ITEM_ROW + Index, BODY_COLOR, Blank);
-  }
-
-  mLastItemCount = View.Count;
-  DrawHelp (&View);
-  DrawStatus (&View, FALSE);
+  DrawView (&View, FALSE);
   ZeroMem (Input, sizeof (*Input));
   Status = ReadInput (&View, Input);
   mSelected[Form->FormId - SETUP_FORM_MAIN] = View.Selected;
+  FreePool (View.Line);
   return Status;
 }

@@ -62,11 +62,11 @@ image=hg680kd-edk2-shell.uImage
 if [[ ${HG680KD_AMI_UI:-FALSE} == TRUE ]]; then
     options+=(-D HG680KD_WOA_ROUND1=TRUE -D HG680KD_LINUX_EFISTUB=TRUE -D HG680KD_AMI_UI=TRUE)
     platform_build=Build/Hg680kdAmiUi
-    image=hg680kd-edk2-ami.uImage
+    image=hg680kd-edk2-ami-fullscreen.uImage
     # ConSplitter exposes only modes supported by both HDMI and COM4.
     terminal="$overlay/Hg680kdTerminalDxe"
     cp -R -- "$edk2/MdeModulePkg/Universal/Console/TerminalDxe" "$terminal"
-    sed -i 's/\r$//' "$terminal/Terminal.c" "$terminal/TerminalConOut.c"
+    sed -i 's/\r$//' "$terminal/Terminal.c" "$terminal/TerminalConOut.c" "$terminal/Terminal.h" "$terminal/TerminalDxe.inf"
     patch --batch --fuzz=0 -d "$terminal" -p1 < "$root/edk2/Hg680kdPkg/TerminalSetupMode.patch"
 elif [[ ${HG680KD_LINUX_EFISTUB:-FALSE} == TRUE ]]; then
     options+=(-D HG680KD_WOA_ROUND1=TRUE -D HG680KD_LINUX_EFISTUB=TRUE)

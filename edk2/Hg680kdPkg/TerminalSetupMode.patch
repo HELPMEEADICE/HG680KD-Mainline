@@ -1,27 +1,91 @@
 --- a/Terminal.c
 +++ b/Terminal.c
-@@ -116,4 +116,5 @@
-   { 80,  50 },
-   { 100, 31 },
-+  { 128, 40 },
-   //
-   // New modes can be added here.
+@@ -319,15 +319,34 @@
+   TERMINAL_CONSOLE_MODE_DATA  *TextModeData;
+
++  UINT32  Columns;
++  UINT32  Rows;
++  INT32   Index;
++
+   ASSERT (TextModeCount != NULL);
+
+-  TextModeData = AllocateCopyPool (sizeof (mTerminalConsoleModeData), mTerminalConsoleModeData);
++  TextModeData = AllocatePool (sizeof (mTerminalConsoleModeData) + sizeof (*TextModeData));
+   if (TextModeData == NULL) {
+     return NULL;
+   }
+
++  CopyMem (TextModeData, mTerminalConsoleModeData, sizeof (mTerminalConsoleModeData));
+   *TextModeCount = ARRAY_SIZE (mTerminalConsoleModeData);
++  Columns        = PcdGet32 (PcdSetupConOutColumn);
++  Rows           = PcdGet32 (PcdSetupConOutRow);
++  if ((Columns != 0) && (Rows != 0)) {
++    for (Index = 0; Index < *TextModeCount; Index++) {
++      if ((TextModeData[Index].Columns == Columns) && (TextModeData[Index].Rows == Rows)) {
++        break;
++      }
++    }
++
++    if (Index == *TextModeCount) {
++      TextModeData[Index].Columns = Columns;
++      TextModeData[Index].Rows    = Rows;
++      (*TextModeCount)++;
++    }
++  }
+
+   DEBUG_CODE_BEGIN ();
+-  INT32  Index;
+
+   for (Index = 0; Index < *TextModeCount; Index++) {
 --- a/TerminalConOut.c
 +++ b/TerminalConOut.c
-@@ -77,5 +77,5 @@
+@@ -9,4 +9,5 @@
+
+ #include "Terminal.h"
++#include <Library/PrintLib.h>
+
+ //
+@@ -77,5 +78,5 @@
  CHAR16  mSetAttributeString[]      = { ESC, '[', '0', 'm', ESC, '[', '4', '0', 'm', ESC, '[', '4', '0', 'm', 0 };
  CHAR16  mClearScreenString[]       = { ESC, '[', '2', 'J', 0 };
 -CHAR16  mSetCursorPositionString[] = { ESC, '[', '0', '0', ';', '0', '0', 'H', 0 };
-+CHAR16  mSetCursorPositionString[] = { ESC, '[', '0', '0', ';', '0', '0', '0', 'H', 0 };
++CHAR16  mSetCursorPositionString[48];
  CHAR16  mCursorForwardString[]     = { ESC, '[', '0', '0', 'C', 0 };
  CHAR16  mCursorBackwardString[]    = { ESC, '[', '0', '0', 'D', 0 };
-@@ -795,6 +795,7 @@
-     mSetCursorPositionString[ROW_OFFSET + 0]    = (CHAR16)('0' + ((Row + 1) / 10));
-     mSetCursorPositionString[ROW_OFFSET + 1]    = (CHAR16)('0' + ((Row + 1) % 10));
+@@ -793,9 +794,7 @@
+     }
+   } else {
+-    mSetCursorPositionString[ROW_OFFSET + 0]    = (CHAR16)('0' + ((Row + 1) / 10));
+-    mSetCursorPositionString[ROW_OFFSET + 1]    = (CHAR16)('0' + ((Row + 1) % 10));
 -    mSetCursorPositionString[COLUMN_OFFSET + 0] = (CHAR16)('0' + ((Column + 1) / 10));
 -    mSetCursorPositionString[COLUMN_OFFSET + 1] = (CHAR16)('0' + ((Column + 1) % 10));
-+    mSetCursorPositionString[COLUMN_OFFSET + 0] = (CHAR16)('0' + ((Column + 1) / 100));
-+    mSetCursorPositionString[COLUMN_OFFSET + 1] = (CHAR16)('0' + (((Column + 1) / 10) % 10));
-+    mSetCursorPositionString[COLUMN_OFFSET + 2] = (CHAR16)('0' + ((Column + 1) % 10));
-     String                                      = mSetCursorPositionString;
+-    String                                      = mSetCursorPositionString;
++    UnicodeSPrint (mSetCursorPositionString, sizeof (mSetCursorPositionString), L"\x1b[%02Lu;%03LuH",
++      (UINT64)Row + 1, (UINT64)Column + 1);
++    String = mSetCursorPositionString;
    }
+
+--- a/Terminal.h
++++ b/Terminal.h
+@@ -160,6 +160,4 @@
+ #define FOREGROUND_CONTROL_OFFSET  6
+ #define BACKGROUND_CONTROL_OFFSET  11
+-#define ROW_OFFSET                 2
+-#define COLUMN_OFFSET              5
+ #define FW_BACK_OFFSET             2
+
+--- a/TerminalDxe.inf
++++ b/TerminalDxe.inf
+@@ -55,4 +55,5 @@
+   DebugLib
+   PcdLib
++  PrintLib
+   BaseLib
+
+@@ -86,4 +87,6 @@
+
+ [Pcd]
++  gEfiMdeModulePkgTokenSpaceGuid.PcdSetupConOutColumn        ## CONSUMES
++  gEfiMdeModulePkgTokenSpaceGuid.PcdSetupConOutRow           ## CONSUMES
+   gEfiMdePkgTokenSpaceGuid.PcdDefaultTerminalType           ## SOMETIMES_CONSUMES
+   gEfiMdeModulePkgTokenSpaceGuid.PcdErrorCodeSetVariable    ## CONSUMES

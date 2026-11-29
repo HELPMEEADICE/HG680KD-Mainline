@@ -1,0 +1,18 @@
+Source: /home/hedc/hg680kd-mainline/source/woa-round3-20261129/edk2
+Build host: ArchLinux-E5-Server
+EDK II: fbe0805b2091393406952e84724188f8c1941837 MdeModulePkg/HiiDatabaseDxe: Remove buffer error for string default.
+aarch64-linux-gcc (GCC) 14.2.0
+gcc (GCC) 16.2.1 20260810
+Python 3.14.10
+Ran 303 tests in 1.333s
+lto-wrapper: warning: using serial compilation of 2 LTRANS jobs
+lto-wrapper: warning: using serial compilation of 3 LTRANS jobs
+lto-wrapper: warning: using serial compilation of 2 LTRANS jobs
+lto-wrapper: warning: using serial compilation of 2 LTRANS jobs
+lto-wrapper: warning: using serial compilation of 2 LTRANS jobs
+lto-wrapper: warning: using serial compilation of 13 LTRANS jobs
+lto-wrapper: warning: using serial compilation of 3 LTRANS jobs
+BOOT [15%Full] 4194304 (0x400000) total, 642992 (0x9cfb0) used, 3551312 (0x363050) free
+DXE [99%Full] 3993600 (0x3cf000) total, 3990048 (0x3ce220) used, 3552 (0xde0) free
+- Done -
+Build total time: 00:00:24

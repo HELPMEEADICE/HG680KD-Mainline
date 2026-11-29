@@ -164,8 +164,9 @@
   gEfiMdeModulePkgTokenSpaceGuid.PcdSetupVideoHorizontalResolution|1920
   gEfiMdeModulePkgTokenSpaceGuid.PcdSetupVideoVerticalResolution|1080
 !if $(HG680KD_AMI_UI) == TRUE
-  gEfiMdeModulePkgTokenSpaceGuid.PcdSetupConOutColumn|128
-  gEfiMdeModulePkgTokenSpaceGuid.PcdSetupConOutRow|40
+  # Published by the board graphics console after GOP binds.
+  gEfiMdeModulePkgTokenSpaceGuid.PcdSetupConOutColumn|0
+  gEfiMdeModulePkgTokenSpaceGuid.PcdSetupConOutRow|0
 !else
   gEfiMdeModulePkgTokenSpaceGuid.PcdSetupConOutColumn|100
   gEfiMdeModulePkgTokenSpaceGuid.PcdSetupConOutRow|31
@@ -233,10 +234,11 @@
   MdeModulePkg/Universal/DevicePathDxe/DevicePathDxe.inf
   MdeModulePkg/Universal/Console/ConPlatformDxe/ConPlatformDxe.inf
   MdeModulePkg/Universal/Console/ConSplitterDxe/ConSplitterDxe.inf
-  MdeModulePkg/Universal/Console/GraphicsConsoleDxe/GraphicsConsoleDxe.inf
 !if $(HG680KD_AMI_UI) == TRUE
+  Hg680kdPkg/GraphicsConsoleDxe/GraphicsConsoleDxe.inf
   Hg680kdTerminalDxe/TerminalDxe.inf
 !else
+  MdeModulePkg/Universal/Console/GraphicsConsoleDxe/GraphicsConsoleDxe.inf
   MdeModulePkg/Universal/Console/TerminalDxe/TerminalDxe.inf
 !endif
   MdeModulePkg/Universal/SerialDxe/SerialDxe.inf

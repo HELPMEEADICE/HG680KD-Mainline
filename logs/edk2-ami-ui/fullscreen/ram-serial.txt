@@ -1,0 +1,52 @@
+[host] Firmware SHA256 c5eefaeb8976498b5fe33c78774aca08b6921421445ff9100ea451c7a95767a8
+7.3.6-hg680kd-arm64-efistub
+rootfs / rootfs rw,size=793940k,nr_inodes=198485 0 0
+major minor  #blocks  name
+[host] Reboot diskless RAM Linux with COM4 open; intercept U-Boot.
+fastboot#setenv ipaddr 192.168.6.249
+fastboot#setenv serverip 192.168.6.172
+fastboot#setenv tftpdstp 1069
+fastboot#setenv autostart no
+fastboot#tftpboot 8020000 hg680kd-bl31-el2-tftp.bin
+TFTP from server 192.168.6.172; our IP address is 192.168.6.249
+Filename 'hg680kd-bl31-el2-tftp.bin'.
+Bytes transferred = 2097152 (200000 hex)
+fastboot#crc32 8020000 200000
+CRC32 for 08020000 ... 0821ffff ==> 50624a3b
+[host] CRC32 matches local image: 50624a3b
+tftpboot 1ffffc0 hg680kd-edk2-ami-fullscreen.uImage
+TFTP from server 192.168.6.172; our IP address is 192.168.6.249
+Filename 'hg680kd-edk2-ami-fullscreen.uImage'.
+Bytes transferred = 4194368 (400040 hex)
+fastboot#crc32 1ffffc0 400040
+CRC32 for 01ffffc0 ... 023fffff ==> dda5425c
+[host] CRC32 matches local image: dda5425c
+bootm 1ffffc0
+## Booting kernel from Legacy Image at 01ffffc0 ...
+Starting kernel ...
+HG680KD EDK II SEC: EL2 SP_in=0000000000000000 DAIF=03C0 SCTLR=0000000030C50830 CNTFRQ=24000000
+HG680KD GOP 1920x1080 RGB8 SDR: pixel=148500 kHz TMDS=148500 kHz G0=07000000
+Graphics - Mode 6, Column = 120, Row = 28, Scale = 2
+Terminal - Mode 3, Column = 120, Row = 28
+HG680KD Linux EFI Stub boot option: Success
+[EL2h] [53.3 °C  (uncal.)] [1250 MHz (APLL)] [00:00:15]
+[host] COM4 switch to Advanced
+[54.9 °C  (uncal.)] [00:00:16] [00:00:17]
+[host] COM4 switch to Chipset
+[host] COM4 switch to H/W Monitor
+[54.7 °C  (uncal.)] [596 / 1023] [0x02540254 / 0x02540254] [0x02540254 / 0x02540254] [1250 MHz (APLL)] [0x122AAAAA / 0x08001068] [00:00:20] [00:00:22] [54.5 °C  (uncal.)] [595 / 1023] [0x02540254 / 0x02530254] [00:00:23] [0x02540254 / 0x02540254] [0x02530254 / 0x02540254] [00:00:24] [0x02540253 / 0x02540253] [0x02540254 / 0x02540254] [00:00:25] [0x02530254 / 0x02540254] [00:00:26] [54.7 °C  (uncal.)] [596 / 1023] [0x02540254 / 0x02540254] [00:00:27]
+[host] COM4 switch to Boot
+[host] COM4 switch to H/W Monitor
+[54.7 °C  (uncal.)] [596 / 1023] [0x02540254 / 0x02540254] [0x02540254 / 0x02540254] [1250 MHz (APLL)] [0x122AAAAA / 0x08001068] [00:00:29]
+[host] COM4 switch to Boot
+[host] COM4 Select HG680KD Linux 7.3.6 (EFI Stub)
+[Bds] Expand VenHw(0D51905B-B77E-452A-A2C0-ECA0CC8D514A,00008AF90000000000)/USB(0x1,0x0)/HD(1,MBR,0x5845BFEB,0x800,0x7385800)/\EFI\Linux\Image.efi -> VenHw(0D51905B-B77E-452A-A2C0-ECA0CC8D514A,00008AF90000000000)/USB(0x1,0x0)/HD(1,MBR,0x5845BFEB,0x800,0x7385800)/\EFI\Linux\Image.efi
+FSOpen: Open 'EFI\Linux\hi3798mv320-fiberhome-hg680kd-arm64.dtb' Success
+XhcClearBiosOwnership: called to clear BIOS ownership
+XhcClearBiosOwnership: called to clear BIOS ownership
+[    0.073867] Remapping and enabling EFI services.
+[    0.147525] CPU: All CPU(s) started at EL2
+7.3.6-hg680kd-arm64-efistub
+ACPI20=0x7f2f4018
+rootfs / rootfs rw,size=793940k,nr_inodes=198485 0 0
+major minor  #blocks  name

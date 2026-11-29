@@ -1,0 +1,10 @@
+uname -r; cat /sys/firmware/efi/systab; cat /proc/mounts; cat /proc/partitions
+7.3.6-hg680kd-arm64-efistub
+ACPI20=0x7f2f4018
+rootfs / rootfs rw,size=793940k,nr_inodes=198485 0 0
+devtmpfs /dev devtmpfs rw,relatime,size=793940k,nr_inodes=198485,mode=755 0 0
+proc /proc proc rw,relatime 0 0
+sysfs /sys sysfs rw,relatime 0 0
+major minor  #blocks  name
+
+#
