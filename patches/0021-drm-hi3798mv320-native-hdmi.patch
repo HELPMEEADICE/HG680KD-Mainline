@@ -1,6 +1,6 @@
 --- a/drivers/gpu/drm/Kconfig
 +++ b/drivers/gpu/drm/Kconfig
-@@ -489,8 +489,9 @@
+@@ -489,8 +489,11 @@
  config DRM_HI3798MV320_VDP
 -	tristate "HiSilicon Hi3798MV320 VDP firmware handoff"
 +	tristate "HiSilicon Hi3798MV320 VDP and HDMI TX"
@@ -8,6 +8,8 @@
  	select DRM_KMS_HELPER
  	select DRM_GEM_DMA_HELPER
 +	select HDMI
++	select CEC_CORE
++	select CEC_NOTIFIER
  	help
 -	  Enable the V0 video plane and DRM/KMS on the bootloader's HD0 link.
 +	  Enable DRM/KMS for the Hi3798MV320 VDP and HDMI transmitter.

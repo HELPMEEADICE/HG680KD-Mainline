@@ -5,14 +5,19 @@
 #include <linux/interrupt.h>
 #include <linux/io.h>
 #include <linux/iopoll.h>
+#include <linux/mfd/syscon.h>
 #include <linux/platform_device.h>
 #include <linux/regmap.h>
+#include <linux/seq_file.h>
 #include <linux/unaligned.h>
+#include <linux/workqueue.h>
 
 #include <drm/display/drm_scdc.h>
 #include <drm/drm_connector.h>
 #include <drm/drm_edid.h>
 #include <drm/drm_probe_helper.h>
+#include <media/cec.h>
+#include <media/cec-notifier.h>
 
 #include "hi3798mv320-hdmi.h"
 
@@ -20,9 +25,49 @@
 #define AON_IRQ_ENABLE		0x30
 #define AON_IRQ_STATUS		0x34
 #define AON_HPD			BIT(0)
-#define AON_HPD_EVENTS		GENMASK(1, 0)
+#define AON_RXSENSE		BIT(1)
+#define AON_HPD_EVENTS		(AON_HPD | AON_RXSENSE)
 #define AON_DDC_ERR		0x54
 #define AON_DDC_PINS		0x5c
+
+#define AON_CEC_FAIL		BIT(6)
+#define AON_CEC_DONE		BIT(11)
+#define AON_CEC_RX		BIT(12)
+#define AON_CEC_EVENTS		GENMASK(13, 4)
+#define AON_CEC_TX_EVENTS	(AON_CEC_DONE | AON_CEC_FAIL)
+#define AON_CEC_IRQS		(AON_CEC_TX_EVENTS | AON_CEC_RX)
+
+#define AON_CLOCKS		0x48
+#define AON_CEC_GATE		BIT(19)
+#define AON_CEC_RESET		BIT(20)
+#define AON_CEC_CLOCK_MASK	(AON_CEC_GATE | AON_CEC_RESET)
+
+#define CEC_TX_STATUS		0x04
+#define CEC_CTRL		0x08
+#define CEC_RX_HEADER		0x0c
+#define CEC_INITIATOR		0x1c
+#define CEC_DESTINATION		0x20
+#define CEC_CAPTURE		0x24
+#define CEC_TX_DATA		0x28
+#define CEC_RX_DATA		0x38
+#define CEC_RX_CLEAR_ALL	BIT(30)
+#define CEC_RX_POP		BIT(29)
+#define CEC_RETRY_LIMIT		GENMASK(28, 26)
+#define CEC_OPERANDS		GENMASK(25, 22)
+#define CEC_SEND		BIT(19)
+#define CEC_PASSTHROUGH		BIT(18)
+#define CEC_CALIBRATE		BIT(15)
+#define CEC_TX_FLUSH		BIT(14)
+#define CEC_NACK_HEADER		BIT(9)
+#define CEC_CTRL_ACTIONS	(CEC_RX_CLEAR_ALL | CEC_RX_POP | CEC_SEND | CEC_CALIBRATE | CEC_TX_FLUSH)
+#define CEC_RX_INIT		GENMASK(15, 12)
+#define CEC_RX_DEST		GENMASK(11, 8)
+#define CEC_RX_ERROR		BIT(7)
+#define CEC_RX_OPERANDS		GENMASK(3, 0)
+#define CEC_POLL		BIT(4)
+#define CEC_ADDR		GENMASK(3, 0)
+#define CEC_CAPTURE_MASK	GENMASK(15, 0)
+#define CEC_ATTEMPT_TIMEOUT_MS	400
 
 #define DDC_OUT			0x38
 #define DDC_IN			0x3c
@@ -137,6 +182,18 @@ struct mv320_hdmi {
 	struct regmap *crg;
 	struct drm_connector *connector;
 	struct mutex ddc_lock;
+	/* Serializes AON IRQ mask updates and all CEC MMIO/state. */
+	spinlock_t aon_lock;
+	void __iomem *cec;
+	struct regmap *aon_syscon;
+	struct cec_adapter *cec_adap;
+	struct cec_notifier *cec_notifier;
+	struct delayed_work cec_timeout;
+	unsigned long cec_deadline;
+	u32 cec_ctrl, cec_saved_clock, cec_last_events, cec_last_tx, cec_last_rx;
+	unsigned int cec_timeouts;
+	int cec_irq;
+	bool cec_enabled, cec_pending, cec_broadcast, cec_stopping;
 	atomic_t hpd_generation;
 	int edid_generation;
 	int irq;
@@ -148,10 +205,331 @@ static void mv320_hdmi_update(void __iomem *base, u32 offset, u32 mask, u32 valu
 	writel((readl(base + offset) & ~mask) | (value & mask), base + offset);
 }
 
+static void mv320_hdmi_hpd_event(struct mv320_hdmi *hdmi);
+
+static int mv320_cec_enable(struct cec_adapter *adap, bool enable)
+{
+	struct mv320_hdmi *hdmi = cec_get_drvdata(adap);
+	unsigned long flags;
+	int ret;
+
+	if (enable) {
+		ret = regmap_read(hdmi->aon_syscon, AON_CLOCKS, &hdmi->cec_saved_clock);
+		if (ret)
+			return ret;
+		ret = regmap_update_bits(hdmi->aon_syscon, AON_CLOCKS,
+					 AON_CEC_CLOCK_MASK, AON_CEC_GATE);
+		if (ret)
+			return ret;
+	}
+
+	spin_lock_irqsave(&hdmi->aon_lock, flags);
+	if (enable && hdmi->cec_stopping) {
+		spin_unlock_irqrestore(&hdmi->aon_lock, flags);
+		regmap_update_bits(hdmi->aon_syscon, AON_CLOCKS, AON_CEC_CLOCK_MASK,
+				   hdmi->cec_saved_clock);
+		return -ENODEV;
+	}
+	if (!enable && !hdmi->cec_enabled) {
+		spin_unlock_irqrestore(&hdmi->aon_lock, flags);
+		return 0;
+	}
+	mv320_hdmi_update(hdmi->aon, AON_IRQ_ENABLE, AON_CEC_EVENTS, 0);
+	if (enable) {
+		/* Retain the bootloader's CEC timing and calibration settings. */
+		hdmi->cec_ctrl = readl(hdmi->cec + CEC_CTRL) &
+			~(CEC_CTRL_ACTIONS | CEC_PASSTHROUGH | CEC_NACK_HEADER |
+			  CEC_RETRY_LIMIT | CEC_OPERANDS);
+	}
+	writel(hdmi->cec_ctrl | CEC_RX_CLEAR_ALL | CEC_TX_FLUSH, hdmi->cec + CEC_CTRL);
+	mv320_hdmi_update(hdmi->cec, CEC_CAPTURE, CEC_CAPTURE_MASK, 0);
+	writel(AON_CEC_EVENTS, hdmi->aon + AON_IRQ_STATUS);
+	hdmi->cec_pending = false;
+	cancel_delayed_work(&hdmi->cec_timeout);
+	hdmi->cec_enabled = enable;
+	if (enable)
+		mv320_hdmi_update(hdmi->aon, AON_IRQ_ENABLE, AON_CEC_EVENTS, AON_CEC_IRQS);
+	readl(hdmi->aon + AON_IRQ_STATUS);
+	spin_unlock_irqrestore(&hdmi->aon_lock, flags);
+
+	if (enable)
+		return 0;
+	return regmap_update_bits(hdmi->aon_syscon, AON_CLOCKS, AON_CEC_CLOCK_MASK,
+				  hdmi->cec_saved_clock);
+}
+
+static int mv320_cec_log_addr(struct cec_adapter *adap, u8 addr)
+{
+	struct mv320_hdmi *hdmi = cec_get_drvdata(adap);
+	unsigned long flags;
+
+	spin_lock_irqsave(&hdmi->aon_lock, flags);
+	if (hdmi->cec_enabled && !hdmi->cec_stopping) {
+		mv320_hdmi_update(hdmi->cec, CEC_CAPTURE, CEC_CAPTURE_MASK,
+				  addr == CEC_LOG_ADDR_INVALID ? 0 : BIT(addr));
+	}
+	spin_unlock_irqrestore(&hdmi->aon_lock, flags);
+	return 0;
+}
+
+static int mv320_cec_transmit(struct cec_adapter *adap, u8 attempts,
+			      u32 signal_free_time, struct cec_msg *msg)
+{
+	struct mv320_hdmi *hdmi = cec_get_drvdata(adap);
+	unsigned int free_us = CEC_FREE_TIME_TO_USEC(signal_free_time);
+	u8 payload[CEC_MAX_MSG_SIZE] = {};
+	unsigned long flags;
+	u32 ctrl, dest;
+	unsigned int i;
+
+	if (!msg->len || msg->len > CEC_MAX_MSG_SIZE)
+		return -EINVAL;
+
+	/* The controller arbitrates on the wire. Also honor the core's retry gap. */
+	usleep_range(free_us, free_us + 500);
+	spin_lock_irqsave(&hdmi->aon_lock, flags);
+	if (!hdmi->cec_enabled || hdmi->cec_stopping || hdmi->cec_pending) {
+		spin_unlock_irqrestore(&hdmi->aon_lock, flags);
+		return -EBUSY;
+	}
+
+	ctrl = hdmi->cec_ctrl;
+	writel(AON_CEC_TX_EVENTS, hdmi->aon + AON_IRQ_STATUS);
+	mv320_hdmi_update(hdmi->cec, CEC_INITIATOR, CEC_ADDR, cec_msg_initiator(msg));
+	dest = (readl(hdmi->cec + CEC_DESTINATION) & ~(CEC_ADDR | CEC_POLL)) |
+		cec_msg_destination(msg);
+	writel(dest, hdmi->cec + CEC_DESTINATION);
+	hdmi->cec_pending = true;
+	hdmi->cec_broadcast = cec_msg_is_broadcast(msg);
+	hdmi->cec_deadline = jiffies + msecs_to_jiffies(CEC_ATTEMPT_TIMEOUT_MS);
+	mod_delayed_work(system_wq, &hdmi->cec_timeout,
+			 msecs_to_jiffies(CEC_ATTEMPT_TIMEOUT_MS));
+
+	/* One hardware attempt. CEC core owns the retry policy. */
+	if (msg->len == 1) {
+		writel(ctrl, hdmi->cec + CEC_CTRL);
+		writel(dest | CEC_POLL, hdmi->cec + CEC_DESTINATION);
+	} else {
+		memcpy(payload, msg->msg + 1, msg->len - 1);
+		for (i = 0; i < sizeof(payload); i += sizeof(u32))
+			writel(get_unaligned_le32(payload + i), hdmi->cec + CEC_TX_DATA + i);
+		ctrl |= FIELD_PREP(CEC_OPERANDS, msg->len - 2);
+		writel(ctrl, hdmi->cec + CEC_CTRL);
+		writel(ctrl | CEC_SEND, hdmi->cec + CEC_CTRL);
+	}
+	spin_unlock_irqrestore(&hdmi->aon_lock, flags);
+	return 0;
+}
+
+static void mv320_cec_timeout(struct work_struct *work)
+{
+	struct mv320_hdmi *hdmi = container_of(to_delayed_work(work), struct mv320_hdmi,
+					      cec_timeout);
+	unsigned long flags;
+
+	spin_lock_irqsave(&hdmi->aon_lock, flags);
+	if (!hdmi->cec_pending || hdmi->cec_stopping) {
+		spin_unlock_irqrestore(&hdmi->aon_lock, flags);
+		return;
+	}
+	if (time_before(jiffies, hdmi->cec_deadline)) {
+		mod_delayed_work(system_wq, &hdmi->cec_timeout, hdmi->cec_deadline - jiffies);
+		spin_unlock_irqrestore(&hdmi->aon_lock, flags);
+		return;
+	}
+	hdmi->cec_pending = false;
+	hdmi->cec_timeouts++;
+	writel(hdmi->cec_ctrl | CEC_TX_FLUSH, hdmi->cec + CEC_CTRL);
+	mv320_hdmi_update(hdmi->cec, CEC_DESTINATION, CEC_POLL, 0);
+	writel(AON_CEC_TX_EVENTS, hdmi->aon + AON_IRQ_STATUS);
+	readl(hdmi->aon + AON_IRQ_STATUS);
+	spin_unlock_irqrestore(&hdmi->aon_lock, flags);
+	cec_transmit_attempt_done(hdmi->cec_adap, CEC_TX_STATUS_ERROR);
+}
+
+static irqreturn_t mv320_aon_irq(int irq, void *data)
+{
+	struct mv320_hdmi *hdmi = data;
+	struct cec_msg msg = {};
+	u8 payload[CEC_MAX_MSG_SIZE];
+	unsigned long flags;
+	u32 events, rx;
+	u8 status = 0;
+	unsigned int i;
+	bool hpd;
+
+	spin_lock_irqsave(&hdmi->aon_lock, flags);
+	events = readl(hdmi->aon + AON_IRQ_STATUS) & (AON_HPD_EVENTS | AON_CEC_EVENTS);
+	if (!events) {
+		spin_unlock_irqrestore(&hdmi->aon_lock, flags);
+		return IRQ_NONE;
+	}
+	/* Acknowledge the snapshot so a subsequent FIFO event can latch again. */
+	writel(events, hdmi->aon + AON_IRQ_STATUS);
+	hpd = events & AON_HPD;
+	events &= AON_CEC_EVENTS;
+	if (!hdmi->cec_enabled || hdmi->cec_stopping)
+		events = 0;
+	if (events)
+		hdmi->cec_last_events = events;
+	if (events & AON_CEC_RX) {
+		rx = readl(hdmi->cec + CEC_RX_HEADER);
+		hdmi->cec_last_rx = rx;
+		msg.len = FIELD_GET(CEC_RX_OPERANDS, rx) + 2;
+		if (!(rx & CEC_RX_ERROR) && msg.len <= CEC_MAX_MSG_SIZE) {
+			msg.msg[0] = FIELD_GET(CEC_RX_INIT, rx) << 4 | FIELD_GET(CEC_RX_DEST, rx);
+			for (i = 0; i < sizeof(payload); i += sizeof(u32))
+				put_unaligned_le32(readl(hdmi->cec + CEC_RX_DATA + i), payload + i);
+			memcpy(msg.msg + 1, payload, msg.len - 1);
+		} else {
+			msg.len = 0;
+		}
+		/* A FIFO pop must preserve the operand count of an in-flight TX. */
+		mv320_hdmi_update(hdmi->cec, CEC_CTRL, CEC_CTRL_ACTIONS, CEC_RX_POP);
+	}
+	if (hdmi->cec_pending && (events & AON_CEC_TX_EVENTS)) {
+		hdmi->cec_last_tx = readl(hdmi->cec + CEC_TX_STATUS);
+		if ((events & AON_CEC_TX_EVENTS) == AON_CEC_DONE) {
+			status = CEC_TX_STATUS_OK;
+		} else {
+			status = (events & AON_CEC_DONE) || hdmi->cec_broadcast ?
+				CEC_TX_STATUS_ERROR : CEC_TX_STATUS_NACK;
+			writel(hdmi->cec_ctrl | CEC_TX_FLUSH, hdmi->cec + CEC_CTRL);
+		}
+		hdmi->cec_pending = false;
+		cancel_delayed_work(&hdmi->cec_timeout);
+	}
+	readl(hdmi->aon + AON_IRQ_STATUS);
+	spin_unlock_irqrestore(&hdmi->aon_lock, flags);
+
+	if (status)
+		cec_transmit_attempt_done(hdmi->cec_adap, status);
+	if (msg.len)
+		cec_received_msg(hdmi->cec_adap, &msg);
+	if (hpd)
+		mv320_hdmi_hpd_event(hdmi);
+	return IRQ_HANDLED;
+}
+
+static void mv320_cec_status(struct cec_adapter *adap, struct seq_file *file)
+{
+	struct mv320_hdmi *hdmi = cec_get_drvdata(adap);
+	unsigned long flags;
+	u32 events, tx, rx;
+	unsigned int timeouts;
+
+	spin_lock_irqsave(&hdmi->aon_lock, flags);
+	events = hdmi->cec_last_events;
+	tx = hdmi->cec_last_tx;
+	rx = hdmi->cec_last_rx;
+	timeouts = hdmi->cec_timeouts;
+	spin_unlock_irqrestore(&hdmi->aon_lock, flags);
+	seq_printf(file, "AON CEC events: %#x, TX status: %#x, RX header: %#x, timeouts: %u\n",
+		   events, tx, rx, timeouts);
+}
+
+static const struct cec_adap_ops mv320_cec_ops = {
+	.adap_enable = mv320_cec_enable,
+	.adap_log_addr = mv320_cec_log_addr,
+	.adap_transmit = mv320_cec_transmit,
+	.adap_status = mv320_cec_status,
+};
+
+static void mv320_cec_unregister(void *data)
+{
+	struct mv320_hdmi *hdmi = data;
+	unsigned long flags;
+
+	spin_lock_irqsave(&hdmi->aon_lock, flags);
+	hdmi->cec_stopping = true;
+	mv320_hdmi_update(hdmi->aon, AON_IRQ_ENABLE, AON_CEC_EVENTS, 0);
+	spin_unlock_irqrestore(&hdmi->aon_lock, flags);
+	synchronize_irq(hdmi->cec_irq);
+	cancel_delayed_work_sync(&hdmi->cec_timeout);
+	cec_notifier_cec_adap_unregister(hdmi->cec_notifier, hdmi->cec_adap);
+	cec_notifier_conn_unregister(hdmi->cec_notifier);
+	cec_unregister_adapter(hdmi->cec_adap);
+}
+
+static int mv320_cec_init(struct platform_device *pdev, struct mv320_hdmi *hdmi)
+{
+	struct device *dev = &pdev->dev;
+	struct cec_connector_info info;
+	struct cec_notifier *notifier;
+	struct cec_adapter *adap;
+	int ret;
+
+	if (!platform_get_resource_byname(pdev, IORESOURCE_MEM, "cec"))
+		return 0;
+
+	hdmi->cec = devm_platform_ioremap_resource_byname(pdev, "cec");
+	if (IS_ERR(hdmi->cec))
+		return PTR_ERR(hdmi->cec);
+	hdmi->aon_syscon = syscon_regmap_lookup_by_phandle(dev->of_node, "hisilicon,aon-syscon");
+	if (IS_ERR(hdmi->aon_syscon))
+		return PTR_ERR(hdmi->aon_syscon);
+	hdmi->cec_irq = platform_get_irq_byname(pdev, "cec");
+	if (hdmi->cec_irq < 0)
+		return hdmi->cec_irq;
+
+	mv320_hdmi_update(hdmi->aon, AON_IRQ_ENABLE, AON_CEC_EVENTS, 0);
+	writel(AON_CEC_EVENTS, hdmi->aon + AON_IRQ_STATUS);
+	readl(hdmi->aon + AON_IRQ_STATUS);
+	INIT_DELAYED_WORK(&hdmi->cec_timeout, mv320_cec_timeout);
+	ret = devm_request_threaded_irq(dev, hdmi->cec_irq, NULL, mv320_aon_irq,
+					IRQF_ONESHOT | IRQF_NO_AUTOEN, "hi3798mv320-aon", hdmi);
+	if (ret)
+		return ret;
+
+	adap = cec_allocate_adapter(&mv320_cec_ops, hdmi, "hi3798mv320-cec",
+				    CEC_CAP_DEFAULTS | CEC_CAP_CONNECTOR_INFO, 1);
+	if (IS_ERR(adap))
+		return PTR_ERR(adap);
+	hdmi->cec_adap = adap;
+	cec_fill_conn_info_from_drm(&info, hdmi->connector);
+	notifier = cec_notifier_conn_register(dev, NULL, &info);
+	if (!notifier) {
+		ret = -ENOMEM;
+		goto delete_adap;
+	}
+	if (!cec_notifier_cec_adap_register(dev, NULL, adap)) {
+		ret = -ENOMEM;
+		goto unregister_conn;
+	}
+	ret = cec_register_adapter(adap, dev);
+	if (ret)
+		goto unregister_adap_notifier;
+
+	hdmi->cec_notifier = notifier;
+	return devm_add_action_or_reset(dev, mv320_cec_unregister, hdmi);
+
+unregister_adap_notifier:
+	cec_notifier_cec_adap_unregister(notifier, adap);
+unregister_conn:
+	cec_notifier_conn_unregister(notifier);
+delete_adap:
+	cec_delete_adapter(adap);
+	return ret;
+}
+
 static bool mv320_hdmi_connected(struct mv320_hdmi *hdmi)
 {
 	/* RxSense shares the event IRQ. Only HPD establishes DDC presence. */
 	return readl(hdmi->aon + AON_HPD_STATUS) & AON_HPD;
+}
+
+static void mv320_hdmi_invalidate_edid(struct mv320_hdmi *hdmi)
+{
+	mutex_lock(&hdmi->ddc_lock);
+	atomic_inc(&hdmi->hpd_generation);
+	cec_notifier_phys_addr_invalidate(hdmi->cec_notifier);
+	mutex_unlock(&hdmi->ddc_lock);
+}
+
+static void mv320_hdmi_hpd_event(struct mv320_hdmi *hdmi)
+{
+	mv320_hdmi_invalidate_edid(hdmi);
+	drm_connector_helper_hpd_irq_event(hdmi->connector);
 }
 
 bool mv320_hdmi_detect(struct mv320_hdmi *hdmi)
@@ -159,37 +537,53 @@ bool mv320_hdmi_detect(struct mv320_hdmi *hdmi)
 	bool connected = mv320_hdmi_connected(hdmi);
 
 	if (!connected)
-		atomic_inc(&hdmi->hpd_generation);
+		mv320_hdmi_invalidate_edid(hdmi);
 	return connected;
 }
 
 static irqreturn_t mv320_hpd_irq(int irq, void *data)
 {
 	struct mv320_hdmi *hdmi = data;
-	u32 events = readl(hdmi->aon + AON_IRQ_STATUS) & AON_HPD_EVENTS;
+	unsigned long flags;
+	u32 events;
 
-	if (!events)
-		return IRQ_NONE;
-
-	writel(events, hdmi->aon + AON_IRQ_STATUS);
-	readl(hdmi->aon + AON_IRQ_STATUS);
+	spin_lock_irqsave(&hdmi->aon_lock, flags);
+	events = readl(hdmi->aon + AON_IRQ_STATUS) & AON_HPD_EVENTS;
+	if (events) {
+		writel(events, hdmi->aon + AON_IRQ_STATUS);
+		readl(hdmi->aon + AON_IRQ_STATUS);
+	}
+	spin_unlock_irqrestore(&hdmi->aon_lock, flags);
 	if (events & AON_HPD)
-		atomic_inc(&hdmi->hpd_generation);
-	drm_connector_helper_hpd_irq_event(hdmi->connector);
-	return IRQ_HANDLED;
+		mv320_hdmi_hpd_event(hdmi);
+	return events ? IRQ_HANDLED : IRQ_NONE;
 }
 
 void mv320_hdmi_hpd_enable(struct mv320_hdmi *hdmi)
 {
+	unsigned long flags;
+
+	spin_lock_irqsave(&hdmi->aon_lock, flags);
 	writel(AON_HPD_EVENTS, hdmi->aon + AON_IRQ_STATUS);
-	mv320_hdmi_update(hdmi->aon, AON_IRQ_ENABLE, AON_HPD_EVENTS, AON_HPD_EVENTS);
+	/* RxSense reports PHY termination changes. Only HPD drives connector events. */
+	mv320_hdmi_update(hdmi->aon, AON_IRQ_ENABLE, AON_HPD_EVENTS, AON_HPD);
+	spin_unlock_irqrestore(&hdmi->aon_lock, flags);
 	enable_irq(hdmi->irq);
+	/* HG680KD delivers AON HPD on the interrupt labeled HDMI CEC in stock DT. */
+	if (hdmi->cec_adap)
+		enable_irq(hdmi->cec_irq);
 }
 
 void mv320_hdmi_hpd_disable(struct mv320_hdmi *hdmi)
 {
+	unsigned long flags;
+
+	spin_lock_irqsave(&hdmi->aon_lock, flags);
 	mv320_hdmi_update(hdmi->aon, AON_IRQ_ENABLE, AON_HPD_EVENTS, 0);
+	spin_unlock_irqrestore(&hdmi->aon_lock, flags);
 	disable_irq(hdmi->irq);
+	if (hdmi->cec_adap)
+		disable_irq(hdmi->cec_irq);
 }
 
 struct mv320_hdmi *mv320_hdmi_init(struct platform_device *pdev, struct regmap *crg,
@@ -225,6 +619,7 @@ struct mv320_hdmi *mv320_hdmi_init(struct platform_device *pdev, struct regmap *
 	hdmi->crg = crg;
 	hdmi->connector = connector;
 	mutex_init(&hdmi->ddc_lock);
+	spin_lock_init(&hdmi->aon_lock);
 	hdmi->output_enabled = true; /* The bootloader can be driving the PHY. */
 	hdmi->irq = platform_get_irq_byname(pdev, "hpd");
 	if (hdmi->irq < 0)
@@ -232,6 +627,9 @@ struct mv320_hdmi *mv320_hdmi_init(struct platform_device *pdev, struct regmap *
 	mv320_hdmi_update(hdmi->aon, AON_IRQ_ENABLE, AON_HPD_EVENTS, 0);
 	ret = devm_request_threaded_irq(dev, hdmi->irq, NULL, mv320_hpd_irq,
 					IRQF_ONESHOT | IRQF_NO_AUTOEN, "hi3798mv320-hpd", hdmi);
+	if (ret)
+		return ERR_PTR(ret);
+	ret = mv320_cec_init(pdev, hdmi);
 	if (ret)
 		return ERR_PTR(ret);
 
@@ -355,11 +753,12 @@ int mv320_hdmi_get_modes(struct mv320_hdmi *hdmi)
 	if (!connector->edid_blob_ptr || generation != hdmi->edid_generation) {
 		mutex_lock(&hdmi->ddc_lock);
 		edid = drm_edid_read_custom(connector, mv320_edid_read, hdmi);
-		mutex_unlock(&hdmi->ddc_lock);
-		if (generation != atomic_read(&hdmi->hpd_generation)) {
+		if (generation != atomic_read(&hdmi->hpd_generation) || !mv320_hdmi_connected(hdmi)) {
 			drm_edid_free(edid);
 			edid = NULL;
 		}
+		cec_notifier_set_phys_addr_from_edid(hdmi->cec_notifier, edid ? drm_edid_raw(edid) : NULL);
+		mutex_unlock(&hdmi->ddc_lock);
 		if (!drm_edid_connector_update(connector, edid))
 			hdmi->edid_generation = generation;
 		drm_edid_free(edid);

@@ -352,6 +352,7 @@ def main():
     parser.add_argument("--capture-video", default="USB2 Video")
     parser.add_argument("--capture-audio", default="数字音频接口 (USB2 Digital Audio)")
     parser.add_argument("--running-ram", action="store_true")
+    parser.add_argument("--release", default=RELEASE.decode())
     parser.add_argument("--switch-only", action="store_true")
     args = parser.parse_args()
     args.directory = args.directory.resolve()
@@ -366,7 +367,7 @@ def main():
         console = LogConsole(port, log)
         if not args.running_ram:
             ram_boot(console, args)
-        verify_boot(console, RELEASE)
+        verify_boot(console, args.release.encode())
         stage(console, args, args.directory, ("modetest", "drm-vblank-measure", "vdp-player"))
         stage(console, args, BUSYBOX, ("busybox.static",))
         stage(console, args, ARTIFACTS / "arm64-7.3.6-usb-full", tuple(p for p in AUDIO if p != "vdp-player"))

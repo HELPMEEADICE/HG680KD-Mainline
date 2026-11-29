@@ -48,7 +48,7 @@ def usb_command(console, command, timeout=12):
     return console.expect(USB_PROMPT, timeout)
 
 
-def start_ram(console, args):
+def start_ram(console, args, release=RELEASE):
     console.port.write(b"\r")
     prompts = re.compile(b"|".join(map(re.escape, (PROMPT, SHELL_PROMPT, USB_PROMPT))))
     state = console.expect(prompts, 8)
@@ -63,9 +63,10 @@ def start_ram(console, args):
         # Quiesce the pre-existing USB filesystem before a reboot into U-Boot.
         # No task payload is sent until the diskless RAM kernel has been verified.
         usb_command(console, "echo u > /proc/sysrq-trigger")
+        time.sleep(1)
         for _ in range(10):
             out = usb_command(console, "awk '$1 ~ /^\\/dev\\// {print}' /proc/mounts")
-            mounts = re.findall(rb"(?m)^/dev/\S+ (\S+) \S+ (\S+)", out)
+            mounts = re.findall(rb"(?:^|[\r\n])/dev/\S+ (\S+) \S+ (\S+)", out)
             if any(mount == b"/" for mount, _ in mounts) and all(
                     opts.split(b",")[0] == b"ro" for _, opts in mounts):
                 break
@@ -75,7 +76,7 @@ def start_ram(console, args):
         console.port.write(b" echo b > /proc/sysrq-trigger\r")
         console.watch_uboot(55)
     ram_boot(console, args)
-    verify_boot(console, RELEASE)
+    verify_boot(console, release)
 
 
 def cpu_load(out):

@@ -1,0 +1,22 @@
+--- a/drivers/media/rc/Kconfig
++++ b/drivers/media/rc/Kconfig
+@@ -195,3 +195,11 @@
++config IR_HI3798MV320
++	tristate "Hisilicon Hi3798MV320 infrared receiver"
++	depends on OF && HAS_IOMEM
++	select MFD_SYSCON
++	help
++	  Receive raw IR symbols on the Hi3798MV320 and use the built-in
++	  FiberHome HG680KD remote keymap.
++
+ config IR_HIX5HD2
+ 	tristate "Hisilicon hix5hd2 IR remote control"
+ 	depends on (OF && HAS_IOMEM) || COMPILE_TEST
+--- a/drivers/media/rc/Makefile
++++ b/drivers/media/rc/Makefile
+@@ -31,4 +31,5 @@
+ obj-$(CONFIG_IR_GPIO_TX) += gpio-ir-tx.o
++obj-$(CONFIG_IR_HI3798MV320) += hi3798mv320-ir.o
+ obj-$(CONFIG_IR_HIX5HD2) += ir-hix5hd2.o
+ obj-$(CONFIG_IR_IGORPLUGUSB) += igorplugusb.o
+ obj-$(CONFIG_IR_IGUANA) += iguanair.o

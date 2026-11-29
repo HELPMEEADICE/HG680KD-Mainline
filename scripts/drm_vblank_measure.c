@@ -10,17 +10,13 @@
 #include <unistd.h>
 #include <xf86drm.h>
 
-static int read_tx(void)
+struct register_entry {
+	const char *name;
+	off_t address;
+};
+
+static int read_registers(const struct register_entry *regs, unsigned int count)
 {
-	static const struct {
-		const char *name;
-		off_t address;
-	} regs[] = {
-		{ "hpll", 0xf8a22150 }, { "phy", 0xf8d30098 },
-		{ "req", 0xf8ce0068 }, { "ack", 0xf8ce006c }, { "arb", 0xf8ce0070 },
-		{ "n", 0xf8ce1048 }, { "sw_cts", 0xf8ce104c }, { "hw_cts", 0xf8ce1050 },
-		{ "encoder", 0xf8ce1a60 },
-	};
 	long page_size = sysconf(_SC_PAGESIZE);
 	int fd = open("/dev/mem", O_RDONLY | O_SYNC | O_CLOEXEC);
 	unsigned int i;
@@ -31,7 +27,7 @@ static int read_tx(void)
 			close(fd);
 		return 1;
 	}
-	for (i = 0; i < sizeof(regs) / sizeof(regs[0]); i++) {
+	for (i = 0; i < count; i++) {
 		off_t offset = regs[i].address % page_size;
 		void *page = mmap(NULL, page_size, PROT_READ, MAP_SHARED, fd,
 				  regs[i].address - offset);
@@ -51,13 +47,36 @@ static int read_tx(void)
 
 int main(int argc, char **argv)
 {
+	static const struct register_entry tx[] = {
+		{ "hpll", 0xf8a22150 }, { "phy", 0xf8d30098 },
+		{ "req", 0xf8ce0068 }, { "ack", 0xf8ce006c }, { "arb", 0xf8ce0070 },
+		{ "n", 0xf8ce1048 }, { "sw_cts", 0xf8ce104c }, { "hw_cts", 0xf8ce1050 },
+		{ "encoder", 0xf8ce1a60 },
+	};
+	static const struct register_entry cec[] = {
+		{ "aon_clocks", 0xf8000048 }, { "aon_osc_div", 0xf8ce4020 },
+		{ "aon_hpd", 0xf8ce4028 }, { "aon_irq_enable", 0xf8ce4030 },
+		{ "aon_irq_pending", 0xf8ce4034 }, { "cec_timing", 0xf8ce4800 },
+		{ "cec_tx_status", 0xf8ce4804 }, { "cec_ctrl", 0xf8ce4808 },
+		{ "cec_rx_header", 0xf8ce480c }, { "cec_initiator", 0xf8ce481c },
+		{ "cec_dest", 0xf8ce4820 }, { "cec_capture", 0xf8ce4824 },
+	};
+	static const struct register_entry ir[] = {
+		{ "aon_clocks", 0xf8000048 }, { "ir_enable", 0xf8001000 },
+		{ "ir_config", 0xf8001004 }, { "ir_irq_mask", 0xf8001028 },
+		{ "ir_irq_status", 0xf800102c },
+	};
 	unsigned int first = 0, last = 0;
 	int64_t start_us = 0, end_us = 0;
 	const unsigned int frames = 121;
 	int fd;
 
 	if (argc == 2 && !strcmp(argv[1], "--tx"))
-		return read_tx();
+		return read_registers(tx, sizeof(tx) / sizeof(tx[0]));
+	if (argc == 2 && !strcmp(argv[1], "--cec"))
+		return read_registers(cec, sizeof(cec) / sizeof(cec[0]));
+	if (argc == 2 && !strcmp(argv[1], "--ir"))
+		return read_registers(ir, sizeof(ir) / sizeof(ir[0]));
 	if (argc != 1)
 		return 1;
 	fd = open("/dev/dri/card0", O_RDONLY | O_CLOEXEC);
